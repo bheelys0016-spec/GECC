@@ -216,7 +216,229 @@
     box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
   }
 
+
+  /* ===== real calendar ===== */
+  .cl-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+  .cl-btn{ font-family:var(--font-th); font-size:14px; font-weight:700; padding:11px 22px; border-radius:24px; border:none; background:linear-gradient(135deg,#E11D48,#9F1239); color:#fff; cursor:pointer; box-shadow:0 8px 18px -8px rgba(225,29,72,.7); white-space:nowrap; }
+  .cl-btn.light{ background:var(--surface); color:var(--text-strong); border:1px solid var(--input-border); box-shadow:none; font-size:12.5px; padding:8px 16px; }
+  .cl-btn.sec{ background:var(--surface); color:var(--text-strong); border:1px solid var(--input-border); box-shadow:none; }
+  .cl-btn.dng{ background:var(--surface); color:#E11D48; border:1.5px solid #E11D48; box-shadow:none; }
+  .cl-legend{ display:flex; gap:10px; flex-wrap:wrap; margin:4px 0 16px; }
+  .cl-lg{ display:flex; align-items:center; gap:9px; padding:9px 16px 9px 10px; border-radius:30px; font-family:var(--font-th); font-size:13.5px; font-weight:700; color:#fff; border:3px solid transparent; cursor:pointer; box-shadow:0 6px 14px -8px rgba(0,0,0,.45); transition:transform .1s, opacity .15s; }
+  .cl-lg:hover{ transform:translateY(-2px); }
+  .cl-lg .ic{ width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .cl-lg .n{ background:rgba(0,0,0,.22); border-radius:20px; padding:1px 9px; font-size:12px; }
+  .cl-lg.off{ opacity:.38; filter:grayscale(.55); }
+  .cl-filters{ display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; margin-bottom:16px; }
+  .cl-fgrp label{ display:block; font-size:11.5px; font-weight:600; color:var(--text-dim); margin-bottom:5px; }
+  .cl-in, .cl-sel, .cl-ta{ font-family:var(--font-th); font-size:13.5px; padding:9px 12px; border:1px solid var(--input-border); border-radius:10px; background:var(--surface-alt); color:var(--text-strong); width:100%; }
+  .cl-fgrp .cl-in{ width:320px; max-width:100%; }
+  .cl-lines{ display:flex; gap:6px; flex-wrap:wrap; }
+  .cl-line{ font-family:var(--font-th); font-size:12.5px; font-weight:600; padding:7px 14px; border-radius:20px; border:1.5px solid var(--input-border); background:var(--surface); color:var(--text-dim); cursor:pointer; }
+  .cl-line.on{ background:var(--ink); color:var(--cream); border-color:var(--ink); }
+  .cl-block{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:0 2px 8px -2px rgba(20,20,50,.08); }
+  .cl-nav{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; }
+  .cl-navl{ display:flex; align-items:center; gap:12px; } .cl-navl h3{ font-size:18px; margin:0; min-width:170px; text-align:center; }
+  .cl-navl button{ width:34px; height:34px; border-radius:50%; border:1px solid var(--input-border); background:var(--surface); color:var(--text-strong); font-size:18px; cursor:pointer; }
+  .cl-today{ font-family:var(--font-th); font-size:12.5px; font-weight:700; padding:8px 18px; border-radius:20px; border:none; background:var(--ink); color:var(--cream); cursor:pointer; }
+  .cl-grid{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+  .cl-dow div{ text-align:center; font-size:12px; font-weight:700; color:var(--text-dim); padding:4px 0 6px; } .cl-dow div:first-child{ color:#E11D48; }
+  .cl-cell{ min-height:118px; background:var(--surface-alt); border:1.5px solid var(--divider); border-radius:10px; padding:5px 5px 4px; cursor:pointer; overflow:hidden; }
+  .cl-cell:hover{ border-color:var(--text-faint); }
+  .cl-cell.other{ opacity:.45; } .cl-cell.sel{ border-color:var(--ink); box-shadow:0 0 0 2px var(--ink) inset; }
+  .cl-cell.today{ border-color:#E11D48; background:rgba(225,29,72,.07); }
+  .cl-d{ font-size:12.5px; font-weight:700; margin:0 2px 4px; display:flex; align-items:center; justify-content:space-between; }
+  .cl-cell.today .cl-d span{ background:#E11D48; color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; }
+  .cl-ev{ display:flex; align-items:center; gap:4px; width:100%; text-align:left; font-family:var(--font-th); font-size:11.5px; font-weight:700; color:#fff; border:none; border-radius:6px; padding:3px 6px; margin-bottom:3px; cursor:pointer; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; box-shadow:0 2px 5px -2px rgba(0,0,0,.4); }
+  .cl-ev span{ overflow:hidden; text-overflow:ellipsis; }
+  .cl-more{ font-size:11px; font-weight:700; color:var(--text-dim); padding:1px 4px; }
+  .cl-day{ margin-top:16px; border-top:2px solid var(--divider); padding-top:14px; } .cl-day h4{ margin:0 0 10px; font-size:15px; }
+  .cl-card{ display:flex; gap:12px; border:1px solid var(--border); border-left-width:8px; border-radius:12px; padding:10px 14px; margin-bottom:10px; background:var(--surface); cursor:pointer; }
+  .cl-card:hover{ background:var(--surface-alt); } .cl-card b{ font-size:14px; } .cl-card .m{ font-size:12px; color:var(--text-dim); margin-top:2px; line-height:1.55; }
+  .cl-badge{ display:inline-block; font-size:11px; font-weight:700; color:#fff; padding:2px 10px; border-radius:20px; margin-bottom:4px; }
+  .cl-side{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; } .cl-side h3{ margin:0 0 12px; font-size:15px; }
+  .cl-banner{ margin:0 0 14px; padding:11px 16px; border-radius:12px; font-size:13px; line-height:1.6; }
+  .cl-banner.view{ background:rgba(37,99,235,.1); border:1.5px solid rgba(37,99,235,.45); color:var(--text-strong); }
+  .cl-banner.note{ background:var(--surface-alt); border:1px dashed var(--input-border); color:var(--text-dim); }
+  .cl-banner.err{ background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.4); color:var(--signal); }
+  .cl-modal{ position:fixed; inset:0; background:rgba(10,11,22,.6); z-index:700; display:flex; align-items:flex-start; justify-content:center; padding:30px 16px; overflow-y:auto; }
+  .cl-box{ background:var(--surface); border-radius:18px; width:min(660px,100%); box-shadow:0 30px 70px rgba(0,0,0,.5); overflow:hidden; }
+  .cl-mh{ padding:16px 22px; color:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px; } .cl-mh h3{ margin:0; font-size:17px; }
+  .cl-mh button{ background:rgba(255,255,255,.25); border:none; color:#fff; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer; }
+  .cl-mb{ padding:18px 22px 20px; } .cl-mb label{ display:block; font-size:12px; font-weight:700; color:var(--text-dim); margin:12px 0 5px; }
+  .cl-row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cl-kinds{ display:flex; gap:7px; flex-wrap:wrap; }
+  .cl-k{ display:flex; align-items:center; gap:7px; font-family:var(--font-th); font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:22px; border:2.5px solid transparent; color:#fff; cursor:pointer; opacity:.5; }
+  .cl-k.on{ opacity:1; border-color:var(--ink); box-shadow:0 0 0 2px var(--surface), 0 0 0 4px currentColor; }
+  .cl-q{ font-family:var(--font-th); font-size:12.5px; font-weight:700; padding:7px 14px; border-radius:20px; border:1.5px solid var(--input-border); background:var(--surface); color:var(--text-strong); cursor:pointer; }
+  .cl-q.on{ background:var(--ink); color:var(--cream); border-color:var(--ink); }
+  .cl-sug{ border:1px solid var(--border); border-radius:10px; margin-top:4px; max-height:210px; overflow-y:auto; display:none; background:var(--surface); }
+  .cl-sug div{ padding:8px 12px; cursor:pointer; font-size:13px; border-bottom:1px solid var(--divider); display:flex; justify-content:space-between; gap:10px; } .cl-sug div:hover{ background:var(--surface-alt); } .cl-sug small{ color:var(--text-faint); font-family:var(--font-mono); }
+  .cl-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .cl-chip{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:4px 6px 4px 12px; border-radius:20px; background:var(--ink); color:var(--cream); }
+  .cl-chip.line{ background:#2563EB; } .cl-chip.all{ background:#E11D48; }
+  .cl-chip button{ background:rgba(255,255,255,.25); border:none; color:inherit; width:18px; height:18px; border-radius:50%; font-size:11px; cursor:pointer; }
+  .cl-foot{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:20px; }
+  @media (max-width:820px){ .cl-cell{ min-height:84px; } .cl-ev{ font-size:10.5px; padding:2px 4px; } .cl-row2{ grid-template-columns:1fr; } }
 </style>
+<!--GECC_PICKER_START-->
+<script>
+/* ===================== GECC station picker (grouped by railway line) + per-station data summary ===================== */
+(function(){
+'use strict';
+if(window.GeccPicker) return;
+var LINES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function norm(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()·]/g, ''); }
+
+/* ---------- what each station has already entered (ticks / photos / notes) ---------- */
+var cache = {}, loaded = false, loading = null, listeners = [];
+function notify(){ listeners.forEach(function(f){ try{ f(); }catch(e){} }); }
+var Summary = {
+  get: function(c){ return cache[c] || null; },
+  set: function(c, v){ v.live = true; cache[c] = v; notify(); },
+  onChange: function(f){ listeners.push(f); },
+  isLoaded: function(){ return loaded; },
+  load: function(){
+    if(loading) return loading;
+    loading = (async function(){
+      var map = {};
+      function slot(c){ return map[c] || (map[c] = { checked:0, photos:0, notes:0 }); }
+      try{
+        if(window.GeccDB && window.GeccDB.enabled){
+          try{ await window.GeccDB.ready; }catch(e){}
+          var items = await window.GeccDB.loadAllAudit();
+          items.forEach(function(r){ var m = slot(r.station_code); if(r.checked) m.checked++; if((r.note || '').trim() || (r.drive_link || '').trim()) m.notes++; });
+          try{ var imgs = await window.GeccDB.loadAuditImageCounts(); Object.keys(imgs).forEach(function(c){ slot(c).photos = imgs[c]; }); }catch(e){}
+        }else{
+          for(var i = 0; i < localStorage.length; i++){
+            var k = localStorage.key(i);
+            if(k !== 'gecc-audit-state' && k.indexOf('gecc-audit-state:') !== 0) continue;
+            var code = k === 'gecc-audit-state' ? '1001' : k.split(':')[1];
+            if(k === 'gecc-audit-state' && localStorage.getItem('gecc-audit-state:1001')) continue;
+            var st = {}; try{ st = JSON.parse(localStorage.getItem(k) || '{}'); }catch(e){}
+            var m2 = slot(code);
+            Object.keys(st).forEach(function(key){ if(key === '__meta') return; var v = st[key] || {}; if(v.checked) m2.checked++; if((v.note || '').trim() || (v.driveLink || '').trim()) m2.notes++; m2.photos += (v.images ? v.images.length : 0); });
+          }
+        }
+      }catch(e){}
+      Object.keys(map).forEach(function(c){ if(!cache[c] || !cache[c].live) cache[c] = map[c]; });
+      loaded = true; loading = null; notify();
+    })();
+    return loading;
+  }
+};
+
+/* ---------- picker ---------- */
+function mount(o){
+  var input = o.input, total = o.total || 59;
+  if(!input) return null;
+  var wrap = document.createElement('div');
+  wrap.className = 'gp-wrap' + (o.block ? ' gp-block' : '');
+  input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+  if(o.disabled){ input.disabled = true; return { refresh:function(){}, setValue:function(){} }; }
+  var panel = document.createElement('div'); panel.className = 'gp-panel'; wrap.appendChild(panel);
+  var S = { open:false, tab:'all', q:'', active:-1, flat:[] };
+  function label(r){ return r[0] + ' · ' + r[1] + ' · ' + r[2] + ' · ' + r[3]; }
+  function byCode(c){ for(var i = 0; i < o.stations.length; i++){ if(o.stations[i][0] === c) return o.stations[i]; } return null; }
+  function matches(r, q){ return !q || [r[0], r[1], 'สถานี' + r[1], r[2], r[3]].some(function(k){ return norm(k).indexOf(q) > -1; }); }
+  function rank(r, q){ var k = [r[0], r[1], r[2], r[3]].map(norm); if(k.some(function(x){ return x === q; })) return 0; if(k.some(function(x){ return x.indexOf(q) === 0; })) return 1; return 2; }
+  function rowHtml(r){
+    var inf = Summary.get(r[0]), idx = S.flat.length; S.flat.push(r[0]);
+    var has = inf && (inf.checked || inf.photos || inf.notes);
+    var meta = has ? '<span class="gp-has">✓ ' + inf.checked + '/' + total + (inf.photos ? ' · 🖼 ' + inf.photos : '') + (inf.notes ? ' · 📝 ' + inf.notes : '') + '</span>' : '<span class="gp-none">' + (Summary.isLoaded() ? 'ยังไม่มีข้อมูล' : '') + '</span>';
+    return '<div class="gp-row' + (r[0] === o.current() ? ' cur' : '') + (idx === S.active ? ' act' : '') + '" data-code="' + r[0] + '" data-i="' + idx + '"><div class="gp-main"><b>' + esc(r[1]) + '</b><span>' + r[0] + ' · ' + esc(r[2]) + ' · ' + esc(r[3]) + '</span></div><div class="gp-meta">' + meta + '</div></div>';
+  }
+  function render(){
+    var q = norm(S.q), base = o.stations.filter(function(r){ return matches(r, q); });
+    S.flat = [];
+    var tabs = '<button type="button" class="gp-tab' + (S.tab === 'all' ? ' on' : '') + '" data-tab="all">ทั้งหมด<i>' + base.length + '</i></button>' + LINES.map(function(nm, li){
+      var n = base.filter(function(r){ return r[4].indexOf(li) > -1; }).length;
+      return '<button type="button" class="gp-tab' + (S.tab === li ? ' on' : '') + '" data-tab="' + li + '">' + nm + '<i>' + n + '</i></button>';
+    }).join('');
+    var body = '';
+    if(!base.length) body = '<div class="gp-empty">ไม่พบสถานีที่ตรงกับ “' + esc(S.q) + '”<br>ลองพิมพ์ชื่อสถานี รหัส 4 หลัก หรือชื่อย่อ (เช่น กท. / BKK)</div>';
+    else if(S.tab === 'all' && !q){
+      var withData = o.stations.filter(function(r){ var i = Summary.get(r[0]); return i && (i.checked || i.photos || i.notes); }).sort(function(a, b){ return (Summary.get(b[0]).checked - Summary.get(a[0]).checked); });
+      var topShown = {}; withData.slice(0, 8).forEach(function(r){ topShown[r[0]] = true; });
+      if(withData.length) body += '<div class="gp-sec">สถานีที่มีข้อมูลแล้ว · ' + withData.length + ' สถานี</div>' + withData.slice(0, 8).map(rowHtml).join('') + (withData.length > 8 ? '<div class="gp-more">…และอีก ' + (withData.length - 8) + ' สถานี (พิมพ์ค้นหา หรือเลือกสายด้านบน)</div>' : '');
+      LINES.forEach(function(nm, li){
+        var inLine = base.filter(function(r){ return r[4].indexOf(li) > -1; });
+        body += '<div class="gp-sec">' + nm + ' · ' + inLine.length + ' สถานี</div>' + inLine.filter(function(r){ return !topShown[r[0]]; }).slice(0, 5).map(rowHtml).join('') + (inLine.length > 5 ? '<button type="button" class="gp-all" data-tab="' + li + '">ดูทั้งหมด ' + inLine.length + ' สถานีของ' + nm + ' ›</button>' : '');
+      });
+    }else{
+      var exact = (q && S.tab === 'all') ? base.filter(function(r){ return rank(r, q) === 0; }) : [];
+      var isEx = {}; exact.forEach(function(r){ isEx[r[0]] = true; });
+      var groups = S.tab === 'all'
+        ? LINES.map(function(nm, li){ return { nm:nm, rows:base.filter(function(r){ return r[4][0] === li && !isEx[r[0]]; }) }; })
+        : [{ nm:LINES[S.tab], rows:base.filter(function(r){ return r[4].indexOf(S.tab) > -1; }) }];
+      var shown = 0, CAP = S.tab === 'all' ? 150 : 400;
+      if(exact.length){ body += '<div class="gp-sec">ตรงกับที่พิมพ์ · ' + exact.length + ' สถานี</div>' + exact.map(rowHtml).join(''); shown += exact.length; }
+      groups.forEach(function(g){
+        if(!g.rows.length) return;
+        var rows = q ? g.rows.map(function(r, i){ return { r:r, i:i, k:rank(r, q) }; }).sort(function(a, b){ return a.k - b.k || a.i - b.i; }).map(function(x){ return x.r; }) : g.rows;
+        var room = Math.max(0, CAP - shown); if(!room) return;
+        body += '<div class="gp-sec">' + g.nm + ' · ' + g.rows.length + ' สถานี</div>' + rows.slice(0, room).map(rowHtml).join('');
+        shown += Math.min(room, rows.length);
+      });
+      if(shown >= CAP) body += '<div class="gp-more">แสดง ' + CAP + ' รายการแรก — พิมพ์ให้เจาะจงขึ้นเพื่อดูสถานีอื่น</div>';
+    }
+    panel.innerHTML = '<div class="gp-tabs">' + tabs + '</div><div class="gp-list">' + body + '</div><div class="gp-foot">คลิกเพื่อเลือกสถานี · ↑↓ Enter ใช้คีย์บอร์ดได้ · ✓ = ติ๊กแล้ว/ทั้งหมด · 🖼 = รูปหลักฐาน · 📝 = ข้อที่มีหมายเหตุ/ลิงก์</div>';
+    var act = panel.querySelector('.gp-row.act'); if(act && act.scrollIntoView) act.scrollIntoView({ block:'nearest' });
+  }
+  function open(){ if(S.open) return; S.open = true; panel.classList.add('open'); render(); }
+  function close(){ S.open = false; panel.classList.remove('open'); S.q = ''; S.active = -1; setValue(o.current()); }
+  function setValue(code){ var r = byCode(code); input.value = r ? label(r) : (code || ''); }
+  function pick(code){ var changed = code !== o.current(); S.open = false; panel.classList.remove('open'); S.q = ''; S.active = -1; setValue(code); input.blur(); if(changed) o.onPick(code); else setValue(code); }
+  input.addEventListener('focus', function(){ open(); try{ input.select(); }catch(e){} });
+  input.addEventListener('input', function(){ S.q = input.value; S.active = -1; if(S.q.trim()) S.tab = 'all'; if(!S.open) open(); else render(); });
+  input.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){ close(); input.blur(); return; }
+    if(!S.open && (ev.key === 'ArrowDown' || ev.key === 'Enter')){ open(); return; }
+    if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){
+      ev.preventDefault();
+      if(!S.flat.length) return;
+      S.active = ev.key === 'ArrowDown' ? Math.min(S.flat.length - 1, S.active + 1) : Math.max(0, S.active - 1);
+      render();
+    }else if(ev.key === 'Enter'){
+      ev.preventDefault();
+      var code = S.flat[S.active >= 0 ? S.active : 0];
+      if(code) pick(code);
+    }
+  });
+  panel.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+  panel.addEventListener('click', function(ev){
+    var t = ev.target.closest('[data-tab]');
+    if(t){ var v = t.getAttribute('data-tab'); S.tab = v === 'all' ? 'all' : parseInt(v, 10); S.active = -1; render(); return; }
+    var row = ev.target.closest('.gp-row'); if(row) pick(row.getAttribute('data-code'));
+  });
+  document.addEventListener('mousedown', function(ev){ if(S.open && !wrap.contains(ev.target)) close(); });
+  Summary.onChange(function(){ if(S.open) render(); });
+  setValue(o.current());
+  return { refresh:function(){ if(S.open) render(); }, setValue:setValue };
+}
+
+var css = document.createElement('style');
+css.textContent = '.gp-wrap{position:relative;display:inline-block;vertical-align:middle;max-width:100%}.gp-wrap.gp-block{display:block;width:100%}' +
+  '.gp-panel{display:none;position:absolute;left:0;top:calc(100% + 6px);width:min(540px,92vw);max-height:460px;background:var(--surface,#fff);color:var(--text-strong,#111327);border:1px solid var(--border,#E3E5F0);border-radius:14px;box-shadow:0 18px 44px -12px rgba(20,20,60,.5);z-index:350;flex-direction:column;overflow:hidden;font-family:inherit}' +
+  '.gp-panel.open{display:flex}.gp-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--divider,#EAECF5);flex:none}' +
+  '.gp-tab,.gp-all{font:600 12px inherit;font-family:inherit;border:1px solid var(--input-border,#D7D9EA);background:var(--surface,#fff);color:var(--text-dim,#676B85);border-radius:20px;padding:4px 11px;cursor:pointer;white-space:nowrap}' +
+  '.gp-tab.on{background:var(--ink,#111327);color:var(--cream,#F4F3FA);border-color:var(--ink,#111327)}.gp-tab i{font-style:normal;opacity:.65;margin-left:5px;font-size:11px}' +
+  '.gp-all{display:block;width:calc(100% - 24px);margin:4px 12px 8px;text-align:left;border-radius:10px}.gp-all:hover,.gp-tab:hover{border-color:var(--amber-dim,#E08E00)}' +
+  '.gp-list{overflow-y:auto;flex:1}.gp-sec{position:sticky;top:0;z-index:1;background:var(--surface-alt,#F6F7FC);font-size:11.5px;font-weight:700;color:var(--text-dim,#676B85);padding:6px 14px;border-top:1px solid var(--divider,#EAECF5)}' +
+  '.gp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;cursor:pointer}.gp-row:hover,.gp-row.act{background:var(--surface-alt,#F6F7FC)}.gp-row.cur{box-shadow:inset 3px 0 0 var(--amber,#FFB020)}' +
+  '.gp-main b{display:block;font-size:13.5px;font-weight:600}.gp-main span{font-size:11px;color:var(--text-faint,#9497AD);font-family:var(--font-mono,monospace)}' +
+  '.gp-meta{font-size:11.5px;white-space:nowrap;text-align:right}.gp-has{color:var(--good,#10B981);font-weight:600}.gp-none{color:var(--text-faint,#9497AD)}' +
+  '.gp-empty{padding:26px 16px;text-align:center;font-size:13px;color:var(--text-faint,#9497AD);line-height:1.7}.gp-more{padding:8px 14px;font-size:11.5px;color:var(--text-faint,#9497AD)}' +
+  '.gp-foot{flex:none;font-size:11px;color:var(--text-faint,#9497AD);padding:7px 14px;border-top:1px solid var(--divider,#EAECF5);background:var(--surface-alt,#F6F7FC)}';
+document.head.appendChild(css);
+
+window.GeccSummary = Summary;
+window.GeccPicker = { mount: mount };
+})();
+
+</script>
+<!--GECC_PICKER_END-->
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -505,6 +727,40 @@ GeccDB.staleStations = async function(days){
   if(r.error) throw r.error;
   return r.data || [];
 };
+/* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
+GeccDB.loadAllAuditHistory = async function(withCheckedAt){
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select(cols)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 200000) break;
+    from += size;
+  }
+  return out;
+};
+/* calendar appointments (officers write, station users only read their own) */
+GeccDB.listAppointments = async function(){
+  var r = await sb.from('appointments').select('*').order('start_date', { ascending:true }).limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.saveAppointment = async function(a){
+  var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
+    location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  var r;
+  if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
+  else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
+  if(r.error) throw r.error;
+  return r.data;
+};
+GeccDB.deleteAppointment = async function(id){
+  var r = await sb.from('appointments').delete().eq('id', id);
+  if(r.error) throw r.error;
+};
 GeccDB.loadAllAudit = async function(){
   var out = [], from = 0, size = 1000;
   for(;;){
@@ -621,75 +877,37 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 </div>
 
 <div class="page">
-  <div class="page-head">
-    <h1>ปฏิทินตรวจประเมิน</h1>
-    <p>วางแผนและติดตามกำหนดการลงพื้นที่ตรวจประเมินมาตรฐาน GECC ของแต่ละสถานี</p>
+  <div class="page-head cl-head">
+    <div><h1>ปฏิทินนัดหมาย</h1><p id="cl-sub">นัดหมายตรวจประเมิน เยี่ยมสถานี อบรม ประชุม และกำหนดส่งเอกสารของ GECC</p></div>
+    <button class="cl-btn" id="cl-add" style="display:none" onclick="cal.form()">+ นัดหมายใหม่</button>
+  </div>
+  <div id="cl-banner"></div>
+  <div class="cl-legend" id="cl-legend"></div>
+  <div class="cl-filters" id="cl-filters" style="display:none">
+    <div class="cl-fgrp"><label>ค้นหาสถานี (ชื่อเต็ม / ชื่อย่อ / รหัส)</label><input class="cl-in" id="cl-fstation" placeholder="พิมพ์เพื่อค้นหา หรือคลิกเลือกตามสาย" autocomplete="off"></div>
+    <div class="cl-fgrp"><label>หรือเลือกตามสาย</label><div id="cl-flines" class="cl-lines"></div></div>
+    <button class="cl-btn light" id="cl-fclear" onclick="cal.clearFilter()" style="display:none">✕ ล้างตัวกรอง</button>
   </div>
 
   <div class="kpi-row">
-    <div class="kpi-card"><div class="label">กำหนดการเดือนนี้</div><div class="value" id="kpi-month">0</div></div>
-    <div class="kpi-card"><div class="label">เสร็จสิ้นแล้ว</div><div class="value" id="kpi-done">0</div></div>
-    <div class="kpi-card bad"><div class="label">จะถึงภายใน 7 วัน</div><div class="value" id="kpi-week">0</div></div>
-    <div class="kpi-card"><div class="label">สถานีที่ยังไม่มีกำหนดการ</div><div class="value">3 <span style="font-size:12px;color:var(--text-faint);">แห่ง</span></div></div>
+    <div class="kpi-card"><div class="label">นัดหมายในเดือนที่แสดง</div><div class="value" id="ck-month">0</div></div>
+    <div class="kpi-card"><div class="label">วันนี้</div><div class="value" id="ck-today">0</div></div>
+    <div class="kpi-card bad"><div class="label">เริ่มภายใน 7 วัน</div><div class="value" id="ck-week">0</div></div>
+    <div class="kpi-card"><div class="label">นัดหมายทั้งหมดที่มองเห็น</div><div class="value" id="ck-all">0</div></div>
   </div>
 
   <div class="layout">
-    <div class="cal-block">
-      <div class="cal-head">
-        <div class="cal-nav">
-          <button onclick="changeMonth(-1)">‹</button>
-          <h3 id="cal-title">-</h3>
-          <button onclick="changeMonth(1)">›</button>
-        </div>
-        <button class="cal-today-btn" onclick="goToday()">วันนี้</button>
-      </div>
-      <div class="cal-grid" id="cal-dow-row"></div>
-      <div class="cal-grid" id="cal-grid" style="margin-top:5px;"></div>
-
-      <div class="day-detail" id="day-detail" style="display:none;">
-        <h4 id="day-detail-title"></h4>
-        <div id="day-detail-list"></div>
-      </div>
+    <div class="cl-block">
+      <div class="cl-nav"><div class="cl-navl"><button onclick="cal.month(-1)">‹</button><h3 id="cl-title">-</h3><button onclick="cal.month(1)">›</button></div><button class="cl-today" onclick="cal.today()">วันนี้</button></div>
+      <div class="cl-grid cl-dow" id="cl-dow"></div>
+      <div class="cl-grid" id="cl-grid"></div>
+      <div class="cl-day" id="cl-day" style="display:none"></div>
     </div>
-
     <div>
-      <div class="side-card">
-        <div class="side-card-head">
-          <h3>เพิ่มกำหนดการ</h3>
-          <button class="add-toggle-btn" onclick="toggleAddForm()">+ เพิ่ม</button>
-        </div>
-        <div class="add-form" id="add-form">
-          <div>
-            <label>สถานี</label>
-            <select id="new-station">
-              <option value="BKK-004|สถานีกรุงเทพ (หัวลำโพง)">สถานีกรุงเทพ (หัวลำโพง)</option>
-              <option value="AYA-011|สถานีอยุธยา">สถานีอยุธยา</option>
-              <option value="PLK-018|สถานีพิษณุโลก">สถานีพิษณุโลก</option>
-              <option value="NMA-022|สถานีนครราชสีมา">สถานีนครราชสีมา</option>
-              <option value="UBN-030|สถานีอุบลราชธานี">สถานีอุบลราชธานี</option>
-              <option value="PBI-014|สถานีเพชรบุรี">สถานีเพชรบุรี</option>
-              <option value="SRT-027|สถานีสุราษฎร์ธานี">สถานีสุราษฎร์ธานี</option>
-              <option value="HDY-033|สถานีหาดใหญ่">สถานีหาดใหญ่</option>
-            </select>
-          </div>
-          <div>
-            <label>วันที่ตรวจ</label>
-            <input type="date" id="new-date">
-          </div>
-          <div>
-            <label>ผู้ตรวจประเมิน</label>
-            <input type="text" id="new-auditor" placeholder="เช่น กรรณิการ์ ตรวจสอบดี">
-          </div>
-          <button onclick="addVisit()">บันทึกกำหนดการ</button>
-        </div>
-      </div>
-
-      <div class="side-card">
-        <h3>กำหนดการที่จะถึง</h3>
-        <div id="upcoming-list"></div>
-      </div>
+      <div class="cl-side"><h3>นัดหมายที่จะถึง</h3><div id="cl-upcoming"></div></div>
     </div>
   </div>
+
 </div>
 
 <div class="search-overlay" id="search-overlay" onclick="if(event.target===this) closeSearch()">
@@ -767,7 +985,7 @@ document.addEventListener('click', function(e){
   var role = null;
   try{ role = localStorage.getItem('gecc-role'); }catch(e){}
   if(role === 'staff'){
-    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"], a[href="gecc-calendar.html"], a[href="gecc-command-center.html"]').forEach(function(a){
+    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"], a[href="gecc-command-center.html"]').forEach(function(a){
       a.classList.add('nav-restricted');
       a.setAttribute('title', 'ต้องใช้สิทธิ์คณะกรรมการ/ผู้บริหาร');
     });
@@ -775,24 +993,7 @@ document.addEventListener('click', function(e){
 })();
 </script>
 
-<script>
-(function(){
-  var role = null;
-  try{ role = localStorage.getItem('gecc-role'); }catch(e){}
-  if(role === 'staff'){
-    var pageEl = document.querySelector('.page');
-    if(pageEl){
-      pageEl.innerHTML =
-        '<div style="max-width:520px;margin:70px auto;text-align:center;">' +
-          '<div style="font-size:42px;margin-bottom:16px;">🔒</div>' +
-          '<h1 style="font-size:20px;margin:0 0 10px;">หน้านี้สำหรับคณะกรรมการ/ผู้บริหารเท่านั้น</h1>' +
-          '<p style="font-size:13.5px;color:var(--text-dim);line-height:1.75;margin:0 0 24px;">การจัดตารางตรวจประเมินทั่วประเทศเป็นสิทธิ์เฉพาะของคณะกรรมการ/ผู้บริหาร</p>' +
-          '<a href="gecc-station.html" style="display:inline-block;background:var(--ink);color:var(--cream);text-decoration:none;padding:12px 24px;border-radius:14px;font-size:13.5px;font-weight:600;">ไปที่สถานีของฉัน</a>' +
-        '</div>';
-    }
-  }
-})();
-</script>
+
 
 <script>
 const SEARCH_PAGES = [
@@ -891,190 +1092,758 @@ document.addEventListener('keydown', function(e){
 });
 </script>
 
+
+
 <script>
-const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-const THAI_DOW = ['อา','จ','อ','พ','พฤ','ศ','ส'];
-
-function fmtISO(d){
-  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
-  return y + '-' + m + '-' + day;
-}
-function offsetDate(n){
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return fmtISO(d);
-}
-
-let VISITS = [
-  { id:'v1', stationCode:'NMA-022', stationName:'สถานีนครราชสีมา', date: offsetDate(2),  auditor:'กรรณิการ์ ตรวจสอบดี', status:'scheduled' },
-  { id:'v2', stationCode:'UBN-030', stationName:'สถานีอุบลราชธานี', date: offsetDate(5),  auditor:'อรุณี ผู้บริหารเขต',   status:'scheduled' },
-  { id:'v3', stationCode:'HDY-033', stationName:'สถานีหาดใหญ่',      date: offsetDate(9),  auditor:'กรรณิการ์ ตรวจสอบดี', status:'scheduled' },
-  { id:'v4', stationCode:'PBI-014', stationName:'สถานีเพชรบุรี',      date: offsetDate(-3), auditor:'อรุณี ผู้บริหารเขต',   status:'completed' },
-  { id:'v5', stationCode:'AYA-011', stationName:'สถานีอยุธยา',        date: offsetDate(-8), auditor:'กรรณิการ์ ตรวจสอบดี', status:'completed' },
-  { id:'v6', stationCode:'SRT-027', stationName:'สถานีสุราษฎร์ธานี',  date: offsetDate(14), auditor:'อรุณี ผู้บริหารเขต',   status:'scheduled' },
-  { id:'v7', stationCode:'NMA-022', stationName:'สถานีนครราชสีมา',    date: offsetDate(-15),auditor:'กรรณิการ์ ตรวจสอบดี', status:'cancelled' },
+// ===================== real calendar (officers schedule, station users view) =====================
+(function(){
+'use strict';
+var ST = [
+["1001","กรุงเทพ","กท.","BKK",[0,2]],
+["1004","สามเสน","สส.","SAM",[0]],
+["1007","ชุมทางบางซื่อ","บซ.","BSJ",[0,3]],
+["1000","สถานีกลางกรุงเทพอภิวัฒน์","กภ.","KTW",[0]],
+["1011","บางเขน","บข.","BKH",[0]],
+["1015","หลักสี่","ลส.","LKS",[0]],
+["1017","ดอนเมือง","ดม.","DMU",[0]],
+["1021","รังสิต","รต.","RSI",[0]],
+["1022","เชียงราก","ชร.","CHR",[0]],
+["1024","เชียงรากน้อย","ชน.","CRN",[0]],
+["1026","คลองพุทรา","พซ.","KPS",[0]],
+["1028","บางปะอิน","บอ.","BPI",[0]],
+["1029","บ้านโพ","บพ.","BPH",[0]],
+["1031","อยุธยา","อย.","AYY",[0]],
+["1032","บ้านม้า","มา.","BAA",[0]],
+["1033","มาบพระจันทร์","บจ.","MPC",[0]],
+["1035","พระแก้ว","พก.","PHK",[0]],
+["1036","ชุมทางบ้านภาชี","ภช.","BPJ",[0,1]],
+["1037","หนองวิวัฒน์","วิ.","NGW",[0]],
+["1039","ท่าเรือ","ทร.","THR",[0]],
+["1041","บ้านหมอ","มอ.","BMO",[0]],
+["1045","หนองโดน","โด.","NDO",[0]],
+["1047","บ้านกลับ","บก.","BKP",[0]],
+["1048","บ้านป่าหวาย","ปว.","BPW",[0]],
+["1050","ลพบุรี","ลบ.","LBR",[0]],
+["1051","ท่าแค","ทแ.","THK",[0]],
+["1053","โคกกะเทียม","คท.","KKT",[0]],
+["1055","หนองเต่า","นต.","NGT",[0]],
+["1056","หนองทรายขาว","ซข.","NSK",[0]],
+["1058","บ้านหมี่","บม.","BAM",[0]],
+["1061","จันเสน","จส.","CHS",[0]],
+["1063","ช่องแค","ชค.","CHK",[0]],
+["1066","โพนทอง","โพ.","POT",[0]],
+["1067","บ้านตาคลี","ตล.","BTK",[0]],
+["1069","ดงมะกุ","ดง.","DMK",[0]],
+["1070","หัวหวาย","หว.","HUW",[0]],
+["1072","หนองโพ","นพ.","NGP",[0]],
+["1074","หัวงิ้ว","หง.","HNG",[0]],
+["1076","เนินมะกอก","มก.","NMA",[0]],
+["1079","เขาทอง","ขท.","KTH",[0]],
+["1082","นครสวรรค์","นว.","NKS",[0]],
+["1083","ปากน้ำโพ","ปพ.","PNP",[0]],
+["1226","บึงบอระเพ็ด","เพ.","BBP",[0]],
+["1084","ทับกฤช","ทก.","TKT",[0]],
+["1086","คลองปลากด","ปก.","KPK",[0]],
+["1088","ชุมแสง","ชส.","CMS",[0]],
+["1091","วังกร่าง","กา.","WAK",[0]],
+["1093","บางมูลนาก","นา.","BMN",[0]],
+["1095","หอไกร","ไก.","HOK",[0]],
+["1097","ดงตะขบ","ดข.","DTK",[0]],
+["1099","ตะพานหิน","ตห.","TPH",[0]],
+["1101","ห้วยเกตุ","ยต.","HKE",[0]],
+["1103","หัวดง","หด.","HUD",[0]],
+["1105","วังกรด","วร.","WKT",[0]],
+["1107","พิจิตร","พจ.","PIC",[0]],
+["1109","ท่าฬ่อ","ทฬ.","THL",[0]],
+["1111","บางกระทุ่ม","ทม.","BKT",[0]],
+["1112","แม่เทียบ","แท.","MAT",[0]],
+["1114","บ้านใหม่","บห.","BMA",[0]],
+["1116","บึงพระ","บะ.","BUP",[0]],
+["1118","พิษณุโลก","พล.","PSL",[0]],
+["1119","บ้านเต็งหนาม","เห.","BTN",[0]],
+["1121","บ้านตูม","ตม.","BTU",[0]],
+["1122","แควน้อย","คน.","KWN",[0]],
+["1125","พรหมพิราม","พห.","PPR",[0]],
+["1127","หนองตม","หต.","NOO",[0]],
+["1130","บ้านบุ่ง","บง.","BBU",[0]],
+["1131","บ้านโคน","บค.","BKN",[0]],
+["1134","พิชัย","พย.","PCH",[0]],
+["1136","ไร่อ้อย","รอ.","ROI",[0]],
+["1137","ชุมทางบ้านดารา","ดร.","BDJ",[0]],
+["1144","ท่าสัก","าส.","THS",[0]],
+["1146","ตรอน","ตอ.","TON",[0]],
+["1148","วังกะพี้","วก.","WKP",[0]],
+["1150","อุตรดิตถ์","อด.","UTD",[0]],
+["1151","ศิลาอาสน์","ศล.","SLA",[0]],
+["1154","บ้านด่าน","บด.","BDA",[0]],
+["1157","ปางต้นผึ้ง","ปต.","PTP",[0]],
+["1160","ห้วยไร่","หา.","HUR",[0]],
+["1164","เด่นชัย","ดช.","DCH",[0]],
+["1165","ปากปาน","ปา.","PPA",[0]],
+["1167","แก่งหลวง","กล.","KAL",[0]],
+["1172","บ้านปิน","บป.","BAP",[0]],
+["1176","ผาคัน","ผน.","PKN",[0]],
+["1180","ปางป๋วย","ปย.","PPU",[0]],
+["1182","แม่จาง","มจ.","MCH",[0]],
+["1184","แม่เมาะ","มม.","MAM",[0]],
+["1187","ศาลาผาลาด","ผล.","SPL",[0]],
+["1189","แม่ทะ","มท.","MTH",[0]],
+["1192","หนองวัวเฒ่า","วถ.","NOW",[0]],
+["1193","นครลำปาง","ลป.","NKL",[0]],
+["1196","ห้างฉัตร","หฉ.","HGC",[0]],
+["1198","ปางม่วง","ปม.","PAM",[0]],
+["1201","แม่ตานน้อย","มต.","MTN",[0]],
+["1204","ขุนตาน","ขน.","KHT",[0]],
+["1206","ทาชมภู","าช.","TCP",[0]],
+["1208","ศาลาแม่ทา","ลท.","SMT",[0]],
+["1212","หนองหล่ม","งล.","NOL",[0]],
+["1216","ลำพูน","ลพ.","LMP",[0]],
+["1218","ป่าเส้า","ปส.","PSO",[0]],
+["1220","สารภี","ภี.","SRP",[0]],
+["1222","เชียงใหม่","ชม.","CGM",[0]],
+["1139","คลองมะพลับ","มป.","KML",[0]],
+["1143","สวรรคโลก","สว.","SWL",[0]],
+["2001","หนองกวย","นก.","NKU",[1]],
+["2002","หนองแซง","นซ.","NSE",[1]],
+["2004","หนองสีดา","นด.","NOA",[1]],
+["2005","บ้านป๊อกแป๊ก","ปป.","BPP",[1]],
+["2007","สระบุรี","ะร.","SRR",[1]],
+["2009","ชุมทางหนองบัว","นบ.","NBU",[1]],
+["2011","ชุมทางแก่งคอย","กค.","KKJ",[1,2]],
+["2082","มาบกะเบา","มบ.","MKB",[1]],
+["2083","ผาเสด็จ","ผด.","PSD",[1]],
+["2084","หินลับ","หล.","HIL",[1]],
+["2086","มวกเหล็ก","มล.","MUL",[1]],
+["2088","กลางดง","าง.","KDO",[1]],
+["2089","ปางอโศก","โศ.","PAS",[1]],
+["2091","บันไดม้า","ได.","BDM",[1]],
+["2093","ปากช่อง","ปช.","PAC",[1]],
+["2095","ซับม่วง","ซม.","SMU",[1]],
+["2096","จันทึก","จท.","CNT",[1]],
+["2097","คลองขนานจิตร","ขจ.","KKC",[1]],
+["2100","คลองไผ่","คผ.","KPH",[1]],
+["2101","ลาดบัวขาว","ลข.","LBK",[1]],
+["2102","บ้านใหม่สำโรง","สำ.","BMS",[1]],
+["2103","หนองน้ำขุ่น","นข.","NGK",[1]],
+["2105","สีคิ้ว","สค.","SKI",[1]],
+["2107","สูงเนิน","สน.","SNN",[1]],
+["2109","กุดจิก","กจ.","KCK",[1]],
+["2111","โคกกรวด","คก.","KKU",[1]],
+["2113","ภูเขาลาด","ขล.","PKL",[1]],
+["2114","นครราชสีมา","รส.","NRS",[1]],
+["2115","ชุมทางถนนจิระ","จร.","TNJ",[1]],
+["2211","บ้านพะเนา","พเ.","BPN",[1]],
+["2213","ท่าช้าง","ชา.","TCH",[1]],
+["2215","หนองมโนรมย์","มโ.","NOM",[1]],
+["2217","จักราช","จช.","CKR",[1]],
+["2220","บ้านหินโคน","หโ.","BHK",[1]],
+["2222","หินดาษ","ดา.","HID",[1]],
+["2224","ห้วยแถลง","ถล.","HTL",[1]],
+["2227","หนองกระทิง","ทง.","NKT",[1]],
+["2229","ลำปลายมาศ","ลำ.","LPM",[1]],
+["2231","ทะเมนชัย","มช.","TMC",[1]],
+["2233","บ้านแสลงพัน","งพ.","BSP",[1]],
+["2234","บ้านหนองตาด","ตา.","BNT",[1]],
+["2236","บุรีรัมย์","รย.","BRR",[1]],
+["2239","ห้วยราช","หร.","HRA",[1]],
+["2243","กระสัง","ะส.","KSG",[1]],
+["2244","หนองเต็ง","เต.","NOE",[1]],
+["2246","ลำชี","ลช.","LCH",[1]],
+["2248","สุรินทร์","สร.","SUR",[1]],
+["2250","บุฤาษี","บุ.","BRU",[1]],
+["2252","เมืองที","อท.","MUT",[1]],
+["2254","กะโดนค้อ","ดค.","KDK",[1]],
+["2256","ศีขรภูมิ","รภ.","SKP",[1]],
+["2258","บ้านกะลัน","ลน.","BKL",[1]],
+["2261","สำโรงทาบ","สบ.","STP",[1]],
+["2264","ห้วยทับทัน","ทท.","HTT",[1]],
+["2267","อุทุมพรพิสัย","อุ.","UTP",[1]],
+["2270","บ้านเนียม","บเ.","BNI",[1]],
+["2273","ศรีสะเกษ","เก.","SSK",[1]],
+["2277","หนองแวง","อว.","NNW",[1]],
+["2279","บ้านคล้อ","าค.","BNK",[1]],
+["2281","กันทรารมย์","าร.","KTR",[1]],
+["2285","ห้วยขยุง","ขย.","HKY",[1]],
+["2288","บุ่งหวาย","งห.","BWI",[1]],
+["2290","อุบลราชธานี","อน.","UBR",[1]],
+["2117","บ้านเกาะ","กะ.","BAK",[1]],
+["2120","บ้านกระโดน","กโ.","BKD",[1]],
+["2121","หนองแมว","นง.","NNM",[1]],
+["2122","โนนสูง","นโ.","NSU",[1]],
+["2124","บ้านดงพลอง","ดพ.","BDP",[1]],
+["2126","บ้านมะค่า","มค.","BMK",[1]],
+["2128","พลสงคราม","พค.","PSK",[1]],
+["2129","บ้านดอนใหญ่","ดญ.","BDY",[1]],
+["2131","เมืองคง","งค.","MUK",[1]],
+["2133","โนนทองหลาง","นท.","NTL",[1]],
+["2136","ชุมทางบัวใหญ่","วญ.","BYJ",[1]],
+["2139","หนองบัวลาย","งบ.","NNB",[1]],
+["2142","หนองมะเขือ","งอ.","NMK",[1]],
+["2144","เมืองพล","อล.","MUP",[1]],
+["2149","บ้านหัน","าห.","BHN",[1]],
+["2152","บ้านไผ่","บผ.","PHI",[1]],
+["2156","บ้านแฮด","ฮด.","BHT",[1]],
+["2160","ท่าพระ","พะ.","TAP",[1]],
+["2163","ขอนแก่น","ขอ.","KHK",[1]],
+["2166","สำราญ","าญ.","SAR",[1]],
+["2170","โนนพะยอม","พอ.","NPY",[1]],
+["2172","น้ำพอง","อง.","NPO",[1]],
+["2174","ห้วยเสียว","ยว.","HUS",[1]],
+["2177","เขาสวนกวาง","สง.","KSK",[1]],
+["2181","โนนสะอาด","โอ.","NSA",[1]],
+["2183","ห้วยเกิ้ง","ยก.","HKG",[1]],
+["2186","กุมภวาปี","วป.","KWP",[1]],
+["2188","ห้วยสามพาด","หพ.","HSP",[1]],
+["2190","หนองตะไก้","งต.","NNT",[1]],
+["2194","หนองขอนกว้าง","ออ.","NKK",[1]],
+["2195","อุดรธานี","รด.","UTN",[1]],
+["2201","นาพู่","พู.","NPU",[1]],
+["2207","นาทา","ยน.","NAA",[1]],
+["2209","หนองคาย","นค.","NKI",[1]],
+["2012","บ้านช่องใต้","ชต.","BCT",[1]],
+["2017","หินซ้อน","หซ.","HIS",[1]],
+["2020","แก่งเสือเต้น","แส.","KST",[1]],
+["2024","โคกสลุง","คุ.","KSL",[1]],
+["2026","สุรนารายณ์","ะน.","SNR",[1]],
+["2033","ลำนารายณ์","ลา.","LNR",[1]],
+["2038","แผ่นดินทอง","แง.","PDT",[1]],
+["2042","โคกคลี","คี.","KKI",[1]],
+["2045","ช่องสำราญ","อช.","CSR",[1]],
+["2049","บ้านวะตะแบก (เทพสถิต)","แบ.","BWT",[1]],
+["2052","ห้วยยายจิ๋ว","จย.","HYC",[1]],
+["2057","บำเหน็จณรงค์","าจ.","BNN",[1]],
+["2062","จัตุรัส","จต.","CTR",[1]],
+["2066","หนองฉิม","ฉม.","NOC",[1]],
+["2072","บ้านเหลื่อม","นเ.","BLM",[1]],
+["2076","หนองพลวง","งว.","NNP",[1]],
+["3001","มักกะสัน","มส.","MKS",[2]],
+["3009","คลองตัน","คต.","KOT",[2]],
+["3010","หัวหมาก","หม.","HUM",[2]],
+["3012","บ้านทับช้าง","ทช.","BTC",[2]],
+["3014","ลาดกระบัง","ะบ.","LKB",[2]],
+["3015","หัวตะเข้","หข.","HTK",[2]],
+["3017","คลองหลวงแพ่ง","คพ.","KLP",[2]],
+["3019","คลองเปรง","คป.","PRE",[2]],
+["3021","คลองบางพระ","คบ.","KBP",[2]],
+["3023","ชุมทางฉะเชิงเทรา","ฉท.","CHJ",[2]],
+["3055","บางน้ำเปรี้ยว","บย.","BGP",[2]],
+["3057","ชุมทางคลองสิบเก้า","สเ.","KSI",[2]],
+["3059","โยทะกา","ยท.","YTK",[2]],
+["3061","บ้านสร้าง","สา.","BSA",[2]],
+["3064","บ้านปากพลี","าป.","BPA",[2]],
+["3066","ปราจีนบุรี","ปจ.","PCB",[2]],
+["3068","โคกมะกอก","กอ.","KMK",[2]],
+["3070","ประจันตคาม","จค.","PTK",[2]],
+["3072","บ้านดงบัง","ดบ.","BDB",[2]],
+["3075","กบินทร์บุรี","กบ.","KBB",[2]],
+["3078","หนองสัง","อส.","NNS",[2]],
+["3083","บ้านแก้ง","นแ.","BKE",[2]],
+["3087","สระแก้ว","ะก.","SKA",[2]],
+["3094","วัฒนานคร","วค.","WTN",[2]],
+["3100","อรัญประเทศ","อร.","ARP",[2]],
+["3130","ด่านพรมแดนบ้านคลองลึก","ลง.","BLK",[2]],
+["3118","องครักษ์","อษ.","OKA",[2]],
+["3120","วิหารแดง","วแ.","WHD",[2]],
+["3121","บุใหญ่","ให.","BUY",[2]],
+["3122","ชุมทางบ้านไผ่นาบุญ","บญ.","BPB",[2]],
+["3026","ดอนสีนนท์","ดอ.","DSN",[2]],
+["3029","พานทอง","งท.","PHT",[2]],
+["3032","ชลบุรี","ชบ.","COB",[2]],
+["3034","บางพระ","ระ.","PRA",[2]],
+["3036","ชุมทางศรีราชา","ศช.","SRC",[2]],
+["3039","บางละมุง","มุ.","BGL",[2]],
+["3041","พัทยา","พา.","PTY",[2]],
+["3043","บ้านห้วยขวาง","ยข.","BHW",[2]],
+["3045","ชุมทางเขาชีจรรย์","ชจ.","KCC",[2]],
+["3047","บ้านพลูตาหลวง","พต.","PTG",[2]],
+["3048","อู่ตะเภา","อภ.","UTA",[2]],
+["3049","จุกเสม็ด","จเ.","CAM",[2]],
+["3110","บ้านฉาง","บฉ.","BNC",[2]],
+["3115","มาบตาพุด","าพ.","MTP",[2]],
+["3002","แม่น้ำ","มน.","MAN",[2]],
+["4005","บางบำหรุ","บำ.","BGB",[3]],
+["4004","ชุมทางตลิ่งชัน","ตช.","TCJ",[3]],
+["4002","ธนบุรี","ธบ.","TBR",[3]],
+["4008","ศาลาธรรมสพน์","ทพ.","STS",[3]],
+["4009","ศาลายา","ลย.","SLY",[3]],
+["4010","วัดสุวรรณ","สุ.","WSW",[3]],
+["4012","วัดงิ้วราย","งร.","WRI",[3]],
+["4013","นครชัยศรี","รช.","NCS",[3]],
+["4014","ท่าแฉลบ","ฉล.","TCL",[3]],
+["4015","ต้นสำโรง","โร.","TSR",[3]],
+["4016","นครปฐม","คฐ.","NPT",[3]],
+["4018","โพรงมะเดื่อ","พด.","PMD",[3]],
+["4019","คลองบางตาล","บา.","KBT",[3]],
+["4020","ชุมทางหนองปลาดุก","ปด.","NPJ",[3]],
+["4079","บ้านโป่ง","โป.","BAG",[3]],
+["4081","นครชุมน์","นช.","NCH",[3]],
+["4082","คลองตาคด","ตค.","KTK",[3]],
+["4083","โพธาราม","พร.","PTR",[3]],
+["4085","เจ็ดเสมียน","จม.","CSM",[3]],
+["4087","บ้านกล้วย","าก.","BKI",[3]],
+["4089","ราชบุรี","รร.","RBR",[3]],
+["4090","บ้านคูบัว","บบ.","BKB",[3]],
+["4091","บ่อตะคร้อ","บร.","BOT",[3]],
+["4093","ปากท่อ","ปท.","PTO",[3]],
+["4095","บางเค็ม","งเ.","BGK",[3]],
+["4097","เขาย้อย","เข.","KYO",[3]],
+["4098","หนองปลาไหล","ปล.","NPL",[3]],
+["4099","บางจาก","จก.","BGC",[3]],
+["4101","เพชรบุรี","พบ.","PBR",[3]],
+["4104","เขาทโมน","โม.","KTM",[3]],
+["4105","หนองไม้เหลือง","นม.","NML",[3]],
+["4107","หนองจอก","หจ.","NNC",[3]],
+["4108","หนองศาลา","งา.","NOS",[3]],
+["4111","ชะอำ","ชอ.","CHA",[3]],
+["4114","ห้วยทรายเหนือ","ซน.","HSN",[3]],
+["4115","ห้วยทรายใต้","ซใ.","HST",[3]],
+["4118","หัวหิน","หห.","HHI",[3]],
+["4119","หนองแก","นอ.","NKA",[3]],
+["4120","สวนสนประดิพัทธ์","สป.","SSP",[3]],
+["4121","เขาเต่า","ขต.","KTO",[3]],
+["4123","วังก์พง","วพ.","WPO",[3]],
+["4124","ปราณบุรี","ปน.","PAB",[3]],
+["4126","หนองคาง","อค.","NKH",[3]],
+["4128","สามร้อยยอด","สย.","SRY",[3]],
+["4130","สามกระทาย","สท.","SKT",[3]],
+["4133","กุยบุรี","กย.","KBR",[3]],
+["4135","บ่อนอก","บน.","BON",[3]],
+["4138","ทุ่งมะเม่า","มเ.","TMM",[3]],
+["4140","คั่นกระได","กด.","KKD",[3]],
+["4142","ประจวบคีรีขันธ์","จข.","PKK",[3]],
+["4146","วังด้วน","วด.","WDN",[3]],
+["4149","ห้วยยาง","หย.","HUY",[3]],
+["4153","ทับสะแก","สก.","TSK",[3]],
+["4158","บ้านกรูด","กร.","BUT",[3]],
+["4161","นาผักขวง","ผข.","NPK",[3]],
+["4163","บางสะพานใหญ่","พญ.","BSY",[3]],
+["4165","ชะม่วง","ชว.","CMU",[3]],
+["4167","บางสะพานน้อย","พน.","BSN",[3]],
+["4169","ห้วยสัก","ยส.","HAS",[3]],
+["4172","เขาไชยราช","ขช.","KCR",[3]],
+["4175","มาบอำมฤต","มร.","MMR",[3]],
+["4178","คลองวังช้าง","คช.","KWC",[3]],
+["4179","ปะทิว","ะท.","PTI",[3]],
+["4181","บ้านคอกม้า","คา.","BKM",[3]],
+["4182","สะพลี","สี.","SPI",[3]],
+["4184","นาชะอัง","ชง.","NCA",[3]],
+["4186","ชุมพร","ชพ.","CUP",[3]],
+["4187","แสงแดด","สด.","SDA",[3]],
+["4189","ทุ่งคา","ทค.","TKA",[3]],
+["4191","วิสัย","ไส.","WSI",[3]],
+["4194","สวี","ะว.","SWI",[3]],
+["4196","เขาสวนทุเรียน","ขร.","KSU",[3]],
+["4199","ปากตะโก","ตก.","PAT",[3]],
+["4201","ควนหินมุ้ย","มย.","KHM",[3]],
+["4203","หลังสวน","งส.","LSU",[3]],
+["4205","คลองขนาน","คข.","KKN",[3]],
+["4208","ละแม","แม.","LMA",[3]],
+["4210","บ้านดวด","ดว.","BDU",[3]],
+["4212","คันธุลี","คล.","KTL",[3]],
+["4213","ดอนธูป","ดธ.","DOT",[3]],
+["4215","ท่าชนะ","นะ.","TCN",[3]],
+["4218","เขาพนมแบก","ขบ.","KPN",[3]],
+["4221","ไชยา","ชย.","CIY",[3]],
+["4224","ท่าฉาง","ทฉ.","TAC",[3]],
+["4226","คลองไทร","คไ.","KLS",[3]],
+["4227","มะลวน","ลว.","MLU",[3]],
+["4229","ชุมทางบ้านทุ่งโพธิ์","ทโ.","TPJ",[3]],
+["4239","สุราษฎร์ธานี","รท.","SRN",[3]],
+["4241","เขาหัวควาย","ขค.","KOH",[3]],
+["4245","เขาพลู","ขพ.","KOP",[3]],
+["4247","บ้านนา","นน.","BNA",[3]],
+["4249","ห้วยมุด","มด.","HMU",[3]],
+["4250","นาสาร","นส.","NSN",[3]],
+["4253","พรุพี","พพ.","PUP",[3]],
+["4255","บ้านส้อง","สอ.","BAS",[3]],
+["4257","บ้านพรุกระแชง","แช.","BKC",[3]],
+["4258","ห้วยปริก","หป.","HUP",[3]],
+["4259","กระเบียด","เบ.","KBI",[3]],
+["4261","ทานพอ","ทา.","TPO",[3]],
+["4262","ฉวาง","ฉว.","CAW",[3]],
+["4264","คลองจันดี","จด.","KCD",[3]],
+["4266","หลักช้าง","หช.","LAC",[3]],
+["4268","นาบอน","าอ.","NAB",[3]],
+["4269","คลองจัง","คจ.","KOC",[3]],
+["4270","ชุมทางทุ่งสง","ทส.","TSJ",[3]],
+["4295","ใสใหญ่","สใ.","SYI",[3]],
+["4297","ช่องเขา","ชข.","CKH",[3]],
+["4299","ร่อนพิบูลย์","รบ.","ROP",[3]],
+["4300","ชุมทางเขาชุมทอง","ชท.","KCJ",[3]],
+["4310","ควนหนองคว้า","คว.","KNK",[3]],
+["4312","บ้านตูล","ตน.","BAT",[3]],
+["4315","ชะอวด","ชด.","CHU",[3]],
+["4317","บ้านนางหลง","นล.","BNL",[3]],
+["4318","บ้านขอนหาด","ขห.","BHH",[3]],
+["4319","แหลมโตนด","โน.","LTN",[3]],
+["4321","ปากคลอง","ปค.","PKH",[3]],
+["4325","พัทลุง","พท.","PTL",[3]],
+["4328","บ้านต้นโดน","บโ.","BTD",[3]],
+["4330","เขาชัยสน","เช.","KCS",[3]],
+["4331","บางแก้ว","แก.","BAE",[3]],
+["4334","ควนเคี่ยม","คเ.","KUK",[3]],
+["4336","หารเทา","หท.","HAT",[3]],
+["4338","โคกทราย","โท.","KKS",[3]],
+["4340","ควนเนียง","เน.","KNN",[3]],
+["4342","บ้านเกาะใหญ่","กใ.","BYI",[3]],
+["4344","บางกล่ำ","บล.","BGM",[3]],
+["4345","บ้านดินลาน","ดล.","BDL",[3]],
+["4347","ชุมทางหาดใหญ่","หใ.","HYJ",[3]],
+["4377","นาม่วง","มง.","NMU",[3]],
+["4381","วัดควนมีด","วม.","WKM",[3]],
+["4384","จะนะ","จน.","CAN",[3]],
+["4386","ท่าแมงลัก","งก.","TML",[3]],
+["4388","เกาะสะบ้า","กส.","KSB",[3]],
+["4391","เทพา","เท.","TPA",[3]],
+["4393","ตาแปด","ตป.","TPE",[3]],
+["4395","ปัตตานี","นี.","PTN",[3]],
+["4397","นาประดู่","าด.","NPD",[3]],
+["4437","วัดช้างให้","ชห.","WCH",[3]],
+["4399","คลองทราย","คซ.","KOI",[3]],
+["4400","ตาเซะ","ตซ.","TAS",[3]],
+["4402","ยะลา","ยล.","YLA",[3]],
+["4405","ไม้แก่น","ไม.","MIK",[3]],
+["4408","รามัน","รั.","RMA",[3]],
+["4409","บาลอ","าล.","BAL",[3]],
+["4411","รือเสาะ","สะ.","RUS",[3]],
+["4414","ลาโละ","ลล.","LLO",[3]],
+["4416","มะรือโบ","โบ.","MRB",[3]],
+["4419","ตันหยงมัส","ยม.","TYM",[3]],
+["4421","ป่าไผ่","ปผ.","PAP",[3]],
+["4423","เจาะไอร้อง","จอ.","CIR",[3]],
+["4424","บูกิต","บู.","BUK",[3]],
+["4427","โต๊ะเด็ง","ตด.","TOD",[3]],
+["4428","สุไหงปาดี","งด.","SGP",[3]],
+["4432","สุไหงโก-ลก","โล.","SGK",[3]],
+["4368","คลองแงะ","คง.","KNG",[3]],
+["4373","ปาดังเบซาร์ (ไทย)","ปซ.๒","PBT",[3]],
+["4374","ปาดังเบซาร์","ปซ.","PBS",[3]],
+["4042","สุพรรณบุรี","สพ.","SPB",[3]],
+["4044","สระโกสินารายณ์","สโ.","SKS",[3]],
+["4045","ลูกแก","ลแ.","LUK",[3]],
+["4048","ท่าเรือน้อย","ทน.","TRN",[3]],
+["4051","ท่าม่วง","าม.","TMG",[3]],
+["4057","กาญจนบุรี","กญ.","KCB",[3]],
+["4063","วังเย็น","วย.","WYN",[3]],
+["4069","ท่ากิเลน","กน.","TKL",[3]],
+["4073","วังโพ","วง.","WAP",[3]],
+["4077","น้ำตก","าต.","NAT",[3]],
+["4238","คีรีรัฐนิคม","รค.","KRR",[3]],
+["4272","ที่วัง","ทว.","TWG",[3]],
+["4281","ห้วยยอด","ยอ.","HYO",[3]],
+["4289","ตรัง","ตร.","TRG",[3]],
+["4294","กันตัง","กต.","KAT",[3]],
+["4302","บ้านทุ่งหล่อ","ลอ.","BLO",[3]],
+["4303","โคกคราม","คค.","KKA",[3]],
+["4308","นครศรีธรรมราช","ธำ.","NST",[3]],
+["5001","วงเวียนใหญ่","งญ.","WWY",[4]],
+["5003","ตลาดพลู","ลู.","TLP",[4]],
+["5008","วัดสิงห์","สิ.","WTS",[4]],
+["5012","รางโพธิ์","รโ.","RPO",[4]],
+["5018","มหาชัย","ชั.","MHC",[4]],
+["5019","บ้านแหลม","แห.","BLA",[4]],
+["5032","แม่กลอง","แอ.","MKO",[4]]
+];   // [code, name, abbr TH, abbr EN, line indexes]
+var LINE_NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+var KINDS = [
+  { k:'inspect',  t:'ตรวจประเมินหน้างาน',        c:'#E11D48', i:'🔍' },
+  { k:'visit',    t:'เยี่ยมสถานี / ติดตามผล',   c:'#059669', i:'🚉' },
+  { k:'training', t:'อบรม / สัมมนา',            c:'#2563EB', i:'🎓' },
+  { k:'meeting',  t:'ประชุม',                   c:'#7C3AED', i:'👥' },
+  { k:'deadline', t:'กำหนดส่งเอกสาร / หลักฐาน', c:'#EA580C', i:'📄' },
+  { k:'other',    t:'อื่น ๆ',                   c:'#475569', i:'📌' }
 ];
+var KIND = {}; KINDS.forEach(function(k){ KIND[k.k] = k; });
+var DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+var LS_KEY = 'gecc-appointments';
+var LEGACY = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+var STN = {}, LC = [{}, {}, {}, {}, {}];
+ST.forEach(function(r){ STN[r[0]] = r; r[4].forEach(function(li){ LC[li][r[0]] = true; }); });
+var LINE_N = LC.map(function(m){ return Object.keys(m).length; });
+var nowD = new Date();
+var S = { y:nowD.getFullYear(), m:nowD.getMonth(), sel:null, hidden:{}, fStation:'', fLine:null, events:[], mode:'local', officer:false, myStation:'', pickerOn:false };
 
-const today = new Date();
-let viewYear = today.getFullYear();
-let viewMonth = today.getMonth();
-let selectedDate = null;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function norm(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()·]/g, ''); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function ymd(y, m, d){ return y + '-' + pad(m + 1) + '-' + pad(d); }
+function todayStr(){ var d = new Date(); return ymd(d.getFullYear(), d.getMonth(), d.getDate()); }
+function parseYmd(s){ var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(s, n){ var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d.getFullYear(), d.getMonth(), d.getDate()); }
+function thDate(s){ return parseYmd(s).toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' }); }
+function thDay(s){ return parseYmd(s).toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long', year:'numeric' }); }
+function stFull(n){ return n.indexOf('สถานี') === 0 ? n : 'สถานี' + n; }
+function stName(c){ return STN[c] ? stFull(STN[c][1]) : c; }
+function uuid(){ return (window.GeccDB && window.GeccDB.uuid) ? window.GeccDB.uuid() : 'a' + Date.now() + Math.random().toString(36).slice(2, 8); }
+function dbOn(){ return !!(window.GeccDB && window.GeccDB.enabled); }
 
-function changeMonth(delta){
-  viewMonth += delta;
-  if(viewMonth < 0){ viewMonth = 11; viewYear--; }
-  if(viewMonth > 11){ viewMonth = 0; viewYear++; }
-  renderCalendar();
+function norm1(r){
+  return { id:r.id, title:r.title || '', kind:KIND[r.kind] ? r.kind : 'other', start:String(r.start_date || r.start).slice(0, 10), end:String(r.end_date || r.start_date || r.start).slice(0, 10),
+    st:r.start_time || '', et:r.end_time || '', loc:r.location || '', note:r.note || '', scope:r.scope || 'stations', codes:r.station_codes || [], label:r.target_label || '', by:r.created_by_name || '', created:r.created_at || '' };
 }
-function goToday(){
-  viewYear = today.getFullYear();
-  viewMonth = today.getMonth();
-  selectedDate = fmtISO(today);
-  renderCalendar();
-  showDayDetail(selectedDate);
-}
-
-function visitsOn(dateStr){
-  return VISITS.filter(v => v.date === dateStr);
-}
-
-function renderCalendar(){
-  document.getElementById('cal-title').textContent = THAI_MONTHS[viewMonth] + ' ' + (viewYear + 543);
-
-  const dowRow = document.getElementById('cal-dow-row');
-  dowRow.innerHTML = THAI_DOW.map(d => '<div class="cal-dow">' + d + '</div>').join('');
-
-  const firstDay = new Date(viewYear, viewMonth, 1);
-  const startOffset = firstDay.getDay();
-  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-  const todayStr = fmtISO(today);
-
-  let cells = '';
-  for(let i=0; i<startOffset; i++){ cells += '<div class="cal-cell empty"></div>'; }
-  for(let d=1; d<=daysInMonth; d++){
-    const dateObj = new Date(viewYear, viewMonth, d);
-    const dateStr = fmtISO(dateObj);
-    const dayVisits = visitsOn(dateStr);
-    const isToday = dateStr === todayStr;
-    const isSelected = dateStr === selectedDate;
-    const dots = dayVisits.map(v => '<span class="cal-dot ' + v.status + '"></span>').join('');
-    cells += '<div class="cal-cell' + (isToday ? ' today' : '') + (isSelected ? ' selected' : '') + '" onclick="showDayDetail(\'' + dateStr + '\')">' +
-      '<div class="cal-daynum">' + d + '</div>' +
-      '<div class="cal-dots">' + dots + '</div>' +
-    '</div>';
-  }
-  document.getElementById('cal-grid').innerHTML = cells;
-
-  document.getElementById('kpi-month').textContent = VISITS.filter(v => {
-    const vd = new Date(v.date);
-    return vd.getFullYear() === viewYear && vd.getMonth() === viewMonth;
-  }).length;
-  document.getElementById('kpi-done').textContent = VISITS.filter(v => v.status === 'completed').length;
-  const weekAhead = new Date(); weekAhead.setDate(weekAhead.getDate()+7);
-  document.getElementById('kpi-week').textContent = VISITS.filter(v => v.status === 'scheduled' && new Date(v.date) >= today && new Date(v.date) <= weekAhead).length;
-
-  renderUpcoming();
-}
-
-function statusLabelCal(s){ return s === 'scheduled' ? 'กำหนดการ' : s === 'completed' ? 'เสร็จสิ้น' : 'ยกเลิก'; }
-function statusClassCal(s){ return 'st-' + s; }
-
-function showDayDetail(dateStr){
-  selectedDate = dateStr;
-  renderCalendar();
-  const detail = document.getElementById('day-detail');
-  detail.style.display = 'block';
-  const d = new Date(dateStr);
-  document.getElementById('day-detail-title').textContent = 'รายการวันที่ ' + d.getDate() + ' ' + THAI_MONTHS[d.getMonth()] + ' ' + (d.getFullYear()+543);
-  const dayVisits = visitsOn(dateStr);
-  const listEl = document.getElementById('day-detail-list');
-  if(dayVisits.length === 0){
-    listEl.innerHTML = '<div class="no-visits">ไม่มีกำหนดการตรวจประเมินในวันนี้</div>';
-  } else {
-    listEl.innerHTML = dayVisits.map(v => `
-      <div class="visit-row">
-        <div>
-          <div class="visit-station">${v.stationName}</div>
-          <div class="visit-auditor">ผู้ตรวจ: ${v.auditor}</div>
-        </div>
-        <select class="status-select ${statusClassCal(v.status)}" onchange="updateVisitStatus('${v.id}', this.value, this)">
-          <option value="scheduled" ${v.status==='scheduled'?'selected':''}>กำหนดการ</option>
-          <option value="completed" ${v.status==='completed'?'selected':''}>เสร็จสิ้น</option>
-          <option value="cancelled" ${v.status==='cancelled'?'selected':''}>ยกเลิก</option>
-        </select>
-      </div>
-    `).join('');
+function detectRole(){
+  if(dbOn()){ var m = window.GeccDB.me; S.officer = !!(m && m.role === 'officer'); S.myStation = (m && m.station) || ''; S.mode = 'db'; }
+  else{
+    var role = ''; try{ role = localStorage.getItem('gecc-role'); }catch(e){}
+    S.officer = role !== 'staff';
+    var c = 'BKK-004'; try{ c = (localStorage.getItem('gecc-station-code') || 'BKK-004').toUpperCase(); }catch(e){}
+    S.myStation = LEGACY[c] || c; S.mode = 'local';
   }
 }
-
-function updateVisitStatus(id, status, sel){
-  const v = VISITS.find(x => x.id === id);
-  if(v) v.status = status;
-  sel.className = 'status-select ' + statusClassCal(status);
-  renderCalendar();
+function visibleToMe(e){ return S.officer || e.scope === 'all' || e.codes.indexOf(S.myStation) > -1; }
+function passStation(e){
+  if(S.fStation) return e.scope === 'all' || e.codes.indexOf(S.fStation) > -1;
+  if(S.fLine !== null){ if(e.scope === 'all') return true; for(var i = 0; i < e.codes.length; i++){ if(LC[S.fLine][e.codes[i]]) return true; } return false; }
+  return true;
 }
+function baseEvents(){ return S.events.filter(visibleToMe).filter(passStation); }
+function shownEvents(){ return baseEvents().filter(function(e){ return !S.hidden[e.kind]; }); }
+function onDay(list, d){
+  return list.filter(function(e){ return e.start <= d && d <= e.end; }).sort(function(a, b){ return (a.st || '') < (b.st || '') ? -1 : ((a.st || '') > (b.st || '') ? 1 : (a.title < b.title ? -1 : 1)); });
+}
+function timeTxt(e){ return e.st ? e.st + (e.et ? '–' + e.et : '') + ' น.' : 'ทั้งวัน'; }
+function rangeTxt(e){ return e.start === e.end ? thDate(e.start) : thDate(e.start) + ' – ' + thDate(e.end); }
+function targetTxt(e){ return e.scope === 'all' ? 'ทุกสถานี' : (e.label || (e.codes.length + ' สถานี')); }
 
-function renderUpcoming(){
-  const upcoming = VISITS
-    .filter(v => v.status === 'scheduled' && new Date(v.date) >= new Date(fmtISO(today)))
-    .sort((a,b) => new Date(a.date) - new Date(b.date))
-    .slice(0, 6);
-  const el = document.getElementById('upcoming-list');
-  if(upcoming.length === 0){
-    el.innerHTML = '<div class="no-visits">ไม่มีกำหนดการที่จะถึง</div>';
-    return;
-  }
-  el.innerHTML = upcoming.map(v => {
-    const d = new Date(v.date);
-    const label = d.getDate() + ' ' + THAI_MONTHS[d.getMonth()].slice(0,3);
-    return `
-      <div class="upcoming-item" onclick="jumpTo('${v.date}')">
-        <div class="upcoming-date">${label}</div>
-        <div class="upcoming-text">
-          <div class="main">${v.stationName}</div>
-          <div class="sub">${v.auditor}</div>
-        </div>
-      </div>
-    `;
+/* ---------- rendering ---------- */
+function renderLegend(){
+  var base = baseEvents();
+  document.getElementById('cl-legend').innerHTML = KINDS.map(function(k){
+    var n = base.filter(function(e){ return e.kind === k.k; }).length;
+    return '<button class="cl-lg' + (S.hidden[k.k] ? ' off' : '') + '" style="background:' + k.c + '" onclick="cal.kind(\'' + k.k + '\')" title="คลิกเพื่อซ่อน/แสดงประเภทนี้"><span class="ic">' + k.i + '</span>' + k.t + '<span class="n">' + n + '</span></button>';
   }).join('');
 }
+function renderFilters(){
+  var box = document.getElementById('cl-filters');
+  box.style.display = S.officer ? 'flex' : 'none';
+  document.getElementById('cl-add').style.display = S.officer ? 'inline-block' : 'none';
+  if(!S.officer) return;
+  var inp = document.getElementById('cl-fstation');
+  if(!S.pickerOn && window.GeccPicker){
+    S.pickerOn = true;
+    window.GeccPicker.mount({ input:inp, stations:ST, total:59, current:function(){ return S.fStation; }, onPick:function(code){ S.fStation = code; S.fLine = null; S.sel = null; renderAll(); } });
+  }
+  if(!S.fStation && document.activeElement !== inp) inp.value = '';
+  document.getElementById('cl-flines').innerHTML = '<button class="cl-line' + (S.fLine === null && !S.fStation ? ' on' : '') + '" onclick="cal.line(null)">ทุกสาย</button>' + LINE_NAMES.map(function(n, i){ return '<button class="cl-line' + (S.fLine === i ? ' on' : '') + '" onclick="cal.line(' + i + ')">' + n + '</button>'; }).join('');
+  document.getElementById('cl-fclear').style.display = (S.fStation || S.fLine !== null) ? 'inline-block' : 'none';
+}
+function renderKpis(){
+  var list = shownEvents(), t = todayStr(), y = S.y, m = S.m, last = new Date(y, m + 1, 0).getDate(), ms = ymd(y, m, 1), me = ymd(y, m, last);
+  document.getElementById('ck-month').textContent = list.filter(function(e){ return e.start <= me && e.end >= ms; }).length;
+  document.getElementById('ck-today').textContent = list.filter(function(e){ return e.start <= t && e.end >= t; }).length;
+  var w = addDays(t, 7);
+  document.getElementById('ck-week').textContent = list.filter(function(e){ return e.start >= t && e.start <= w; }).length;
+  document.getElementById('ck-all').textContent = list.length;
+}
+function chip(e, d){
+  var k = KIND[e.kind], cont = e.start !== d;
+  return '<button class="cl-ev" style="background:' + k.c + '" onclick="event.stopPropagation(); cal.view(\'' + e.id + '\')" title="' + esc(k.t + ' · ' + e.title + ' · ' + timeTxt(e) + ' · ' + targetTxt(e)) + '"><span>' + (cont ? '↳ ' : k.i + ' ') + esc(e.title) + '</span></button>';
+}
+function renderGrid(){
+  var list = shownEvents(), t = todayStr();
+  document.getElementById('cl-title').textContent = new Date(S.y, S.m, 1).toLocaleDateString('th-TH', { month:'long', year:'numeric' });
+  document.getElementById('cl-dow').innerHTML = DOW.map(function(d){ return '<div>' + d + '</div>'; }).join('');
+  var first = new Date(S.y, S.m, 1), off = first.getDay(), h = '';
+  for(var i = 0; i < 42; i++){
+    var d = new Date(S.y, S.m, 1 - off + i), ds = ymd(d.getFullYear(), d.getMonth(), d.getDate()), evs = onDay(list, ds);
+    h += '<div class="cl-cell' + (d.getMonth() !== S.m ? ' other' : '') + (ds === t ? ' today' : '') + (ds === S.sel ? ' sel' : '') + '" onclick="cal.pick(\'' + ds + '\')"><div class="cl-d"><span>' + d.getDate() + '</span></div>' +
+      evs.slice(0, 3).map(function(e){ return chip(e, ds); }).join('') + (evs.length > 3 ? '<div class="cl-more">+' + (evs.length - 3) + ' เพิ่มเติม</div>' : '') + '</div>';
+  }
+  document.getElementById('cl-grid').innerHTML = h;
+}
+function cardHtml(e, withDate){
+  var k = KIND[e.kind];
+  return '<div class="cl-card" style="border-left-color:' + k.c + '" onclick="cal.view(\'' + e.id + '\')"><div><span class="cl-badge" style="background:' + k.c + '">' + k.i + ' ' + k.t + '</span><div><b>' + esc(e.title) + '</b></div>' +
+    '<div class="m">📅 ' + (withDate ? rangeTxt(e) + ' · ' : '') + timeTxt(e) + (e.loc ? ' · 📍 ' + esc(e.loc) : '') + '<br>🏷 ' + esc(targetTxt(e)) + '</div></div></div>';
+}
+function renderDay(){
+  var box = document.getElementById('cl-day');
+  if(!S.sel){ box.style.display = 'none'; return; }
+  var evs = onDay(shownEvents(), S.sel);
+  box.style.display = 'block';
+  box.innerHTML = '<h4>' + thDay(S.sel) + ' · ' + evs.length + ' นัดหมาย' + (S.officer ? ' <button class="cl-btn light" style="margin-left:8px" onclick="cal.form(null, \'' + S.sel + '\')">+ เพิ่มนัดหมายวันนี้</button>' : '') + '</h4>' +
+    (evs.length ? evs.map(function(e){ return cardHtml(e, true); }).join('') : '<div style="font-size:13px;color:var(--text-faint)">ไม่มีนัดหมายในวันนี้</div>');
+}
+function renderUpcoming(){
+  var t = todayStr(), list = shownEvents().filter(function(e){ return e.end >= t; }).sort(function(a, b){ return a.start < b.start ? -1 : (a.start > b.start ? 1 : ((a.st || '') < (b.st || '') ? -1 : 1)); }).slice(0, 10);
+  document.getElementById('cl-upcoming').innerHTML = list.length ? list.map(function(e){ return cardHtml(e, true); }).join('') : '<div style="font-size:13px;color:var(--text-faint)">ไม่มีนัดหมายที่จะถึง</div>';
+}
+function renderBanner(extra){
+  var h = '';
+  if(!S.officer) h += '<div class="cl-banner view">👁 คุณดูปฏิทินได้อย่างเดียว — แสดงเฉพาะนัดหมายที่เกี่ยวกับสถานีของคุณ (และนัดหมายถึงทุกสถานี) · การสร้าง แก้ไข หรือลบนัดหมายทำได้เฉพาะเจ้าหน้าที่</div>';
+  if(S.mode === 'local') h += '<div class="cl-banner note">💾 ยังไม่ได้เชื่อมฐานข้อมูลกลาง — นัดหมายจะเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น สถานีอื่นจะไม่เห็นนัดหมายที่เจ้าหน้าที่สร้าง</div>';
+  document.getElementById('cl-banner').innerHTML = h + (extra || '');
+}
+function renderAll(){ renderLegend(); renderFilters(); renderKpis(); renderGrid(); renderDay(); renderUpcoming(); }
 
-function jumpTo(dateStr){
-  const d = new Date(dateStr);
-  viewYear = d.getFullYear();
-  viewMonth = d.getMonth();
-  showDayDetail(dateStr);
+/* ---------- loading ---------- */
+async function load(){
+  var extra = '';
+  try{
+    var rows;
+    if(window.GeccDB && window.GeccDB.enabled){ await window.GeccDB.ready; detectRole(); rows = await window.GeccDB.listAppointments(); }
+    else{ detectRole(); try{ rows = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(e){ rows = []; } }
+    S.events = rows.map(norm1);
+  }catch(e){
+    detectRole();
+    extra = '<div class="cl-banner err">โหลดนัดหมายไม่สำเร็จ: ' + esc(e && e.message || e) + ' · ถ้าเพิ่งอัปเดตระบบ ให้รันไฟล์ supabase-setup.sql ซ้ำ แล้ว<a href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a></div>';
+  }
+  renderBanner(extra); renderAll();
 }
 
-function toggleAddForm(){
-  document.getElementById('add-form').classList.toggle('open');
+/* ---------- modal helpers ---------- */
+var modalEl = null;
+function closeModal(){ if(modalEl){ modalEl.remove(); modalEl = null; } }
+function openModal(color, title, bodyHtml){
+  closeModal();
+  modalEl = document.createElement('div'); modalEl.className = 'cl-modal';
+  modalEl.innerHTML = '<div class="cl-box"><div class="cl-mh" style="background:' + color + '"><h3>' + title + '</h3><button onclick="cal.close()">✕</button></div><div class="cl-mb">' + bodyHtml + '</div></div>';
+  modalEl.addEventListener('mousedown', function(ev){ if(ev.target === modalEl) closeModal(); });
+  document.body.appendChild(modalEl);
+  return modalEl;
+}
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape') closeModal(); });
+function find(id){ for(var i = 0; i < S.events.length; i++){ if(S.events[i].id === id) return S.events[i]; } return null; }
+
+function viewEvent(id){
+  var e = find(id); if(!e) return;
+  var k = KIND[e.kind], names = e.scope === 'all' ? '' : e.codes.slice(0, 12).map(stName).join(', ') + (e.codes.length > 12 ? ' และอีก ' + (e.codes.length - 12) + ' สถานี' : '');
+  var h = '<div style="font-size:19px;font-weight:700;margin-bottom:10px">' + esc(e.title) + '</div>' +
+    '<div class="m" style="font-size:14px;line-height:2">📅 ' + rangeTxt(e) + '<br>⏰ ' + timeTxt(e) + (e.loc ? '<br>📍 ' + esc(e.loc) : '') + '<br>🏷 <b>' + esc(targetTxt(e)) + '</b>' + (e.scope === 'all' ? ' (' + ST.length + ' สถานี)' : ' (' + e.codes.length + ' สถานี)') + (names ? '<br><span style="font-size:12px;color:var(--text-dim)">' + esc(names) + '</span>' : '') + '</div>' +
+    (e.note ? '<div style="margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--surface-alt);font-size:13.5px;line-height:1.7;white-space:pre-wrap">' + esc(e.note) + '</div>' : '') +
+    (e.by ? '<div style="margin-top:12px;font-size:12px;color:var(--text-faint)">นัดหมายโดย ' + esc(e.by) + (e.created ? ' · ' + thDate(String(e.created).slice(0, 10)) : '') + '</div>' : '') +
+    '<div class="cl-foot">' + (S.officer ? '<button class="cl-btn dng" onclick="cal.del(\'' + e.id + '\')">ลบนัดหมาย</button><button class="cl-btn" onclick="cal.form(\'' + e.id + '\')">แก้ไข</button>' : '') + '<button class="cl-btn sec" onclick="cal.close()">ปิด</button></div>';
+  openModal(k.c, k.i + ' ' + k.t, h);
 }
 
-function addVisit(){
-  const stationVal = document.getElementById('new-station').value.split('|');
-  const date = document.getElementById('new-date').value;
-  const auditor = document.getElementById('new-auditor').value.trim();
-  if(!date || !auditor){ return; }
-  VISITS.push({
-    id: 'v' + Date.now(),
-    stationCode: stationVal[0],
-    stationName: stationVal[1],
-    date: date,
-    auditor: auditor,
-    status: 'scheduled'
+/* ---------- appointment form (officers) ---------- */
+var T = null, FK = 'inspect';
+function initTargets(e){
+  var t = { all:false, lines:{}, stations:{} };
+  if(!e) return t;
+  if(e.scope === 'all'){ t.all = true; return t; }
+  var set = {}; e.codes.forEach(function(c){ set[c] = true; });
+  var covered = {};
+  LC.forEach(function(m, li){ var codes = Object.keys(m); if(codes.length && codes.every(function(c){ return set[c]; })){ t.lines[li] = true; codes.forEach(function(c){ covered[c] = true; }); } });
+  e.codes.forEach(function(c){ if(!covered[c]) t.stations[c] = true; });
+  return t;
+}
+function targetCodes(){
+  if(T.all) return null;
+  var set = {};
+  Object.keys(T.lines).forEach(function(li){ if(T.lines[li]) Object.keys(LC[li]).forEach(function(c){ set[c] = true; }); });
+  Object.keys(T.stations).forEach(function(c){ if(T.stations[c]) set[c] = true; });
+  return Object.keys(set);
+}
+function targetLabel(){
+  if(T.all) return 'ทุกสถานี';
+  var parts = Object.keys(T.lines).filter(function(k){ return T.lines[k]; }).map(function(k){ return LINE_NAMES[k] + ' (ทั้งสาย)'; });
+  var names = Object.keys(T.stations).filter(function(c){ return T.stations[c]; }).map(stName);
+  if(names.length <= 3) parts = parts.concat(names); else parts.push(names.slice(0, 2).join(', ') + ' และอีก ' + (names.length - 2) + ' สถานี');
+  return parts.join(' + ');
+}
+function renderTargets(){
+  var q = modalEl.querySelector('#cf-quick'), chips = modalEl.querySelector('#cf-chips'), sum = modalEl.querySelector('#cf-sum');
+  q.innerHTML = '<button type="button" class="cl-q' + (T.all ? ' on' : '') + '" data-q="all">ทุกสถานี (' + ST.length + ')</button>' + LINE_NAMES.map(function(n, i){ return '<button type="button" class="cl-q' + (T.lines[i] ? ' on' : '') + '" data-q="' + i + '">' + n + ' (' + LINE_N[i] + ')</button>'; }).join('');
+  var h = '';
+  if(T.all) h += '<span class="cl-chip all">ทุกสถานี<button type="button" data-rm="all">✕</button></span>';
+  Object.keys(T.lines).filter(function(k){ return T.lines[k]; }).forEach(function(k){ h += '<span class="cl-chip line">' + LINE_NAMES[k] + ' ทั้งสาย<button type="button" data-rm="l' + k + '">✕</button></span>'; });
+  Object.keys(T.stations).filter(function(c){ return T.stations[c]; }).forEach(function(c){ h += '<span class="cl-chip">' + esc(stName(c)) + ' · ' + c + '<button type="button" data-rm="s' + c + '">✕</button></span>'; });
+  chips.innerHTML = h || '<span style="font-size:12px;color:var(--text-faint)">ยังไม่ได้เลือกสถานี — กดเลือกทั้งสาย หรือค้นหาเพื่อเพิ่มทีละสถานี</span>';
+  var codes = targetCodes();
+  sum.innerHTML = 'รวมผู้เกี่ยวข้อง: <b>' + (codes === null ? ST.length : codes.length) + ' สถานี</b>';
+}
+function suggest(q){
+  var box = modalEl.querySelector('#cf-sug'), n = norm(q);
+  if(!n){ box.style.display = 'none'; return; }
+  var res = ST.filter(function(r){ return !T.stations[r[0]] && [r[0], r[1], 'สถานี' + r[1], r[2], r[3]].some(function(k){ return norm(k).indexOf(n) > -1; }); });
+  res.sort(function(a, b){ var ea = [a[0], a[1], a[2], a[3]].some(function(k){ return norm(k) === n; }), eb = [b[0], b[1], b[2], b[3]].some(function(k){ return norm(k) === n; }); return (eb - ea); });
+  box.innerHTML = res.slice(0, 12).map(function(r){ return '<div data-add="' + r[0] + '"><span>' + esc(stFull(r[1])) + '</span><small>' + r[0] + ' · ' + esc(r[2]) + ' · ' + esc(r[3]) + ' · ' + r[4].map(function(i){ return LINE_NAMES[i].replace('สาย', ''); }).join('/') + '</small></div>'; }).join('') || '<div style="color:var(--text-faint)">ไม่พบสถานี</div>';
+  box.style.display = 'block';
+}
+function openForm(id, presetDate){
+  var e = id ? find(id) : null;
+  T = initTargets(e); FK = e ? e.kind : 'inspect';
+  var d0 = e ? e.start : (presetDate || S.sel || todayStr());
+  var body = '<label style="margin-top:0">ประเภทนัดหมาย</label><div class="cl-kinds" id="cf-kinds"></div>' +
+    '<label>หัวข้อนัดหมาย *</label><input class="cl-in" id="cf-title" maxlength="200" placeholder="เช่น ตรวจประเมินหน้างานสถานีปากช่อง" value="' + esc(e ? e.title : '') + '">' +
+    '<div class="cl-row2"><div><label>วันที่เริ่ม *</label><input class="cl-in" type="date" id="cf-start" value="' + d0 + '"></div><div><label>วันที่สิ้นสุด</label><input class="cl-in" type="date" id="cf-end" value="' + (e ? e.end : d0) + '"></div></div>' +
+    '<div class="cl-row2"><div><label>เวลาเริ่ม (เว้นว่าง = ทั้งวัน)</label><input class="cl-in" type="time" id="cf-st" value="' + (e ? e.st : '') + '"></div><div><label>เวลาสิ้นสุด</label><input class="cl-in" type="time" id="cf-et" value="' + (e ? e.et : '') + '"></div></div>' +
+    '<label>สถานที่</label><input class="cl-in" id="cf-loc" maxlength="200" placeholder="เช่น สถานีปากช่อง / ห้องประชุมการรถไฟฯ / Zoom" value="' + esc(e ? e.loc : '') + '">' +
+    '<label>รายละเอียด / หมายเหตุ</label><textarea class="cl-ta" id="cf-note" rows="3" maxlength="1500" placeholder="สิ่งที่สถานีต้องเตรียม ผู้ติดต่อ ฯลฯ">' + esc(e ? e.note : '') + '</textarea>' +
+    '<label>นัดหมายถึงสถานีไหน * (เลือกทั้งสาย หรือค้นหาเพิ่มทีละสถานี ด้วยชื่อเต็ม / ชื่อย่อ / รหัส)</label><div class="cl-lines" id="cf-quick"></div>' +
+    '<input class="cl-in" id="cf-search" style="margin-top:8px" placeholder="ค้นหาสถานี: เช่น ปากช่อง / ปซ. / PAC / 2093" autocomplete="off"><div class="cl-sug" id="cf-sug"></div><div class="cl-chips" id="cf-chips"></div><div id="cf-sum" style="font-size:12.5px;color:var(--text-dim);margin-top:8px"></div>' +
+    '<div class="cl-foot">' + (e ? '<button class="cl-btn dng" onclick="cal.del(\'' + e.id + '\')">ลบ</button>' : '') + '<button class="cl-btn sec" onclick="cal.close()">ยกเลิก</button><button class="cl-btn" id="cf-save">' + (e ? 'บันทึกการแก้ไข' : 'สร้างนัดหมาย') + '</button></div>';
+  var m = openModal(KIND[FK].c, e ? '✏️ แก้ไขนัดหมาย' : '➕ นัดหมายใหม่', body);
+  var head = m.querySelector('.cl-mh');
+  function paintKinds(){
+    m.querySelector('#cf-kinds').innerHTML = KINDS.map(function(k){ return '<button type="button" class="cl-k' + (FK === k.k ? ' on' : '') + '" style="background:' + k.c + ';color:#fff" data-k="' + k.k + '">' + k.i + ' ' + k.t + '</button>'; }).join('');
+    head.style.background = KIND[FK].c;
+  }
+  paintKinds(); renderTargets();
+  m.querySelector('#cf-kinds').addEventListener('click', function(ev){ var b = ev.target.closest('[data-k]'); if(b){ FK = b.getAttribute('data-k'); paintKinds(); } });
+  m.querySelector('#cf-quick').addEventListener('click', function(ev){ var b = ev.target.closest('[data-q]'); if(!b) return; var v = b.getAttribute('data-q'); if(v === 'all') T.all = !T.all; else T.lines[v] = !T.lines[v]; renderTargets(); });
+  m.querySelector('#cf-chips').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-rm]'); if(!b) return; var v = b.getAttribute('data-rm');
+    if(v === 'all') T.all = false; else if(v.charAt(0) === 'l') T.lines[v.slice(1)] = false; else delete T.stations[v.slice(1)];
+    renderTargets();
   });
-  document.getElementById('new-date').value = '';
-  document.getElementById('new-auditor').value = '';
-  toggleAddForm();
-  const d = new Date(date);
-  viewYear = d.getFullYear();
-  viewMonth = d.getMonth();
-  showDayDetail(date);
+  var inp = m.querySelector('#cf-search');
+  inp.addEventListener('input', function(){ suggest(inp.value); });
+  m.querySelector('#cf-sug').addEventListener('click', function(ev){ var r = ev.target.closest('[data-add]'); if(!r) return; T.stations[r.getAttribute('data-add')] = true; inp.value = ''; suggest(''); renderTargets(); inp.focus(); });
+  inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); var f = m.querySelector('#cf-sug [data-add]'); if(f){ T.stations[f.getAttribute('data-add')] = true; inp.value = ''; suggest(''); renderTargets(); } } });
+  m.querySelector('#cf-save').addEventListener('click', function(){ saveForm(e ? e.id : null); });
+}
+async function saveForm(id){
+  var g = function(i){ return modalEl.querySelector('#' + i).value.trim(); };
+  var title = g('cf-title'), start = g('cf-start'), end = g('cf-end') || start, st = g('cf-st'), et = g('cf-et');
+  if(!title){ alert('กรุณาใส่หัวข้อนัดหมาย'); return; }
+  if(!start){ alert('กรุณาเลือกวันที่เริ่ม'); return; }
+  if(end < start){ alert('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม'); return; }
+  var codes = targetCodes();
+  if(codes !== null && !codes.length){ alert('กรุณาเลือกสถานีที่นัดหมาย (ทั้งสาย หรือค้นหาเพิ่มทีละสถานี)'); return; }
+  var obj = { id:id, title:title, kind:FK, start_date:start, end_date:end, start_time:st, end_time:et, location:g('cf-loc'), note:modalEl.querySelector('#cf-note').value.trim(),
+    scope:codes === null ? 'all' : 'stations', station_codes:codes === null ? [] : codes, target_label:targetLabel() };
+  var btn = modalEl.querySelector('#cf-save'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try{
+    if(dbOn()) await window.GeccDB.saveAppointment(obj);
+    else{
+      var rows = []; try{ rows = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(e){}
+      obj.created_by_name = 'เจ้าหน้าที่'; obj.created_at = new Date().toISOString();
+      if(id){ rows = rows.map(function(r){ return r.id === id ? Object.assign({}, r, obj, { id:id, created_at:r.created_at, created_by_name:r.created_by_name }) : r; }); }
+      else{ obj.id = uuid(); rows.push(obj); }
+      localStorage.setItem(LS_KEY, JSON.stringify(rows));
+    }
+  }catch(e){ btn.disabled = false; btn.textContent = id ? 'บันทึกการแก้ไข' : 'สร้างนัดหมาย'; alert('บันทึกไม่สำเร็จ: ' + (e && e.message || e)); return; }
+  closeModal(); S.sel = start; var d = parseYmd(start); S.y = d.getFullYear(); S.m = d.getMonth();
+  await load();
+}
+async function delEvent(id){
+  var e = find(id); if(!e) return;
+  if(!confirm('ลบนัดหมาย “' + e.title + '” ?\nสถานีที่เกี่ยวข้องจะไม่เห็นนัดหมายนี้อีก')) return;
+  try{
+    if(dbOn()) await window.GeccDB.deleteAppointment(id);
+    else{ var rows = []; try{ rows = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(x){} localStorage.setItem(LS_KEY, JSON.stringify(rows.filter(function(r){ return r.id !== id; }))); }
+  }catch(err){ alert('ลบไม่สำเร็จ: ' + (err && err.message || err)); return; }
+  closeModal(); await load();
 }
 
-renderCalendar();
-</script>
+window.cal = {
+  month: function(d){ S.m += d; if(S.m < 0){ S.m = 11; S.y--; } if(S.m > 11){ S.m = 0; S.y++; } renderKpis(); renderGrid(); },
+  today: function(){ var n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth(); S.sel = todayStr(); renderAll(); },
+  pick: function(d){ S.sel = S.sel === d ? null : d; renderGrid(); renderDay(); },
+  view: viewEvent, form: openForm, del: delEvent, close: closeModal,
+  kind: function(k){ S.hidden[k] = !S.hidden[k]; renderAll(); },
+  line: function(li){ S.fLine = (li === null || S.fLine === li) ? null : li; S.fStation = ''; var inp = document.getElementById('cl-fstation'); if(inp) inp.value = ''; renderAll(); },
+  clearFilter: function(){ S.fStation = ''; S.fLine = null; var inp = document.getElementById('cl-fstation'); if(inp) inp.value = ''; renderAll(); }
+};
+S.sel = todayStr();
+load();
+setInterval(function(){ if(!document.hidden && !modalEl && dbOn()) load(); }, 60000);
+window.addEventListener('focus', function(){ if(!modalEl) load(); });
+})();
 
+</script>
 <!--GECC_CHAT_START-->
 <script>
 /* ===================== GECC chat (Messenger-style) ===================== */
