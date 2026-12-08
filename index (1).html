@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<script>(function(){try{var t=localStorage.getItem('gecc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เข้าสู่ระบบ — Smart Rail GECC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai+Looped:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111327;
+    --panel:#1B1F3B;
+    --panel-line:#2E3358;
+    --cream:#F4F3FA;
+    --cream-dim:#C7C7DD;
+    --amber:#FFB020;
+    --amber-dim:#E08E00;
+    --signal:#EF4444;
+    --teal-grey:#94A3B8;
+    --font-th:'Noto Sans Thai', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+    --page-bg:#F0F1F7;
+    --surface:#FFFFFF;
+    --surface-alt:#F6F7FC;
+    --border:#E3E5F0;
+    --divider:#EAECF5;
+    --input-border:#D7D9EA;
+    --text-strong:#111327;
+    --text-dim:#676B85;
+    --text-faint:#9497AD;
+  }
+  html[data-theme="dark"]{
+    --page-bg:#0A0B16;
+    --surface:#181A30;
+    --surface-alt:#1E2038;
+    --border:#2B2E4F;
+    --divider:#252843;
+    --input-border:#34375C;
+    --text-strong:#F4F3FA;
+    --text-dim:#A5A8C2;
+    --text-faint:#797C9B;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    font-family:var(--font-th);
+    background:var(--ink);
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;
+    align-items:stretch;
+    justify-content:center;
+  }
+  .stage{
+    width:100%;
+    max-width:1180px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    min-height:640px;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,0.6);
+    border-radius:10px;
+    overflow:hidden;
+  }
+
+  /* ===== LEFT: platform scene ===== */
+  .scene{
+    background:linear-gradient(180deg, #111327 0%, #13233D 60%, #10203A 100%);
+    position:relative;
+    padding:52px 56px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+    border-right:1px solid var(--panel-line);
+  }
+  .scene::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image: radial-gradient(circle at 18% 20%, rgba(227,168,87,0.07), transparent 40%);
+    pointer-events:none;
+  }
+  .board{
+    display:inline-flex;
+    align-items:baseline;
+    gap:10px;
+    z-index:2;
+  }
+  .board-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 8px 1px rgba(227,168,87,0.6);
+    flex:none;
+    align-self:center;
+  }
+  .board-label{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--teal-grey);
+  }
+
+  .headline{
+    margin-top:44px;
+    z-index:2;
+  }
+  .headline h1{
+    font-size:38px;
+    line-height:1.32;
+    font-weight:700;
+    margin:0 0 14px;
+    color:var(--cream);
+    max-width:9.5em;
+  }
+  .headline p{
+    font-size:15px;
+    line-height:1.75;
+    color:var(--teal-grey);
+    max-width:32em;
+    margin:0;
+  }
+
+  /* rail track illustration */
+  .track-wrap{
+    z-index:2;
+    margin-top:40px;
+  }
+  .track-svg{ width:100%; height:auto; display:block; }
+  .stations text{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    fill:var(--teal-grey);
+    letter-spacing:0.04em;
+  }
+  .stations .name-active{ fill:var(--amber); }
+
+  .train-dot{
+    animation: travel 7s linear infinite;
+  }
+  @keyframes travel{
+    0%{ offset-distance:0%; }
+    100%{ offset-distance:100%; }
+  }
+
+  .scene-foot{
+    z-index:2;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--teal-grey);
+    border-top:1px dashed var(--panel-line);
+    padding-top:18px;
+  }
+  .scene-foot strong{ color:var(--cream-dim); font-weight:500; }
+
+  /* ===== Mascots (login scene) ===== */
+  .mascot-stage{ position:relative; z-index:2; height:310px; margin-top:18px; user-select:none; -webkit-user-select:none; }
+  .mascot-ground{ position:absolute; left:0; right:0; bottom:6px; height:14px; border-top:2px solid #3C567F; border-bottom:2px solid #3C567F;
+    background:repeating-linear-gradient(90deg, rgba(60,86,127,.55) 0 3px, transparent 3px 16px); opacity:.85; border-radius:2px; }
+  .mc{ position:absolute; bottom:16px; left:0; will-change:transform; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .mc svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .mc .mc-shadow{ position:absolute; left:12%; right:12%; bottom:-5px; height:12px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,.45), transparent 70%); }
+  .mc .mc-in{ position:relative; transform-origin:50% 100%; }
+  .mc .mc-lean{ transform-origin:50% 100%; transition:transform .25s ease; }
+  .mc.idle .mc-in{ animation:mc-breathe 3.2s ease-in-out infinite; }
+  .mc.walk .mc-in{ animation:mc-bob .48s ease-in-out infinite; }
+  .mc.hop .mc-in{ animation:mc-hop .6s cubic-bezier(.3,.7,.4,1) 1; }
+  @keyframes mc-breathe{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(1.012,.988); } }
+  @keyframes mc-bob{ 0%,100%{ transform:translateY(0) rotate(-1.2deg); } 50%{ transform:translateY(-7px) rotate(1.2deg); } }
+  @keyframes mc-hop{ 0%{ transform:translateY(0) scale(1,1); } 25%{ transform:translateY(0) scale(1.05,.93); } 55%{ transform:translateY(-30px) scale(.97,1.04); } 100%{ transform:translateY(0) scale(1,1); } }
+  .mc .leg{ transform-box:view-box; }
+  .mc.walk .legL{ animation:mc-legL .48s ease-in-out infinite; }
+  .mc.walk .legR{ animation:mc-legR .48s ease-in-out infinite; }
+  @keyframes mc-legL{ 0%,100%{ transform:rotate(16deg) translateY(0); } 50%{ transform:rotate(-16deg) translateY(-12px); } }
+  @keyframes mc-legR{ 0%,100%{ transform:rotate(-16deg) translateY(-12px); } 50%{ transform:rotate(16deg) translateY(0); } }
+  /* face overlay */
+  .mc .f{ opacity:0; transition:opacity .07s linear; }
+  .mc[data-e="blink"] .f.lid, .mc[data-e="blink"] .f.cl{ opacity:1; }
+  .mc[data-e="joy"] .f.lid, .mc[data-e="joy"] .f.hp, .mc[data-e="joy"] .f.bl{ opacity:1; }
+  .mc[data-e="wink"] .f.lidR, .mc[data-e="wink"] .f.hpR, .mc[data-e="wink"] .f.msm{ opacity:1; }
+  .mc[data-e="wink"] .f.mcov{ opacity:1; }
+  .mc[data-e="surprised"] .f.mcov, .mc[data-e="surprised"] .f.mo{ opacity:1; }
+  .mc[data-e="love"] .f.lid, .mc[data-e="love"] .f.ht, .mc[data-e="love"] .f.bl{ opacity:1; }
+  .mc[data-e="shy"] .f.lid, .mc[data-e="shy"] .f.cl, .mc[data-e="shy"] .f.bl, .mc[data-e="shy"] .f.mcov, .mc[data-e="shy"] .f.msm{ opacity:1; }
+  .mc[data-e="joy"] .f.mcov{ opacity:0; }
+  .mc[data-e="love"] .f.mcov{ opacity:0; }
+  /* bubbles / emotes */
+  .mc-bub{ position:absolute; left:50%; bottom:100%; transform:translate(-50%,-4px); white-space:nowrap; background:#fff; color:#17203a; font:600 13px/1.3 var(--font-th, "Noto Sans Thai", sans-serif);
+    padding:7px 13px; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:5; }
+  .mc-bub::after{ content:''; position:absolute; left:50%; top:100%; margin-left:-6px; border:6px solid transparent; border-top-color:#fff; }
+  .mc-bub.show{ opacity:1; transform:translate(-50%,-12px); }
+  .mc-emo{ position:absolute; font-size:22px; pointer-events:none; animation:mc-float 1.5s ease-out forwards; z-index:4; }
+  @keyframes mc-float{ 0%{ opacity:0; transform:translateY(8px) scale(.6); } 20%{ opacity:1; } 100%{ opacity:0; transform:translateY(-46px) scale(1.15); } }
+  @media (max-width:560px){ .mascot-stage{ height:250px; } }
+  @media (prefers-reduced-motion:reduce){ .mc.idle .mc-in, .mc.walk .mc-in, .mc.walk .leg{ animation:none !important; } }
+
+  /* ===== RIGHT: login panel ===== */
+  .panel{
+    background:var(--surface);
+    color:var(--text-strong);
+    padding:52px 54px;
+    display:flex;
+    flex-direction:column;
+  }
+  .panel-eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--amber-dim);
+    letter-spacing:0.1em;
+    margin-bottom:6px;
+  }
+  .panel h2{
+    font-size:24px;
+    margin:0 0 26px;
+    font-weight:700;
+    color:var(--text-strong);
+  }
+
+  .role-tabs{
+    display:flex;
+    gap:0;
+    border-bottom:1px solid rgba(15,27,45,0.15);
+    margin-bottom:26px;
+  }
+  .role-tab{
+    flex:1;
+    background:none;
+    border:none;
+    padding:0 0 14px;
+    font-family:var(--font-th);
+    font-size:14px;
+    font-weight:500;
+    color:var(--text-dim);
+    cursor:pointer;
+    position:relative;
+    text-align:left;
+  }
+  .role-tab.active{ color:var(--text-strong); }
+  .role-tab .sub{
+    display:block;
+    font-size:11.5px;
+    font-weight:400;
+    color:var(--text-faint);
+    margin-top:2px;
+  }
+  .role-tab.active .sub{ color:var(--amber-dim); }
+  .role-tab::after{
+    content:'';
+    position:absolute; left:0; right:16px; bottom:-1px;
+    height:2px;
+    background:transparent;
+  }
+  .role-tab.active::after{ background:var(--amber); }
+
+  form{ display:flex; flex-direction:column; gap:16px; }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%;
+    font-family:var(--font-th);
+    font-size:14.5px;
+    padding:11px 13px;
+    border:1px solid var(--input-border);
+    background:var(--surface);
+    border-radius:14px;
+    color:var(--text-strong);
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  .field input:focus{
+    border-color:var(--amber-dim);
+    background:var(--surface-alt);
+  }
+  .field.error input{ border-color:var(--signal); }
+  .field-error{
+    font-size:12px;
+    color:var(--signal);
+    margin-top:5px;
+    display:none;
+  }
+  .field.error .field-error{ display:block; }
+
+  .row-between{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13px;
+    color:var(--text-dim);
+    margin-top:-2px;
+  }
+  .row-between a{ color:var(--amber-dim); text-decoration:none; }
+  .row-between a:hover{ text-decoration:underline; }
+  .checkline{ display:flex; align-items:center; gap:7px; }
+  .checkline input{ accent-color:var(--amber-dim); }
+
+  .btn-primary{
+    margin-top:6px;
+    background:var(--ink);
+    color:var(--cream);
+    border:none;
+    border-radius:14px;
+    padding:13px 18px;
+    font-family:var(--font-th);
+    font-size:14.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .btn-primary:hover{ background:#1E3252; }
+
+  .station-id-hint{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:-4px;
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:26px 0 18px;
+    color:#B7AF98;
+    font-size:12px;
+  }
+  .divider::before,.divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--border);
+  }
+
+  .form-error{
+    display:none;
+    font-size:12.5px;
+    color:var(--signal);
+    background:rgba(193,68,60,0.08);
+    border:1px solid rgba(193,68,60,0.35);
+    border-radius:14px;
+    padding:9px 12px;
+    margin-top:-2px;
+  }
+  .form-error.show{ display:block; }
+
+  .demo-box{
+    margin-top:16px;
+    background:#EFE9D9;
+    border:1px dashed var(--input-border);
+    border-radius:14px;
+    padding:11px 13px;
+  }
+  .demo-box-title{
+    display:block;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.03em;
+    margin-bottom:7px;
+  }
+  .demo-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:var(--text-dim);
+    flex-wrap:wrap;
+  }
+  .demo-row + .demo-row{ margin-top:5px; }
+  .demo-row code{
+    font-family:var(--font-mono);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    padding:1px 6px;
+    color:var(--text-strong);
+    font-size:11.5px;
+  }
+
+  .public-card{
+    border:1px dashed var(--input-border);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .public-card svg{ flex:none; }
+  .public-card-text h3{
+    margin:0 0 3px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--text-strong);
+  }
+  .public-card-text p{
+    margin:0;
+    font-size:12px;
+    color:var(--text-dim);
+    line-height:1.5;
+  }
+  .public-card-text a{
+    display:inline-block;
+    margin-top:6px;
+    font-size:12.5px;
+    color:var(--amber-dim);
+    font-weight:600;
+    text-decoration:none;
+  }
+  .public-card-text a:hover{ text-decoration:underline; }
+
+  @media (max-width: 860px){
+    body{ padding:0; }
+    .stage{ grid-template-columns:1fr; border-radius:0; }
+    .scene{ padding:36px 28px 30px; border-right:none; border-bottom:1px solid var(--panel-line); }
+    .headline h1{ font-size:28px; }
+    .panel{ padding:36px 28px 44px; }
+  }
+
+  /* ===== Visual polish: shadows + smooth theme transitions ===== */
+  body, .topbar, .quick-nav *, .kpi-card, .table-block, .chart-block, .form-block,
+  .profile, .directory, .category, .csat-strip, .public-card, .issue-block,
+  .demo-box, .panel, .role-tab, .item, select, input, .status-pill, .badge,
+  .dir-item, .toc, .preview{
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .kpi-card, .table-block, .chart-block, .form-block, .profile, .directory,
+  .category, .csat-strip, .public-card, .issue-block, .preview{
+    box-shadow:0 1px 2px rgba(0,0,0,0.03), 0 8px 20px -14px rgba(0,0,0,0.12);
+  }
+  .kpi-card:hover, .dir-item:hover{
+    box-shadow:0 4px 14px -6px rgba(0,0,0,0.14);
+  }
+
+
+  /* ===== Modern glass finish ===== */
+  .topbar{
+    background: linear-gradient(135deg, rgba(17,19,39,0.94), rgba(27,31,59,0.94));
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .qn-panel{
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+  html[data-theme="dark"] .qn-panel{
+    background: rgba(24,26,48,0.78);
+  }
+  .search-modal{
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+  html[data-theme="dark"] .search-modal{
+    background: rgba(24,26,48,0.82);
+  }
+  .search-overlay{
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .qn-fab, .search-trigger{
+    box-shadow: 0 10px 26px -8px rgba(0,0,0,0.35);
+  }
+  a, button{ transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease, opacity .2s ease; }
+  .nav-tab.active{ text-shadow: 0 0 14px rgba(255,176,32,0.45); }
+
+  /* ===== Modern gradient primary buttons ===== */
+  .btn-primary, .issue-submit, .gen-btn, .add-user-btn, .rerun-btn, .add-toggle-btn{
+    background: linear-gradient(135deg, var(--ink), #2E3358) !important;
+    box-shadow: 0 10px 24px -10px rgba(17,19,39,0.55);
+  }
+  .btn-primary:hover, .issue-submit:hover, .gen-btn:hover, .add-user-btn:hover, .rerun-btn:hover, .add-toggle-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
+  }
+
+
+  /* ===== Transition หลังล็อกอิน ===== */
+  .go-ov{ position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:radial-gradient(ellipse at 50% 45%, #1d2347 0%, #111327 60%, #0a0b18 100%); opacity:0; pointer-events:all; transition:opacity .45s ease; overflow:hidden; }
+  .go-ov.on{ opacity:1; }
+  .go-logo{ position:relative; width:150px; height:150px; display:flex; align-items:center; justify-content:center; }
+  .go-logo img{ position:relative; z-index:2; width:118px; height:auto; opacity:0; transform:scale(.3) rotate(-18deg); filter:drop-shadow(0 10px 24px rgba(255,176,32,.45)); }
+  .go-ov.on .go-logo img{ animation:go-pop .9s cubic-bezier(.2,1.5,.4,1) .15s forwards, go-float 2.6s ease-in-out 1.05s infinite; }
+  .go-ring{ position:absolute; inset:0; border-radius:50%; border:2px solid rgba(255,176,32,.7); opacity:0; }
+  .go-ov.on .go-ring{ animation:go-ripple 2.2s ease-out infinite; }
+  .go-ov.on .go-ring.r2{ animation-delay:.7s; } .go-ov.on .go-ring.r3{ animation-delay:1.4s; }
+  .go-spin{ position:absolute; inset:-10px; border-radius:50%; border:3px solid transparent; border-top-color:#FFB020; border-right-color:rgba(255,176,32,.35); opacity:0; }
+  .go-ov.on .go-spin{ animation:go-fade .4s ease .5s forwards, go-rot 1.1s linear .5s infinite; }
+  .go-t{ font:700 22px/1.2 var(--font-th, 'Noto Sans Thai', sans-serif); color:#fff; letter-spacing:.3px; opacity:0; transform:translateY(10px); }
+  .go-s{ font:500 12.5px/1.4 'JetBrains Mono', monospace; color:#B9BDD6; letter-spacing:2.5px; opacity:0; transform:translateY(10px); }
+  .go-ov.on .go-t{ animation:go-up .6s ease .6s forwards; } .go-ov.on .go-s{ animation:go-up .6s ease .8s forwards; }
+  .go-bar{ width:190px; height:4px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden; margin-top:6px; opacity:0; }
+  .go-ov.on .go-bar{ animation:go-fade .4s ease .9s forwards; }
+  .go-bar i{ display:block; height:100%; width:0; border-radius:4px; background:linear-gradient(90deg,#FFB020,#ffd37a); }
+  .go-ov.on .go-bar i{ animation:go-load 1.5s cubic-bezier(.4,.1,.3,1) 1s forwards; }
+  .go-track{ position:absolute; left:0; right:0; bottom:16%; height:2px; background:rgba(255,255,255,.1); }
+  .go-train{ position:absolute; bottom:calc(16% + 2px); left:-60px; width:44px; height:14px; border-radius:6px 8px 3px 3px; background:#FFB020; box-shadow:0 0 18px rgba(255,176,32,.6); opacity:0; }
+  .go-ov.on .go-train{ animation:go-drive 2.2s ease-in .5s forwards; }
+  @keyframes go-pop{ to{ opacity:1; transform:scale(1) rotate(0); } }
+  @keyframes go-float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+  @keyframes go-ripple{ 0%{ transform:scale(.7); opacity:.8; } 100%{ transform:scale(2.3); opacity:0; } }
+  @keyframes go-fade{ to{ opacity:1; } }
+  @keyframes go-rot{ to{ transform:rotate(360deg); } }
+  @keyframes go-up{ to{ opacity:1; transform:none; } }
+  @keyframes go-load{ to{ width:100%; } }
+  @keyframes go-drive{ 0%{ left:-60px; opacity:1; } 100%{ left:105%; opacity:1; } }
+  @media (prefers-reduced-motion:reduce){ .go-ov *{ animation-duration:.01s !important; animation-delay:0s !important; } }
+</style>
+<!--GECC_BACKEND_START-->
+<script>window.__geccNoGuard = true;</script>
+<script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
+<script>
+/* ===================== GECC central database (Supabase) =====================
+   Inactive until gecc-config.js contains the Supabase URL + anon key.
+   Without it every page keeps working in local (browser-only) mode.            */
+(function(){
+'use strict';
+if(window.GeccDB) return;
+
+var cfg = window.GECC_CONFIG || {};
+var enabled = !!(cfg.supabaseUrl && cfg.supabaseKey && /^https?:\/\//.test(cfg.supabaseUrl) && window.supabase && window.supabase.createClient);
+var BUCKET = 'gecc-files';
+var sb = null;
+if(enabled){
+  try{ sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth:{ persistSession:true, autoRefreshToken:true } }); }
+  catch(e){ enabled = false; sb = null; }
+}
+
+if(cfg.supabaseUrl && cfg.supabaseKey && !enabled){
+  document.addEventListener('DOMContentLoaded', function(){
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b42318;color:#fff;padding:8px 14px;font:13px sans-serif;text-align:center';
+    d.textContent = '⚠ เชื่อมต่อฐานข้อมูลกลางไม่ได้: โหลดไลบรารี Supabase ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต) — ตอนนี้ข้อมูลจะถูกเก็บในเครื่องนี้เท่านั้น';
+    document.body.appendChild(d);
+  });
+}
+
+var GeccDB = { enabled:enabled, me:null, BUCKET:BUCKET, client:sb };
+window.GeccDB = GeccDB;
+
+/* username -> pseudo e-mail used by Supabase Auth (accounts are created by the admin) */
+function emailOf(u){ return String(u || '').trim().toLowerCase().replace(/\s+/g, '') + '@gecc.app'; }
+GeccDB.emailOf = emailOf;
+
+/* ---------- line scope: เจ้าหน้าที่เฉพาะสาย (null = ดูแลทุกสาย) ---------- */
+var GeccScope = (function(){
+  var MAP = {};
+  '1001:02,1004:0,1007:03,1000:0,1011:0,1015:0,1017:0,1021:0,1022:0,1024:0,1026:0,1028:0,1029:0,1031:0,1032:0,1033:0,1035:0,1036:01,1037:0,1039:0,1041:0,1045:0,1047:0,1048:0,1050:0,1051:0,1053:0,1055:0,1056:0,1058:0,1061:0,1063:0,1066:0,1067:0,1069:0,1070:0,1072:0,1074:0,1076:0,1079:0,1082:0,1083:0,1226:0,1084:0,1086:0,1088:0,1091:0,1093:0,1095:0,1097:0,1099:0,1101:0,1103:0,1105:0,1107:0,1109:0,1111:0,1112:0,1114:0,1116:0,1118:0,1119:0,1121:0,1122:0,1125:0,1127:0,1130:0,1131:0,1134:0,1136:0,1137:0,1144:0,1146:0,1148:0,1150:0,1151:0,1154:0,1157:0,1160:0,1164:0,1165:0,1167:0,1172:0,1176:0,1180:0,1182:0,1184:0,1187:0,1189:0,1192:0,1193:0,1196:0,1198:0,1201:0,1204:0,1206:0,1208:0,1212:0,1216:0,1218:0,1220:0,1222:0,1139:0,1143:0,2001:1,2002:1,2004:1,2005:1,2007:1,2009:1,2011:12,2082:1,2083:1,2084:1,2086:1,2088:1,2089:1,2091:1,2093:1,2095:1,2096:1,2097:1,2100:1,2101:1,2102:1,2103:1,2105:1,2107:1,2109:1,2111:1,2113:1,2114:1,2115:1,2211:1,2213:1,2215:1,2217:1,2220:1,2222:1,2224:1,2227:1,2229:1,2231:1,2233:1,2234:1,2236:1,2239:1,2243:1,2244:1,2246:1,2248:1,2250:1,2252:1,2254:1,2256:1,2258:1,2261:1,2264:1,2267:1,2270:1,2273:1,2277:1,2279:1,2281:1,2285:1,2288:1,2290:1,2117:1,2120:1,2121:1,2122:1,2124:1,2126:1,2128:1,2129:1,2131:1,2133:1,2136:1,2139:1,2142:1,2144:1,2149:1,2152:1,2156:1,2160:1,2163:1,2166:1,2170:1,2172:1,2174:1,2177:1,2181:1,2183:1,2186:1,2188:1,2190:1,2194:1,2195:1,2201:1,2207:1,2209:1,2012:1,2017:1,2020:1,2024:1,2026:1,2033:1,2038:1,2042:1,2045:1,2049:1,2052:1,2057:1,2062:1,2066:1,2072:1,2076:1,3001:2,3009:2,3010:2,3012:2,3014:2,3015:2,3017:2,3019:2,3021:2,3023:2,3055:2,3057:2,3059:2,3061:2,3064:2,3066:2,3068:2,3070:2,3072:2,3075:2,3078:2,3083:2,3087:2,3094:2,3100:2,3130:2,3118:2,3120:2,3121:2,3122:2,3026:2,3029:2,3032:2,3034:2,3036:2,3039:2,3041:2,3043:2,3045:2,3047:2,3048:2,3049:2,3110:2,3115:2,3002:2,4005:3,4004:3,4002:3,4008:3,4009:3,4010:3,4012:3,4013:3,4014:3,4015:3,4016:3,4018:3,4019:3,4020:3,4079:3,4081:3,4082:3,4083:3,4085:3,4087:3,4089:3,4090:3,4091:3,4093:3,4095:3,4097:3,4098:3,4099:3,4101:3,4104:3,4105:3,4107:3,4108:3,4111:3,4114:3,4115:3,4118:3,4119:3,4120:3,4121:3,4123:3,4124:3,4126:3,4128:3,4130:3,4133:3,4135:3,4138:3,4140:3,4142:3,4146:3,4149:3,4153:3,4158:3,4161:3,4163:3,4165:3,4167:3,4169:3,4172:3,4175:3,4178:3,4179:3,4181:3,4182:3,4184:3,4186:3,4187:3,4189:3,4191:3,4194:3,4196:3,4199:3,4201:3,4203:3,4205:3,4208:3,4210:3,4212:3,4213:3,4215:3,4218:3,4221:3,4224:3,4226:3,4227:3,4229:3,4239:3,4241:3,4245:3,4247:3,4249:3,4250:3,4253:3,4255:3,4257:3,4258:3,4259:3,4261:3,4262:3,4264:3,4266:3,4268:3,4269:3,4270:3,4295:3,4297:3,4299:3,4300:3,4310:3,4312:3,4315:3,4317:3,4318:3,4319:3,4321:3,4325:3,4328:3,4330:3,4331:3,4334:3,4336:3,4338:3,4340:3,4342:3,4344:3,4345:3,4347:3,4377:3,4381:3,4384:3,4386:3,4388:3,4391:3,4393:3,4395:3,4397:3,4437:3,4399:3,4400:3,4402:3,4405:3,4408:3,4409:3,4411:3,4414:3,4416:3,4419:3,4421:3,4423:3,4424:3,4427:3,4428:3,4432:3,4368:3,4373:3,4374:3,4042:3,4044:3,4045:3,4048:3,4051:3,4057:3,4063:3,4069:3,4073:3,4077:3,4238:3,4272:3,4281:3,4289:3,4294:3,4302:3,4303:3,4308:3,5001:4,5003:4,5008:4,5012:4,5018:4,5019:4,5032:4'.split(',').forEach(function(p){ var a = p.split(':'); MAP[a[0]] = a[1].split('').map(Number); });
+  var NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function clean(v){
+    if(!Array.isArray(v)) return null;
+    var o = []; v.forEach(function(x){ x = Number(x); if(x >= 0 && x <= 4 && o.indexOf(x) < 0) o.push(x); });
+    o.sort();
+    return (o.length && o.length < 5) ? o : null;
+  }
+  function lines(){
+    var me = window.GeccDB && window.GeccDB.me;
+    if(me && !me.noProfile) return me.role === 'officer' ? clean(me.lines) : null;
+    var role = ''; try{ role = localStorage.getItem('gecc-role') || ''; }catch(e){}
+    if(role !== 'auditor') return null;
+    try{ return clean(JSON.parse(localStorage.getItem('gecc-officer-lines') || 'null')); }catch(e){ return null; }
+  }
+  function custom(code){
+    try{
+      var a = JSON.parse(localStorage.getItem('gecc-custom-stations') || '[]') || [];
+      for(var i = 0; i < a.length; i++){ if(a[i] && a[i].code === code) return a[i].lines || null; }
+    }catch(e){}
+    return null;
+  }
+  function stLines(code){ code = LEG[code] || code; return MAP[code] || custom(code) || null; }
+  function hit(sl, L){ return !!sl && sl.some(function(x){ return L.indexOf(x) > -1; }); }
+  var S = {
+    NAMES: NAMES, MAP: MAP, clean: clean, lines: lines,
+    scoped: function(){ return !!lines(); },
+    stationLines: stLines,
+    allows: function(code){ var L = lines(); return !L || hit(stLines(code), L); },
+    allowsLines: function(sl){ var L = lines(); return !L || hit(sl, L); },
+    filterRows: function(arr, get){
+      var L = lines(); if(!L || !arr) return arr;
+      for(var i = arr.length - 1; i >= 0; i--){ var c = get ? get(arr[i]) : arr[i][0]; if(!hit(stLines(c), L)) arr.splice(i, 1); }
+      return arr;
+    },
+    filterMap: function(obj){
+      var L = lines(); if(!L || !obj) return obj;
+      Object.keys(obj).forEach(function(k){ if(!hit(stLines(k), L)) delete obj[k]; });
+      return obj;
+    },
+    label: function(L){ L = L === undefined ? lines() : L; return L ? L.map(function(i){ return NAMES[i]; }).join(' · ') : 'ทุกสาย'; }
+  };
+  function bar(){
+    var L = lines(); if(!L || document.getElementById('gecc-scope-bar')) return;
+    var d = document.createElement('div'); d.id = 'gecc-scope-bar';
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;white-space:nowrap;max-width:calc(100vw - 180px);overflow:hidden;text-overflow:ellipsis;padding:7px 13px;border-radius:999px;background:#0d2a4a;color:#fff;font:600 12px/1.35 "Sarabun","Noto Sans Thai",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none';
+    d.textContent = '🛤 คุณดูแล: ' + S.label(L) + ' (เห็นเฉพาะสถานีในสายนี้)';
+    document.body.appendChild(d);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
+  S.bar = bar;
+  return S;
+})();
+window.GeccScope = GeccScope;
+
+
+var LEGACY_OF = { '1001':'BKK-004', '1031':'AYA-011', '1118':'PLK-018', '2114':'NMA-022', '2290':'UBN-030', '4101':'PBI-014', '4239':'SRT-027', '4347':'HDY-033' };
+GeccDB.syncLocal = function(m){
+  try{
+    localStorage.setItem('gecc-role', m.role === 'officer' ? 'auditor' : 'staff');
+    if(m.role === 'staff'){ localStorage.setItem('gecc-station-code', LEGACY_OF[m.station] || m.station); }
+    else{ localStorage.removeItem('gecc-station-code'); }
+    if(m.role === 'officer' && m.lines && m.lines.length){ localStorage.setItem('gecc-officer-lines', JSON.stringify(m.lines)); } else { localStorage.removeItem('gecc-officer-lines'); }
+  }catch(e){}
+};
+
+function uuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for(var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.prototype.map.call(b, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+GeccDB.uuid = uuid;
+
+/* ---------- auth ---------- */
+GeccDB.loadMe = async function(){
+  if(!enabled) return null;
+  var r = await sb.auth.getSession();
+  var s = r && r.data && r.data.session;
+  if(!s){ GeccDB.me = null; return null; }
+  var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
+  if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
+  return GeccDB.me;
+};
+
+GeccDB.signIn = async function(username, password, expectRole){
+  if(!enabled) return { ok:false, error:'disabled' };
+  var r = await sb.auth.signInWithPassword({ email: emailOf(username), password: password });
+  if(r.error) return { ok:false, error:'invalid' };
+  var m = await GeccDB.loadMe();
+  if(!m || m.noProfile){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'noprofile' }; }
+  if(expectRole && m.role !== expectRole){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'role' }; }
+  GeccDB.syncLocal(m);
+  try{ await sb.rpc('log_login', { p_agent:String(navigator.userAgent || '').slice(0, 300) }); }catch(e){}
+  return { ok:true, me:m };
+};
+
+GeccDB.signOut = async function(){
+  try{ if(enabled) await sb.auth.signOut(); }catch(e){}
+  try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
+  GeccDB.me = null;
+};
+
+/* ready: resolves after the session check; content pages bounce to the login page when not signed in */
+GeccDB.ready = (async function(){
+  if(!enabled) return null;
+  var m = null;
+  try{ m = await GeccDB.loadMe(); }catch(e){ m = null; }
+  if(!m || m.noProfile){
+    try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
+    if(!window.__geccNoGuard) location.replace('index.html');
+    return null;
+  }
+  var before = '', after = '';
+  try{ before = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
+  GeccDB.syncLocal(m);
+  try{ after = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
+  try{
+    if(before !== after && !sessionStorage.getItem('gecc-rl')){ sessionStorage.setItem('gecc-rl', '1'); location.reload(); }
+    else if(before === after){ sessionStorage.removeItem('gecc-rl'); }
+  }catch(e){}
+  return m;
+})();
+
+document.addEventListener('click', function(ev){
+  if(!enabled) return;
+  var a = ev.target.closest && ev.target.closest('a[href="index.html"]');
+  if(a && /ออกจากระบบ/.test(a.textContent)){
+    ev.preventDefault();
+    GeccDB.signOut().then(function(){ location.href = 'index.html'; });
+  }
+});
+
+/* ---------- images / storage ---------- */
+GeccDB.toBlob = function(file, maxSide, quality){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function(){
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function(b){ if(b) resolve(b); else reject(new Error('toBlob failed')); }, 'image/jpeg', quality || 0.78);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
+GeccDB.uploadImage = async function(blob, folder, name){
+  var safe = String(name || 'photo').replace(/[^\w.\-]+/g, '_').slice(-40);
+  var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + safe;
+  var up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert:false });
+  if(up.error) throw up.error;
+  var pub = sb.storage.from(BUCKET).getPublicUrl(path);
+  return { path:path, url:pub.data.publicUrl };
+};
+GeccDB.removeFiles = async function(paths){
+  if(!paths || !paths.length) return;
+  await sb.storage.from(BUCKET).remove(paths);
+};
+
+/* ---------- station photos ---------- */
+GeccDB.listStationPhotos = async function(code){
+  var r = await sb.from('station_photos').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.addStationPhoto = async function(code, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'stations/' + code, name);
+  var r = await sb.from('station_photos').insert({ station_code:code, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteStationPhoto = async function(row){
+  var r = await sb.from('station_photos').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- audit (self-assessment) ---------- */
+GeccDB.loadAudit = async function(code){
+  var a = await sb.from('audit_items').select('*').eq('station_code', code);
+  var b = await sb.from('audit_images').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  var c = await sb.from('audit_meta').select('*').eq('station_code', code).maybeSingle();
+  if(a.error) throw a.error; if(b.error) throw b.error; if(c.error) throw c.error;
+  return { items:a.data || [], images:b.data || [], meta:c.data || null };
+};
+GeccDB.saveAuditItem = async function(code, crit, no, f){
+  var row = { station_code:code, crit:crit, item_no:no, checked:!!f.checked, auto_checked:!!f.autoChecked,
+    note:f.note || '', drive_link:f.driveLink || '', evidence_time:f.evidenceTime || '', sub_checks:f.subChecks || {}, updated_at:new Date().toISOString() };
+  var r = await sb.from('audit_items').upsert(row, { onConflict:'station_code,crit,item_no' });
+  if(r.error) throw r.error;
+};
+GeccDB.saveAuditMeta = async function(code, agencyIdx){
+  var r = await sb.from('audit_meta').upsert({ station_code:code, agency_idx:agencyIdx, updated_at:new Date().toISOString() }, { onConflict:'station_code' });
+  if(r.error) throw r.error;
+};
+GeccDB.addAuditImage = async function(code, crit, no, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'audit/' + code, crit + '_' + no + '_' + name);
+  var r = await sb.from('audit_images').insert({ station_code:code, crit:crit, item_no:no, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteAuditImage = async function(row){
+  var r = await sb.from('audit_images').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- chat ---------- */
+GeccDB.chatLoad = async function(){
+  var m = await sb.from('chat_messages').select('*').order('created_at', { ascending:false }).limit(1000);
+  var r = await sb.from('chat_reads').select('*');
+  if(m.error) throw m.error; if(r.error) throw r.error;
+  return { messages:(m.data || []).slice().reverse(), reads:r.data || [] };
+};
+GeccDB.chatSend = async function(msg){
+  var r = await sb.from('chat_messages').insert({ id:msg.id, station_code:msg.station_code, sender_role:msg.sender_role, text:msg.text });
+  if(r.error) throw r.error;
+};
+GeccDB.chatRead = async function(code, side, iso){
+  var r = await sb.from('chat_reads').upsert({ station_code:code, side:side, read_at:iso }, { onConflict:'station_code,side' });
+  if(r.error) throw r.error;
+};
+GeccDB.chatSubscribe = function(onMsg, onRead){
+  var ch = sb.channel('gecc-chat');
+  ch.on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, function(p){ if(p && p.new) onMsg(p.new); });
+  ch.on('postgres_changes', { event:'*', schema:'public', table:'chat_reads' }, function(p){ if(p && p.new) onRead(p.new); });
+  ch.subscribe();
+  return ch;
+};
+
+
+/* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
+GeccDB.listAccounts = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.createAccounts = async function(items){
+  var r = await sb.rpc('admin_create_accounts', { items:items });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.setOfficerLines = async function(id, lines){
+  var r = await sb.rpc('admin_set_officer_lines', { p_user:id, p_lines:(lines && lines.length) ? lines : null });
+  if(r.error) throw r.error;
+};
+/* เจ้าหน้าที่ที่ดูแลสถานีของฉัน (นายสถานีเห็นได้ตามสิทธิ์ใน profiles_select) */
+GeccDB.listMyOfficers = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,lines').eq('role', 'officer').order('username', { ascending:true }).limit(500);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.resetPassword = async function(id, password){
+  var r = await sb.rpc('admin_reset_password', { p_user:id, p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.deleteAccount = async function(id){
+  var r = await sb.rpc('admin_delete_account', { p_user:id });
+  if(r.error) throw r.error;
+};
+GeccDB.changeMyPassword = async function(password){
+  var r = await sb.rpc('change_my_password', { p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.listPasswords = async function(){
+  var r = await sb.from('account_passwords').select('user_id,password,updated_by,updated_at').limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.clearPasswords = async function(){
+  var r = await sb.rpc('admin_clear_passwords');
+  if(r.error) throw r.error;
+};
+/* all audit items of all stations (officers only) — pages through the 1000-row limit of the API */
+/* number of evidence photos per station (officers only) */
+GeccDB.loadAuditImageCounts = async function(){
+  var counts = {}, from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    d.forEach(function(x){ counts[x.station_code] = (counts[x.station_code] || 0) + 1; });
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return counts;
+};
+/* login history, newest first (officers see everyone, a station user only sees their own) */
+GeccDB.loadLogins = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('login_events').select('*').order('logged_in_at', { ascending:false }).order('id', { ascending:false }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 5000) break;
+    from += size;
+  }
+  return out;
+};
+/* stations with no criteria update for N days (officers: all stations, station users: their own) */
+GeccDB.staleStations = async function(days){
+  var r = await sb.rpc('stale_stations', { p_days:days || 30 });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+/* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
+GeccDB.loadAllAuditHistory = async function(withCheckedAt){
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 200000) break;
+    from += size;
+  }
+  return out;
+};
+/* calendar appointments (officers write, station users only read their own) */
+GeccDB.listAppointments = async function(){
+  var r = await sb.from('appointments').select('*').order('start_date', { ascending:true }).limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.saveAppointment = async function(a){
+  var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
+    location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  var r;
+  if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
+  else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
+  if(r.error) throw r.error;
+  return r.data;
+};
+GeccDB.deleteAppointment = async function(id){
+  var r = await sb.from('appointments').delete().eq('id', id);
+  if(r.error) throw r.error;
+};
+GeccDB.loadAllAudit = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return out;
+};
+
+/* ---------- bell badge on every page: +1 while a "no update for 1 month" alert is unread ---------- */
+if(enabled){
+  GeccDB.ready.then(async function(m){
+    if(!m || m.noProfile || window.__geccOwnsBadge) return;
+    try{
+      var rows = await GeccDB.staleStations(30);
+      GeccDB.stale = rows;
+      if(!rows.length) return;
+      var id = m.role === 'officer' ? 'stale-sum:' + rows.length : 'stale:' + rows[0].station_code + ':' + (rows[0].last_update || rows[0].baseline);
+      var read = []; try{ read = JSON.parse(localStorage.getItem('gecc-notif-read') || '[]'); }catch(e){}
+      if(read.indexOf(id) > -1) return;
+      document.querySelectorAll('.notif-badge').forEach(function(b){ var n = parseInt(b.textContent, 10) || 0; b.textContent = n + 1; b.style.display = 'inline-flex'; });
+    }catch(e){}
+  });
+}
+
+/* ---------- connection chip (bottom-left) + account popover ---------- */
+function mountChip(){
+  if(document.getElementById('gecc-db-chip')) return;
+  var css = document.createElement('style');
+  css.textContent = '#gecc-db-wrap{position:fixed;left:84px;bottom:24px;z-index:440;font-family:"Noto Sans Thai",Sarabun,sans-serif}' +
+    '#gecc-db-chip{display:inline-block;padding:5px 12px;border-radius:16px;font:600 11.5px/1.3 "Noto Sans Thai",Sarabun,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap;color:#fff;max-width:60vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:none}' +
+    '#gecc-db-pop{display:none;position:absolute;left:0;bottom:36px;width:290px;background:#fff;color:#111327;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:12px 14px;font-size:12.5px;line-height:1.55}' +
+    '#gecc-db-pop.open{display:block}#gecc-db-pop .gp-h{font-weight:700;font-size:13px}#gecc-db-pop .gp-u{color:#676B85;margin:2px 0 8px}' +
+    '#gecc-db-pop input{width:100%;font:inherit;padding:7px 10px;border:1px solid #D7D9EA;border-radius:8px;margin:3px 0}' +
+    '#gecc-db-pop button,#gecc-db-pop a.gp-b{display:block;width:100%;text-align:center;font:600 12.5px "Noto Sans Thai",Sarabun,sans-serif;padding:7px 10px;border-radius:16px;border:1px solid #D7D9EA;background:#fff;color:#111327;cursor:pointer;margin-top:6px;text-decoration:none}' +
+    '#gecc-db-pop button.gp-pri{background:#111327;color:#fff;border-color:#111327}#gecc-db-pop .gp-msg{margin-top:5px;font-size:12px}';
+  document.head.appendChild(css);
+  var wrap = document.createElement('div'); wrap.id = 'gecc-db-wrap';
+  var chip = document.createElement('button'); chip.id = 'gecc-db-chip'; chip.type = 'button'; chip.title = 'สถานะการเชื่อมต่อฐานข้อมูลกลาง';
+  var pop = document.createElement('div'); pop.id = 'gecc-db-pop';
+  wrap.appendChild(pop); wrap.appendChild(chip); document.body.appendChild(wrap);
+  function paint(){
+    if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
+    else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลกลางไม่ทำงาน (คลิกดูสาเหตุ)'; chip.style.background = '#b42318'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้ · ยังไม่ซิงค์ข้ามเครื่อง'; chip.style.background = '#E08E00'; }
+  }
+  function draw(){
+    var m = GeccDB.me, h = '';
+    if(enabled && m){
+      h += '<div class="gp-h">☁ เชื่อมต่อฐานข้อมูลกลางแล้ว</div><div class="gp-u">' + (m.name || m.username || '') + ' · ' + (m.role === 'officer' ? 'เจ้าหน้าที่' : 'นายสถานี ' + (m.station || '')) + '</div>' +
+        '<div style="font-weight:600;margin-top:4px">เปลี่ยนรหัสผ่านของฉัน</div>' +
+        '<div style="font-size:11.5px;color:#8a5a00;background:#FFF6E5;border-radius:8px;padding:5px 8px;margin:4px 0">หมายเหตุ: เจ้าหน้าที่ผู้ดูแลระบบสามารถดูรหัสผ่านของบัญชีนี้ได้ (เพื่อจัดทำทะเบียนบัญชี) จึงไม่ควรใช้รหัสผ่านเดียวกับบริการอื่น</div>' +
+        '<input id="gp-pw1" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><input id="gp-pw2" type="password" placeholder="พิมพ์ซ้ำอีกครั้ง" autocomplete="new-password">' +
+        '<button class="gp-pri" id="gp-save" type="button">บันทึกรหัสผ่านใหม่</button><div class="gp-msg" id="gp-msg"></div>' +
+        '<a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a><button id="gp-out" type="button">ออกจากระบบ</button>';
+    }else if(cfg.supabaseUrl){
+      h += '<div class="gp-h">⚠ ฐานข้อมูลกลางไม่ทำงาน</div><div class="gp-u">ใส่ค่าใน gecc-config.js แล้ว แต่เชื่อมต่อไม่สำเร็จ</div><a class="gp-b" href="gecc-check.html">เปิดหน้าตรวจสอบการเชื่อมต่อ</a>';
+    }else{
+      h += '<div class="gp-h">💾 โหมดเครื่องนี้</div><div class="gp-u">ยังไม่ได้ใส่ค่าใน gecc-config.js ข้อมูลจึงเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ซิงค์ข้ามเครื่อง</div><a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a>';
+    }
+    pop.innerHTML = h;
+    var save = document.getElementById('gp-save'), out = document.getElementById('gp-out');
+    if(save) save.onclick = async function(){
+      var p1 = document.getElementById('gp-pw1').value, p2 = document.getElementById('gp-pw2').value, msg = document.getElementById('gp-msg');
+      if(p1.length < 6){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร'; return; }
+      if(p1 !== p2){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+      save.disabled = true; msg.style.color = '#676B85'; msg.textContent = 'กำลังบันทึก...';
+      try{ await GeccDB.changeMyPassword(p1); msg.style.color = '#0b6b4a'; msg.textContent = '✓ เปลี่ยนรหัสผ่านแล้ว ใช้รหัสใหม่ในการล็อกอินครั้งถัดไป'; document.getElementById('gp-pw1').value = ''; document.getElementById('gp-pw2').value = ''; }
+      catch(e){ msg.style.color = '#b42318'; msg.textContent = 'เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (e && e.message || e); }
+      save.disabled = false;
+    };
+    if(out) out.onclick = function(){ GeccDB.signOut().then(function(){ location.href = 'index.html'; }); };
+  }
+  chip.onclick = function(ev){ ev.stopPropagation(); if(!pop.classList.contains('open')) draw(); pop.classList.toggle('open'); };
+  document.addEventListener('click', function(ev){ if(!wrap.contains(ev.target)) pop.classList.remove('open'); });
+  paint();
+  GeccDB.ready.then(paint, paint);
+}
+if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded', mountChip);
+
+})();
+
+</script>
+<!--GECC_BACKEND_END-->
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- LEFT: scene -->
+  <div class="scene">
+    <div>
+      <div class="board">
+        <span class="board-dot"></span>
+        <span class="board-label">SMART RAIL · GECC PLATFORM</span>
+      </div>
+      <div class="headline">
+        <h1>ระบบตรวจสอบมาตรฐาน<br>ศูนย์ราชการสะดวก</h1>
+        <p>รวมการประเมิน หลักฐาน และข้อร้องเรียนของทุกสถานีไว้ในที่เดียว ติดตามความพร้อมสู่มาตรฐาน GECC ได้แบบเรียลไทม์</p>
+      </div>
+    </div>
+
+    <div class="mascot-stage" id="mascot-stage" aria-hidden="true"><div class="mascot-ground"></div></div>
+
+    <div class="scene-foot">
+      <span><strong>142</strong> สถานีในระบบ</span>
+      <span><strong>รฟท.</strong> การรถไฟแห่งประเทศไทย</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: login panel -->
+  <div class="panel">
+    <div class="panel-eyebrow">เข้าสู่ระบบ</div>
+    <h2 id="panel-title">สำหรับเจ้าหน้าที่สถานี</h2>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-staff" onclick="setRole('staff')">
+        เจ้าหน้าที่สถานี
+        <span class="sub">กรอกข้อมูล / อัปโหลดหลักฐาน</span>
+      </button>
+      <button class="role-tab" id="tab-auditor" onclick="setRole('auditor')">
+        คณะกรรมการ / ผู้บริหาร
+        <span class="sub">ตรวจประเมิน / ดูแดชบอร์ด</span>
+      </button>
+    </div>
+
+    <form onsubmit="return false;">
+      <div class="field" id="field-primary">
+        <label id="label-primary" for="input-primary">รหัสสถานี</label>
+        <input id="input-primary" type="text" placeholder="เช่น BKK-004">
+        <div class="station-id-hint" id="hint-primary">รหัส 3 ตัวอักษรตามด้วยหมายเลขสถานี</div>
+      </div>
+
+      <div class="field">
+        <label for="input-password">รหัสผ่าน</label>
+        <input id="input-password" type="password" placeholder="••••••••">
+      </div>
+
+      <div class="row-between">
+        <span class="checkline">
+          <input type="checkbox" id="remember">
+          <label for="remember">จดจำการเข้าสู่ระบบ</label>
+        </span>
+        <a href="#">ลืมรหัสผ่าน?</a>
+      </div>
+
+      <div class="form-error" id="form-error">รหัสหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง</div>
+
+      <button class="btn-primary" id="submit-btn" onclick="tryLogin()">เข้าสู่ระบบ</button>
+    </form>
+
+    <div class="demo-box" id="demo-box">
+      <span class="demo-box-title">รหัสสำหรับทดสอบระบบ</span>
+      <div class="demo-row" id="demo-row-staff"><span>รหัสสถานี</span><code>BKK-004</code><span>รหัสผ่าน</span><code>rail2569</code></div>
+      <div class="demo-row" id="demo-row-auditor" style="display:none;"><span>เลขบัตร</span><code>G-10-458821</code><span>รหัสผ่าน</span><code>gecc2569</code></div>
+      <div class="demo-row demo-line" style="display:none;font-size:12px;flex-wrap:wrap;gap:4px 8px"><span>เจ้าหน้าที่เฉพาะสาย (ตัวอย่าง)</span><code>LINE-N</code><code>LINE-NE</code><code>LINE-E</code><code>LINE-S</code><code>LINE-M</code><span>รหัสผ่านเดียวกัน</span></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+let currentRole = 'staff';
+
+const CREDENTIALS = {
+  staff:   { id: 'BKK-004',      password: 'rail2569' },
+  auditor: { id: 'G-10-458821',  password: 'gecc2569' }
+};
+
+function setRole(role){
+  currentRole = role;
+  const staffTab = document.getElementById('tab-staff');
+  const auditorTab = document.getElementById('tab-auditor');
+  const title = document.getElementById('panel-title');
+  const label = document.getElementById('label-primary');
+  const input = document.getElementById('input-primary');
+  const hint = document.getElementById('hint-primary');
+  const submit = document.getElementById('submit-btn');
+  const demoStaffRow = document.getElementById('demo-row-staff') || document.querySelector('.demo-row');
+  const demoAuditorRow = document.getElementById('demo-row-auditor');
+
+  clearError();
+
+  if(role === 'staff'){
+    staffTab.classList.add('active');
+    auditorTab.classList.remove('active');
+    title.textContent = 'สำหรับเจ้าหน้าที่สถานี';
+    label.textContent = 'รหัสสถานี';
+    input.placeholder = (window.GeccDB && window.GeccDB.enabled) ? 'เช่น 1001' : 'เช่น BKK-004';
+    hint.style.display = 'block';
+    hint.textContent = (window.GeccDB && window.GeccDB.enabled) ? 'รหัสสถานี 4 หลักตามสมุดเลขรหัสสถานี รฟท. (รหัสผ่านขอได้จากเจ้าหน้าที่ GECC)' : 'รหัส 3 ตัวอักษรตามด้วยหมายเลขสถานี';
+    submit.textContent = 'เข้าสู่ระบบ';
+    demoStaffRow.style.display = 'flex';
+    demoAuditorRow.style.display = 'none';
+    document.querySelectorAll('.demo-line').forEach(function(x){ x.style.display = 'none'; });
+  } else {
+    auditorTab.classList.add('active');
+    staffTab.classList.remove('active');
+    title.textContent = 'สำหรับคณะกรรมการ / ผู้บริหาร';
+    label.textContent = 'เลขบัตรประจำตัวเจ้าหน้าที่รัฐ';
+    input.placeholder = 'เช่น G-10-458821';
+    hint.style.display = 'block';
+    hint.textContent = 'ใช้เลขที่ออกโดยหน่วยงานต้นสังกัด';
+    submit.textContent = 'เข้าสู่ระบบตรวจประเมิน';
+    demoStaffRow.style.display = 'none';
+    demoAuditorRow.style.display = 'flex';
+    document.querySelectorAll('.demo-line').forEach(function(x){ x.style.display = 'flex'; });
+  }
+  document.getElementById('input-primary').value = '';
+  document.getElementById('input-password').value = '';
+}
+
+function clearError(){
+  document.getElementById('field-primary').classList.remove('error');
+  document.getElementById('input-password').closest('.field').classList.remove('error');
+  document.getElementById('form-error').classList.remove('show');
+}
+
+function showLoginError(msg){
+  document.getElementById('field-primary').classList.add('error');
+  document.getElementById('input-password').closest('.field').classList.add('error');
+  const fe = document.getElementById('form-error');
+  fe.textContent = msg || 'รหัสหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+  fe.classList.add('show');
+}
+
+async function tryLogin(){
+  const idVal = document.getElementById('input-primary').value.trim();
+  const pwVal = document.getElementById('input-password').value;
+
+  // ===== central database mode (Supabase Auth) =====
+  if(window.GeccDB && window.GeccDB.enabled){
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'กำลังเข้าสู่ระบบ...';
+    let r;
+    try{ if(window.__geccPreSignOut) await window.__geccPreSignOut; r = await window.GeccDB.signIn(idVal, pwVal, currentRole === 'staff' ? 'staff' : 'officer'); }
+    catch(e){ r = { ok:false, error:'network' }; }
+    btn.disabled = false; btn.textContent = old;
+    if(r.ok){
+      geccGo((r.me.role === 'staff' ? 'gecc-station.html' : 'gecc-dashboard.html') + '?role=' + (r.me.role === 'staff' ? 'staff' : 'auditor'));
+    }else if(r.error === 'noprofile'){
+      showLoginError('บัญชีนี้ยังไม่ได้ตั้งค่าสิทธิ์ในระบบ กรุณาติดต่อผู้ดูแลระบบ');
+    }else if(r.error === 'role'){
+      showLoginError('บัญชีนี้ไม่ใช่ประเภทผู้ใช้ที่เลือก (นายสถานี / เจ้าหน้าที่) กรุณาเลือกแท็บให้ตรงกัน');
+    }else if(r.error === 'network'){
+      showLoginError('เชื่อมต่อฐานข้อมูลกลางไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+    }else{
+      showLoginError();
+    }
+    return;
+  }
+
+  // ===== demo mode (no database configured) =====
+  const DEMO_LINE = { 'line-n':[0], 'line-ne':[1], 'line-e':[2], 'line-s':[3], 'line-m':[4] };
+  let demoLines = null;
+  let expected = CREDENTIALS[currentRole];
+  if(currentRole === 'auditor' && DEMO_LINE[idVal.toLowerCase()] && pwVal === CREDENTIALS.auditor.password){ demoLines = DEMO_LINE[idVal.toLowerCase()]; expected = { id:idVal.toUpperCase(), password:pwVal }; }
+  if(idVal.toLowerCase() === expected.id.toLowerCase() && pwVal === expected.password){
+    try{
+      localStorage.setItem('gecc-role', currentRole);
+      if(demoLines){ localStorage.setItem('gecc-officer-lines', JSON.stringify(demoLines)); } else { localStorage.removeItem('gecc-officer-lines'); }
+      try{
+        var hist = JSON.parse(localStorage.getItem('gecc-login-history') || '[]');
+        hist.unshift({ username:expected.id, name:(currentRole === 'staff' ? 'นายสถานี ' : 'เจ้าหน้าที่ ') + expected.id, role:(currentRole === 'staff' ? 'staff' : 'officer'), station:(currentRole === 'staff' ? '1001' : ''), at:new Date().toISOString(), agent:String(navigator.userAgent || '').slice(0, 300) });
+        localStorage.setItem('gecc-login-history', JSON.stringify(hist.slice(0, 300)));
+      }catch(e){}
+      if(currentRole === 'staff'){ localStorage.setItem('gecc-station-code', expected.id.toUpperCase()); }
+      else{ localStorage.removeItem('gecc-station-code'); }
+    }catch(e){}
+    geccGo((currentRole === 'staff' ? 'gecc-station.html' : 'gecc-dashboard.html') + '?role=' + currentRole);
+  } else {
+    showLoginError();
+  }
+}
+
+// hide the demo credentials once a real database is connected
+if(window.GeccDB && window.GeccDB.enabled){
+  const db = document.getElementById('demo-box'); if(db) db.style.display = 'none';
+  // first tab is "staff": show the station-code hint right away (the tab switcher only runs on click)
+  const ip = document.getElementById('input-primary'); if(ip && currentRole === 'staff') ip.placeholder = 'เช่น 1001';
+  const hp = document.getElementById('hint-primary'); if(hp && currentRole === 'staff') hp.textContent = 'รหัสสถานี 4 หลักตามสมุดเลขรหัสสถานี รฟท. (รหัสผ่านขอได้จากเจ้าหน้าที่ GECC)';
+  // the login page always asks for credentials: end any previous session first (no automatic sign-in)
+  window.__geccPreSignOut = window.GeccDB.signOut();
+  window.addEventListener('pageshow', function(ev){ if(ev.persisted){ window.__geccPreSignOut = window.GeccDB.signOut(); } });
+}
+</script>
+
+<script>
+/* ===== Transition ก่อนเข้าระบบ (โลโก้) ===== */
+function geccGo(url){
+  if(window.__geccGoing) return; window.__geccGoing = true;
+  var d = document.createElement('div'); d.className = 'go-ov'; d.setAttribute('aria-live', 'polite');
+  d.innerHTML = '<div class="go-track"></div><div class="go-train"></div><div class="go-logo"><span class="go-ring"></span><span class="go-ring r2"></span><span class="go-ring r3"></span><span class="go-spin"></span><img src="logo.png" alt="โลโก้ GECC"></div><div class="go-t">กำลังเข้าสู่ระบบ</div><div class="go-s">SMART RAIL · GECC</div><div class="go-bar"><i></i></div>';
+  document.body.appendChild(d);
+  void d.offsetWidth; d.classList.add('on');
+  var reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  setTimeout(function(){ window.location.href = url; }, reduce ? 500 : 2700);
+}
+
+/* ===== Mascots: เดินไปมาในฉากด้านซ้าย ขยับหน้าตา/อารมณ์ได้ ===== */
+(function(){
+  var stage = document.getElementById('mascot-stage'); if(!stage) return;
+  var NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink';
+  var reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var CH = [
+    { id:'a', w:150, vb:[240,30,535,962], body:[240,30,535,722], skin:'#fedfc5', brown:'#42261e', mouth:'#a6483d', cheeks:[[410,455],[615,455]],
+      eyes:[[430,397],[595,397]], eyeR:[64,58], mc:[512,478], mcR:[64,38], hips:[[449,742],[574,742]], pants:{ fill:'#283858', stroke:'#18233f', x:[410,531], w:80, y:735, h:200, stripe:null },
+      shoes:[[383,915,115,77],[528,915,112,77]], speed:38, bottom:0, pace:[0,.62],
+      lines:['สวัสดีค่ะ 🙏','ยินดีต้อนรับค่ะ','วันนี้ตรวจประเมินกันนะคะ','ศูนย์ราชการสะดวก รวดเร็ว เข้าถึงง่าย'], shy:'ไม่แอบดูนะคะ 🙈', oops:'อุ๊ย! ลองตรวจรหัสอีกครั้งนะคะ', ps:'src' },
+    { id:'b', w:168, vb:[240,80,550,865], body:[240,80,550,686], skin:'#fcd7b5', brown:'#451e19', mouth:'#8f3a33', cheeks:[[405,482],[620,482]],
+      eyes:[[428,427],[597,427]], eyeR:[52,54], mc:[512,497], mcR:[58,36], hips:[[455,760],[573,760]], pants:{ fill:'#912326', stroke:'#5e1214', x:[414,531], w:82, y:752, h:150, stripe:'#e3a62c' },
+      shoes:[[395,884,100,60],[530,884,100,60]], speed:46, bottom:6, pace:[.38,1],
+      lines:['สวัสดีครับ 🙏','ยินดีต้อนรับครับ','โรงเรียนวิศวกรรมรถไฟ','ไปตรวจสถานีกันเถอะครับ'], shy:'ผมไม่แอบดูครับ 🙈', oops:'เอ๊ะ! รหัสไม่ถูกนะครับ', ps:'src' }
+  ];
+  function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a){ if(k === 'href') e.setAttributeNS(XL, 'xlink:href', a[k]); else e.setAttribute(k, a[k]); } if(p) p.appendChild(e); return e; }
+  function heart(x, y, s, cls, p){
+    return el('path', { 'class':'f ht ' + cls, d:'M0,14 C-34,-12 -46,-38 -24,-47 C-9,-52 0,-40 0,-33 C0,-40 9,-52 24,-47 C46,-38 34,-12 0,14 Z', fill:'#e11d48', stroke:'#9f1239', 'stroke-width':3, transform:'translate(' + x + ',' + y + ') scale(' + s + ')' }, p);
+  }
+  function build(c){
+    var wrap = document.createElement('div'); wrap.className = 'mc idle'; wrap.setAttribute('data-e', 'default'); wrap.style.width = c.w + 'px'; wrap.style.bottom = (16 + c.bottom) + 'px';
+    var sh = document.createElement('div'); sh.className = 'mc-shadow'; wrap.appendChild(sh);
+    var lean = document.createElement('div'); lean.className = 'mc-lean'; wrap.appendChild(lean);
+    var inn = document.createElement('div'); inn.className = 'mc-in'; lean.appendChild(inn);
+    var svg = el('svg', { viewBox:c.vb.join(' '), 'aria-hidden':'true' }); inn.appendChild(svg);
+    var defs = el('defs', {}, svg); var fl = el('filter', { id:'sf-' + c.id, x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs); el('feGaussianBlur', { stdDeviation:'2.6' }, fl);
+    // legs
+    [0, 1].forEach(function(i){
+      var g = el('g', { 'class':'leg ' + (i ? 'legR' : 'legL') }, svg); g.style.transformOrigin = c.hips[i][0] + 'px ' + c.hips[i][1] + 'px';
+      var P = c.pants; el('rect', { x:P.x[i], y:P.y, width:P.w, height:P.h, rx:14, fill:P.fill, stroke:P.stroke, 'stroke-width':5 }, g);
+      if(P.stripe) el('rect', { x:P.x[i] + 2, y:P.y + P.h - 54, width:P.w - 4, height:13, fill:P.stripe }, g);
+      var s = c.shoes[i]; el('image', { href:'mascot-' + c.id + '-shoe' + (i ? 'R' : 'L') + '.webp', x:s[0], y:s[1], width:s[2], height:s[3] }, g);
+    });
+    el('image', { href:'mascot-' + c.id + '-body.webp', x:c.body[0], y:c.body[1], width:c.body[2], height:c.body[3] }, svg);
+    // face overlay
+    var F = el('g', { 'class':'face' }, svg), soft = el('g', { filter:'url(#sf-' + c.id + ')' }, F);
+    var rx = c.eyeR[0], ry = c.eyeR[1], ES = c.eyes;
+    el('ellipse', { 'class':'f lid lidL', cx:ES[0][0], cy:ES[0][1], rx:rx, ry:ry, fill:c.skin }, soft);
+    el('ellipse', { 'class':'f lid lidR', cx:ES[1][0], cy:ES[1][1], rx:rx, ry:ry, fill:c.skin }, soft);
+    el('ellipse', { 'class':'f mcov', cx:c.mc[0], cy:c.mc[1], rx:c.mcR[0], ry:c.mcR[1], fill:c.skin }, soft);
+    c.cheeks.forEach(function(k){ el('ellipse', { 'class':'f bl', cx:k[0], cy:k[1], rx:30, ry:16, fill:'#f56f86', opacity:'.9' }, soft).style.mixBlendMode = 'multiply'; });
+    var st = { fill:'none', stroke:c.brown, 'stroke-width':10, 'stroke-linecap':'round', 'stroke-linejoin':'round' };
+    ES.forEach(function(e, i){
+      var x = e[0], y = e[1], w = rx - 8;
+      el('path', Object.assign({ 'class':'f cl', d:'M' + (x - w) + ',' + (y - 4) + ' Q' + x + ',' + (y + 22) + ' ' + (x + w) + ',' + (y - 4) }, st), F);
+      el('path', Object.assign({ 'class':'f hp' + (i ? ' hpR' : ''), d:'M' + (x - w) + ',' + (y + 10) + ' Q' + x + ',' + (y - 34) + ' ' + (x + w) + ',' + (y + 10) }, st), F);
+      heart(x, y + 6, .78, '', F);
+    });
+    // wink: only right eye closes
+    var lr = svg.querySelector('.lidR'); // keep reference class names; wink uses lidR + hpR
+    var mx = c.mc[0], my = c.mc[1];
+    el('path', { 'class':'f msm', d:'M' + (mx - 30) + ',' + (my - 8) + ' Q' + mx + ',' + (my + 26) + ' ' + (mx + 30) + ',' + (my - 8), fill:'none', stroke:c.mouth, 'stroke-width':8, 'stroke-linecap':'round' }, F);
+    var mo = el('g', { 'class':'f mo' }, F);
+    el('ellipse', { cx:mx, cy:my + 6, rx:17, ry:22, fill:'#6e2227', stroke:c.mouth, 'stroke-width':4 }, mo);
+    el('ellipse', { cx:mx, cy:my + 16, rx:10, ry:8, fill:'#e8707a' }, mo);
+    var bub = document.createElement('div'); bub.className = 'mc-bub'; wrap.appendChild(bub);
+    stage.appendChild(wrap);
+    return { c:c, el:wrap, lean:lean, bub:bub, x:0, dir:1, target:0, wait:0, walking:false, base:'default', over:null, overT:0, hopT:0, bubT:0, exprT:0, blinkT:1 + Math.random() * 2, W:c.w };
+  }
+  var M = CH.map(build);
+  var sw = 0;
+  function measure(){
+    sw = stage.clientWidth; var k = sw < 440 ? Math.max(.62, sw / 440) : 1;
+    M.forEach(function(m){ m.W = m.c.w * k; m.el.style.width = m.W + 'px'; });
+  }
+  measure(); window.addEventListener('resize', measure);
+  function range(m){ var lo = m.c.pace[0] * (sw - m.W), hi = m.c.pace[1] * (sw - m.W); return [lo, Math.max(lo + 1, hi)]; }
+  M.forEach(function(m, i){ var r = range(m); m.x = r[0] + (r[1] - r[0]) * (i ? .8 : .15); m.target = m.x; m.wait = 1 + i * .8; });
+  function say(m, text, ms){
+    m.bub.textContent = text; m.bub.classList.add('show'); clearTimeout(m._bt); m._bt = setTimeout(function(){ m.bub.classList.remove('show'); }, ms || 2400);
+    // keep bubble inside the stage
+  }
+  function emote(m, ch){
+    var e = document.createElement('span'); e.className = 'mc-emo'; e.textContent = ch; e.style.left = (20 + Math.random() * 60) + '%'; e.style.top = '6%'; m.el.appendChild(e); setTimeout(function(){ e.remove(); }, 1600);
+  }
+  function setE(m, e){ m.el.setAttribute('data-e', e); }
+  function hold(m, e, ms, emo){
+    m.over = e; m.overT = ms / 1000; setE(m, e);
+    if(emo) emote(m, emo);
+  }
+  var BASE = [['joy', '✨'], ['wink', '💫'], ['love', '❤️'], ['surprised', '❗'], ['joy', '🎵']];
+  function pickBase(m){ var p = BASE[Math.floor(Math.random() * BASE.length)]; hold(m, p[0], 1100 + Math.random() * 900, p[1]); }
+  function hop(m){ m.el.classList.remove('hop'); void m.el.offsetWidth; m.el.classList.add('hop'); setTimeout(function(){ m.el.classList.remove('hop'); }, 650); }
+  M.forEach(function(m){
+    m.el.addEventListener('click', function(){
+      hop(m); hold(m, 'love', 1800, '❤️'); say(m, m.c.lines[Math.floor(Math.random() * m.c.lines.length)]);
+    });
+  });
+  // ทักทายตอนเปิดหน้า
+  setTimeout(function(){ say(M[0], M[0].c.lines[0], 2600); hold(M[0], 'joy', 1500, '✨'); }, 700);
+  setTimeout(function(){ say(M[1], M[1].c.lines[0], 2600); hold(M[1], 'joy', 1500, '✨'); hop(M[1]); }, 1500);
+  // ตอบสนองต่อการกรอกรหัสผ่าน / รหัสผิด
+  var pw = document.getElementById('input-password');
+  var shy = false;
+  if(pw){
+    pw.addEventListener('focus', function(){ shy = true; M.forEach(function(m, i){ m.over = 'shy'; m.overT = 1e9; setE(m, 'shy'); if(!i) say(m, m.c.shy, 2200); else setTimeout(function(){ say(m, m.c.shy, 2200); }, 350); }); });
+    pw.addEventListener('blur', function(){ shy = false; M.forEach(function(m){ m.over = null; m.overT = 0; setE(m, 'default'); }); });
+  }
+  window.mascotReact = function(kind){
+    M.forEach(function(m, i){
+      if(kind === 'oops'){ hold(m, 'surprised', 1900, '❗'); say(m, m.c.oops, 2600); hop(m); }
+      else if(kind === 'ok'){ hold(m, 'joy', 1500, '🎉'); hop(m); }
+    });
+  };
+  var _sle = window.showLoginError;
+  if(typeof _sle === 'function'){ window.showLoginError = function(){ var r = _sle.apply(this, arguments); try{ window.mascotReact('oops'); }catch(e){} return r; }; }
+  // ลูปหลัก
+  var last = performance.now();
+  function pickTarget(m){
+    var r = range(m), t = r[0] + Math.random() * (r[1] - r[0]);
+    if(Math.abs(t - m.x) < 60) t = m.x < (r[0] + r[1]) / 2 ? r[1] - Math.random() * 20 : r[0] + Math.random() * 20;
+    m.target = t;
+  }
+  function tick(now){
+    var dt = Math.min(.1, (now - last) / 1000); last = now;
+    M.forEach(function(m, i){
+      // อารมณ์
+      if(m.overT > 0){ m.overT -= dt; if(m.overT <= 0){ m.over = null; if(!shy) setE(m, 'default'); } }
+      else if(!shy){
+        m.exprT -= dt; m.blinkT -= dt;
+        if(m.exprT <= 0){ m.exprT = 2.8 + Math.random() * 3.2; if(Math.random() < .75) pickBase(m); }
+        else if(m.blinkT <= 0 && m.el.getAttribute('data-e') === 'default'){ m.blinkT = 2 + Math.random() * 3; setE(m, 'blink'); setTimeout(function(){ if(m.el.getAttribute('data-e') === 'blink') setE(m, 'default'); }, 140); }
+      }
+      // การเดิน
+      if(reduce){ return; }
+      if(m.wait > 0){
+        m.wait -= dt; if(m.walking){ m.walking = false; m.el.classList.remove('walk'); m.el.classList.add('idle'); m.lean.style.transform = 'rotate(0deg)'; }
+        if(m.wait <= 0){ pickTarget(m); }
+      }else{
+        var d = m.target - m.x;
+        if(Math.abs(d) < 3){ m.wait = 1.2 + Math.random() * 2.8; if(Math.random() < .5) say(m, m.c.lines[Math.floor(Math.random() * m.c.lines.length)], 2200); return; }
+        m.dir = d > 0 ? 1 : -1;
+        if(!m.walking){ m.walking = true; m.el.classList.remove('idle'); m.el.classList.add('walk'); }
+        m.x += m.dir * Math.min(Math.abs(d), m.c.speed * dt);
+        m.lean.style.transform = 'rotate(' + (m.dir * 3) + 'deg)';
+      }
+    });
+    // ซ้อนทับ: ตัวที่อยู่ล่างกว่าอยู่หน้า
+    M.forEach(function(m){ m.el.style.transform = 'translateX(' + m.x.toFixed(1) + 'px)'; m.el.style.zIndex = m.c.bottom ? 1 : 2; });
+    // กล่องข้อความไม่ให้ล้นฉาก
+    M.forEach(function(m){
+      var bw = m.bub.offsetWidth, cx = m.x + m.W / 2, shift = 0;
+      if(cx - bw / 2 < 4) shift = 4 - (cx - bw / 2); else if(cx + bw / 2 > sw - 4) shift = (sw - 4) - (cx + bw / 2);
+      m.bub.style.marginLeft = shift.toFixed(0) + 'px';
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
