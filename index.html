@@ -156,6 +156,47 @@
   }
   .scene-foot strong{ color:var(--cream-dim); font-weight:500; }
 
+  /* ===== Mascots (login scene) ===== */
+  .mascot-stage{ position:relative; z-index:2; height:310px; margin-top:18px; user-select:none; -webkit-user-select:none; }
+  .mascot-ground{ position:absolute; left:0; right:0; bottom:6px; height:14px; border-top:2px solid #3C567F; border-bottom:2px solid #3C567F;
+    background:repeating-linear-gradient(90deg, rgba(60,86,127,.55) 0 3px, transparent 3px 16px); opacity:.85; border-radius:2px; }
+  .mc{ position:absolute; bottom:16px; left:0; will-change:transform; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .mc svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .mc .mc-shadow{ position:absolute; left:12%; right:12%; bottom:-5px; height:12px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,.45), transparent 70%); }
+  .mc .mc-in{ position:relative; transform-origin:50% 100%; }
+  .mc .mc-lean{ transform-origin:50% 100%; transition:transform .25s ease; }
+  .mc.idle .mc-in{ animation:mc-breathe 3.2s ease-in-out infinite; }
+  .mc.walk .mc-in{ animation:mc-bob .48s ease-in-out infinite; }
+  .mc.hop .mc-in{ animation:mc-hop .6s cubic-bezier(.3,.7,.4,1) 1; }
+  @keyframes mc-breathe{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(1.012,.988); } }
+  @keyframes mc-bob{ 0%,100%{ transform:translateY(0) rotate(-1.2deg); } 50%{ transform:translateY(-7px) rotate(1.2deg); } }
+  @keyframes mc-hop{ 0%{ transform:translateY(0) scale(1,1); } 25%{ transform:translateY(0) scale(1.05,.93); } 55%{ transform:translateY(-30px) scale(.97,1.04); } 100%{ transform:translateY(0) scale(1,1); } }
+  .mc .leg{ transform-box:view-box; }
+  .mc.walk .legL{ animation:mc-legL .48s ease-in-out infinite; }
+  .mc.walk .legR{ animation:mc-legR .48s ease-in-out infinite; }
+  @keyframes mc-legL{ 0%,100%{ transform:rotate(16deg) translateY(0); } 50%{ transform:rotate(-16deg) translateY(-12px); } }
+  @keyframes mc-legR{ 0%,100%{ transform:rotate(-16deg) translateY(-12px); } 50%{ transform:rotate(16deg) translateY(0); } }
+  /* face overlay */
+  .mc .f{ opacity:0; transition:opacity .07s linear; }
+  .mc[data-e="blink"] .f.lid, .mc[data-e="blink"] .f.cl{ opacity:1; }
+  .mc[data-e="joy"] .f.lid, .mc[data-e="joy"] .f.hp, .mc[data-e="joy"] .f.bl{ opacity:1; }
+  .mc[data-e="wink"] .f.lidR, .mc[data-e="wink"] .f.hpR, .mc[data-e="wink"] .f.msm{ opacity:1; }
+  .mc[data-e="wink"] .f.mcov{ opacity:1; }
+  .mc[data-e="surprised"] .f.mcov, .mc[data-e="surprised"] .f.mo{ opacity:1; }
+  .mc[data-e="love"] .f.lid, .mc[data-e="love"] .f.ht, .mc[data-e="love"] .f.bl{ opacity:1; }
+  .mc[data-e="shy"] .f.lid, .mc[data-e="shy"] .f.cl, .mc[data-e="shy"] .f.bl, .mc[data-e="shy"] .f.mcov, .mc[data-e="shy"] .f.msm{ opacity:1; }
+  .mc[data-e="joy"] .f.mcov{ opacity:0; }
+  .mc[data-e="love"] .f.mcov{ opacity:0; }
+  /* bubbles / emotes */
+  .mc-bub{ position:absolute; left:50%; bottom:100%; transform:translate(-50%,-4px); white-space:nowrap; background:#fff; color:#17203a; font:600 13px/1.3 var(--font-th, "Noto Sans Thai", sans-serif);
+    padding:7px 13px; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:5; }
+  .mc-bub::after{ content:''; position:absolute; left:50%; top:100%; margin-left:-6px; border:6px solid transparent; border-top-color:#fff; }
+  .mc-bub.show{ opacity:1; transform:translate(-50%,-12px); }
+  .mc-emo{ position:absolute; font-size:22px; pointer-events:none; animation:mc-float 1.5s ease-out forwards; z-index:4; }
+  @keyframes mc-float{ 0%{ opacity:0; transform:translateY(8px) scale(.6); } 20%{ opacity:1; } 100%{ opacity:0; transform:translateY(-46px) scale(1.15); } }
+  @media (max-width:560px){ .mascot-stage{ height:250px; } }
+  @media (prefers-reduced-motion:reduce){ .mc.idle .mc-in, .mc.walk .mc-in, .mc.walk .leg{ animation:none !important; } }
+
   /* ===== RIGHT: login panel ===== */
   .panel{
     background:var(--surface);
@@ -941,33 +982,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       </div>
     </div>
 
-    <div class="track-wrap">
-      <svg class="track-svg" viewBox="0 0 480 92" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <path id="rail" d="M20,60 C 120,60 140,30 240,30 C 340,30 360,60 460,60"/>
-        </defs>
-        <!-- sleepers -->
-        <g stroke="#2E3358" stroke-width="2">
-          <path d="M20,60 C 120,60 140,30 240,30 C 340,30 360,60 460,60" fill="none" stroke-dasharray="1 11" stroke-linecap="round"/>
-        </g>
-        <!-- rail line -->
-        <path d="M20,60 C 120,60 140,30 240,30 C 340,30 360,60 460,60" fill="none" stroke="#3C567F" stroke-width="1.5"/>
-        <!-- stations -->
-        <g class="stations">
-          <circle cx="20" cy="60" r="3.5" fill="#94A3B8"/>
-          <text x="12" y="78">ต้นทาง</text>
-          <circle cx="240" cy="30" r="4" fill="#FFB020"/>
-          <text x="220" y="18" class="name-active">สถานีตรวจประเมิน</text>
-          <circle cx="460" cy="60" r="3.5" fill="#94A3B8"/>
-          <text x="418" y="78">มาตรฐาน GECC</text>
-        </g>
-        <!-- moving train marker -->
-        <circle r="5" fill="#F4F3FA" stroke="#FFB020" stroke-width="2">
-          <animateMotion dur="6s" repeatCount="indefinite"
-            path="M20,60 C 120,60 140,30 240,30 C 340,30 360,60 460,60"/>
-        </circle>
-      </svg>
-    </div>
+    <div class="mascot-stage" id="mascot-stage" aria-hidden="true"><div class="mascot-ground"></div></div>
 
     <div class="scene-foot">
       <span><strong>142</strong> สถานีในระบบ</span>
@@ -1023,24 +1038,6 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       <div class="demo-row demo-line" style="display:none;font-size:12px;flex-wrap:wrap;gap:4px 8px"><span>เจ้าหน้าที่เฉพาะสาย (ตัวอย่าง)</span><code>LINE-N</code><code>LINE-NE</code><code>LINE-E</code><code>LINE-S</code><code>LINE-M</code><span>รหัสผ่านเดียวกัน</span></div>
     </div>
 
-    <div class="divider">หรือ</div>
-
-    <div class="public-card">
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="3" width="7" height="7" stroke="#E08E00" stroke-width="1.6"/>
-        <rect x="14" y="3" width="7" height="7" stroke="#E08E00" stroke-width="1.6"/>
-        <rect x="3" y="14" width="7" height="7" stroke="#E08E00" stroke-width="1.6"/>
-        <rect x="14.5" y="14.5" width="2.5" height="2.5" fill="#E08E00"/>
-        <rect x="18.5" y="14.5" width="2.5" height="2.5" fill="#E08E00"/>
-        <rect x="14.5" y="18.5" width="2.5" height="2.5" fill="#E08E00"/>
-        <rect x="18.5" y="18.5" width="2.5" height="2.5" fill="#E08E00"/>
-      </svg>
-      <div class="public-card-text">
-        <h3>เป็นผู้โดยสาร?</h3>
-        <p>ประเมินความพึงพอใจหรือแจ้งปัญหาได้ทันทีโดยไม่ต้องเข้าสู่ระบบ</p>
-        <a href="#">สแกน QR Code ที่สถานี →</a>
-      </div>
-    </div>
   </div>
 
 </div>
@@ -1171,5 +1168,156 @@ if(window.GeccDB && window.GeccDB.enabled){
 }
 </script>
 
+<script>
+/* ===== Mascots: เดินไปมาในฉากด้านซ้าย ขยับหน้าตา/อารมณ์ได้ ===== */
+(function(){
+  var stage = document.getElementById('mascot-stage'); if(!stage) return;
+  var NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink';
+  var reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var CH = [
+    { id:'a', w:150, vb:[240,30,535,962], body:[240,30,535,722], skin:'#fedfc5', brown:'#42261e', mouth:'#a6483d', cheeks:[[410,455],[615,455]],
+      eyes:[[430,397],[595,397]], eyeR:[64,58], mc:[512,478], mcR:[64,38], hips:[[449,742],[574,742]], pants:{ fill:'#283858', stroke:'#18233f', x:[410,531], w:80, y:735, h:200, stripe:null },
+      shoes:[[383,915,115,77],[528,915,112,77]], speed:38, bottom:0, pace:[0,.62],
+      lines:['สวัสดีค่ะ 🙏','ยินดีต้อนรับค่ะ','วันนี้ตรวจประเมินกันนะคะ','ศูนย์ราชการสะดวก รวดเร็ว เข้าถึงง่าย'], shy:'ไม่แอบดูนะคะ 🙈', oops:'อุ๊ย! ลองตรวจรหัสอีกครั้งนะคะ', ps:'src' },
+    { id:'b', w:168, vb:[240,80,550,865], body:[240,80,550,686], skin:'#fcd7b5', brown:'#451e19', mouth:'#8f3a33', cheeks:[[405,482],[620,482]],
+      eyes:[[428,427],[597,427]], eyeR:[52,54], mc:[512,497], mcR:[58,36], hips:[[455,760],[573,760]], pants:{ fill:'#912326', stroke:'#5e1214', x:[414,531], w:82, y:752, h:150, stripe:'#e3a62c' },
+      shoes:[[395,884,100,60],[530,884,100,60]], speed:46, bottom:6, pace:[.38,1],
+      lines:['สวัสดีครับ 🙏','ยินดีต้อนรับครับ','โรงเรียนวิศวกรรมรถไฟ','ไปตรวจสถานีกันเถอะครับ'], shy:'ผมไม่แอบดูครับ 🙈', oops:'เอ๊ะ! รหัสไม่ถูกนะครับ', ps:'src' }
+  ];
+  function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a){ if(k === 'href') e.setAttributeNS(XL, 'xlink:href', a[k]); else e.setAttribute(k, a[k]); } if(p) p.appendChild(e); return e; }
+  function heart(x, y, s, cls, p){
+    return el('path', { 'class':'f ht ' + cls, d:'M0,14 C-34,-12 -46,-38 -24,-47 C-9,-52 0,-40 0,-33 C0,-40 9,-52 24,-47 C46,-38 34,-12 0,14 Z', fill:'#e11d48', stroke:'#9f1239', 'stroke-width':3, transform:'translate(' + x + ',' + y + ') scale(' + s + ')' }, p);
+  }
+  function build(c){
+    var wrap = document.createElement('div'); wrap.className = 'mc idle'; wrap.setAttribute('data-e', 'default'); wrap.style.width = c.w + 'px'; wrap.style.bottom = (16 + c.bottom) + 'px';
+    var sh = document.createElement('div'); sh.className = 'mc-shadow'; wrap.appendChild(sh);
+    var lean = document.createElement('div'); lean.className = 'mc-lean'; wrap.appendChild(lean);
+    var inn = document.createElement('div'); inn.className = 'mc-in'; lean.appendChild(inn);
+    var svg = el('svg', { viewBox:c.vb.join(' '), 'aria-hidden':'true' }); inn.appendChild(svg);
+    var defs = el('defs', {}, svg); var fl = el('filter', { id:'sf-' + c.id, x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs); el('feGaussianBlur', { stdDeviation:'2.6' }, fl);
+    // legs
+    [0, 1].forEach(function(i){
+      var g = el('g', { 'class':'leg ' + (i ? 'legR' : 'legL') }, svg); g.style.transformOrigin = c.hips[i][0] + 'px ' + c.hips[i][1] + 'px';
+      var P = c.pants; el('rect', { x:P.x[i], y:P.y, width:P.w, height:P.h, rx:14, fill:P.fill, stroke:P.stroke, 'stroke-width':5 }, g);
+      if(P.stripe) el('rect', { x:P.x[i] + 2, y:P.y + P.h - 54, width:P.w - 4, height:13, fill:P.stripe }, g);
+      var s = c.shoes[i]; el('image', { href:'mascot-' + c.id + '-shoe' + (i ? 'R' : 'L') + '.webp', x:s[0], y:s[1], width:s[2], height:s[3] }, g);
+    });
+    el('image', { href:'mascot-' + c.id + '-body.webp', x:c.body[0], y:c.body[1], width:c.body[2], height:c.body[3] }, svg);
+    // face overlay
+    var F = el('g', { 'class':'face' }, svg), soft = el('g', { filter:'url(#sf-' + c.id + ')' }, F);
+    var rx = c.eyeR[0], ry = c.eyeR[1], ES = c.eyes;
+    el('ellipse', { 'class':'f lid lidL', cx:ES[0][0], cy:ES[0][1], rx:rx, ry:ry, fill:c.skin }, soft);
+    el('ellipse', { 'class':'f lid lidR', cx:ES[1][0], cy:ES[1][1], rx:rx, ry:ry, fill:c.skin }, soft);
+    el('ellipse', { 'class':'f mcov', cx:c.mc[0], cy:c.mc[1], rx:c.mcR[0], ry:c.mcR[1], fill:c.skin }, soft);
+    c.cheeks.forEach(function(k){ el('ellipse', { 'class':'f bl', cx:k[0], cy:k[1], rx:30, ry:16, fill:'#f56f86', opacity:'.9' }, soft).style.mixBlendMode = 'multiply'; });
+    var st = { fill:'none', stroke:c.brown, 'stroke-width':10, 'stroke-linecap':'round', 'stroke-linejoin':'round' };
+    ES.forEach(function(e, i){
+      var x = e[0], y = e[1], w = rx - 8;
+      el('path', Object.assign({ 'class':'f cl', d:'M' + (x - w) + ',' + (y - 4) + ' Q' + x + ',' + (y + 22) + ' ' + (x + w) + ',' + (y - 4) }, st), F);
+      el('path', Object.assign({ 'class':'f hp' + (i ? ' hpR' : ''), d:'M' + (x - w) + ',' + (y + 10) + ' Q' + x + ',' + (y - 34) + ' ' + (x + w) + ',' + (y + 10) }, st), F);
+      heart(x, y + 6, .78, '', F);
+    });
+    // wink: only right eye closes
+    var lr = svg.querySelector('.lidR'); // keep reference class names; wink uses lidR + hpR
+    var mx = c.mc[0], my = c.mc[1];
+    el('path', { 'class':'f msm', d:'M' + (mx - 30) + ',' + (my - 8) + ' Q' + mx + ',' + (my + 26) + ' ' + (mx + 30) + ',' + (my - 8), fill:'none', stroke:c.mouth, 'stroke-width':8, 'stroke-linecap':'round' }, F);
+    var mo = el('g', { 'class':'f mo' }, F);
+    el('ellipse', { cx:mx, cy:my + 6, rx:17, ry:22, fill:'#6e2227', stroke:c.mouth, 'stroke-width':4 }, mo);
+    el('ellipse', { cx:mx, cy:my + 16, rx:10, ry:8, fill:'#e8707a' }, mo);
+    var bub = document.createElement('div'); bub.className = 'mc-bub'; wrap.appendChild(bub);
+    stage.appendChild(wrap);
+    return { c:c, el:wrap, lean:lean, bub:bub, x:0, dir:1, target:0, wait:0, walking:false, base:'default', over:null, overT:0, hopT:0, bubT:0, exprT:0, blinkT:1 + Math.random() * 2, W:c.w };
+  }
+  var M = CH.map(build);
+  var sw = 0;
+  function measure(){
+    sw = stage.clientWidth; var k = sw < 440 ? Math.max(.62, sw / 440) : 1;
+    M.forEach(function(m){ m.W = m.c.w * k; m.el.style.width = m.W + 'px'; });
+  }
+  measure(); window.addEventListener('resize', measure);
+  function range(m){ var lo = m.c.pace[0] * (sw - m.W), hi = m.c.pace[1] * (sw - m.W); return [lo, Math.max(lo + 1, hi)]; }
+  M.forEach(function(m, i){ var r = range(m); m.x = r[0] + (r[1] - r[0]) * (i ? .8 : .15); m.target = m.x; m.wait = 1 + i * .8; });
+  function say(m, text, ms){
+    m.bub.textContent = text; m.bub.classList.add('show'); clearTimeout(m._bt); m._bt = setTimeout(function(){ m.bub.classList.remove('show'); }, ms || 2400);
+    // keep bubble inside the stage
+  }
+  function emote(m, ch){
+    var e = document.createElement('span'); e.className = 'mc-emo'; e.textContent = ch; e.style.left = (20 + Math.random() * 60) + '%'; e.style.top = '6%'; m.el.appendChild(e); setTimeout(function(){ e.remove(); }, 1600);
+  }
+  function setE(m, e){ m.el.setAttribute('data-e', e); }
+  function hold(m, e, ms, emo){
+    m.over = e; m.overT = ms / 1000; setE(m, e);
+    if(emo) emote(m, emo);
+  }
+  var BASE = [['joy', '✨'], ['wink', '💫'], ['love', '❤️'], ['surprised', '❗'], ['joy', '🎵']];
+  function pickBase(m){ var p = BASE[Math.floor(Math.random() * BASE.length)]; hold(m, p[0], 1100 + Math.random() * 900, p[1]); }
+  function hop(m){ m.el.classList.remove('hop'); void m.el.offsetWidth; m.el.classList.add('hop'); setTimeout(function(){ m.el.classList.remove('hop'); }, 650); }
+  M.forEach(function(m){
+    m.el.addEventListener('click', function(){
+      hop(m); hold(m, 'love', 1800, '❤️'); say(m, m.c.lines[Math.floor(Math.random() * m.c.lines.length)]);
+    });
+  });
+  // ทักทายตอนเปิดหน้า
+  setTimeout(function(){ say(M[0], M[0].c.lines[0], 2600); hold(M[0], 'joy', 1500, '✨'); }, 700);
+  setTimeout(function(){ say(M[1], M[1].c.lines[0], 2600); hold(M[1], 'joy', 1500, '✨'); hop(M[1]); }, 1500);
+  // ตอบสนองต่อการกรอกรหัสผ่าน / รหัสผิด
+  var pw = document.getElementById('input-password');
+  var shy = false;
+  if(pw){
+    pw.addEventListener('focus', function(){ shy = true; M.forEach(function(m, i){ m.over = 'shy'; m.overT = 1e9; setE(m, 'shy'); if(!i) say(m, m.c.shy, 2200); else setTimeout(function(){ say(m, m.c.shy, 2200); }, 350); }); });
+    pw.addEventListener('blur', function(){ shy = false; M.forEach(function(m){ m.over = null; m.overT = 0; setE(m, 'default'); }); });
+  }
+  window.mascotReact = function(kind){
+    M.forEach(function(m, i){
+      if(kind === 'oops'){ hold(m, 'surprised', 1900, '❗'); say(m, m.c.oops, 2600); hop(m); }
+      else if(kind === 'ok'){ hold(m, 'joy', 1500, '🎉'); hop(m); }
+    });
+  };
+  var _sle = window.showLoginError;
+  if(typeof _sle === 'function'){ window.showLoginError = function(){ var r = _sle.apply(this, arguments); try{ window.mascotReact('oops'); }catch(e){} return r; }; }
+  // ลูปหลัก
+  var last = performance.now();
+  function pickTarget(m){
+    var r = range(m), t = r[0] + Math.random() * (r[1] - r[0]);
+    if(Math.abs(t - m.x) < 60) t = m.x < (r[0] + r[1]) / 2 ? r[1] - Math.random() * 20 : r[0] + Math.random() * 20;
+    m.target = t;
+  }
+  function tick(now){
+    var dt = Math.min(.1, (now - last) / 1000); last = now;
+    M.forEach(function(m, i){
+      // อารมณ์
+      if(m.overT > 0){ m.overT -= dt; if(m.overT <= 0){ m.over = null; if(!shy) setE(m, 'default'); } }
+      else if(!shy){
+        m.exprT -= dt; m.blinkT -= dt;
+        if(m.exprT <= 0){ m.exprT = 2.8 + Math.random() * 3.2; if(Math.random() < .75) pickBase(m); }
+        else if(m.blinkT <= 0 && m.el.getAttribute('data-e') === 'default'){ m.blinkT = 2 + Math.random() * 3; setE(m, 'blink'); setTimeout(function(){ if(m.el.getAttribute('data-e') === 'blink') setE(m, 'default'); }, 140); }
+      }
+      // การเดิน
+      if(reduce){ return; }
+      if(m.wait > 0){
+        m.wait -= dt; if(m.walking){ m.walking = false; m.el.classList.remove('walk'); m.el.classList.add('idle'); m.lean.style.transform = 'rotate(0deg)'; }
+        if(m.wait <= 0){ pickTarget(m); }
+      }else{
+        var d = m.target - m.x;
+        if(Math.abs(d) < 3){ m.wait = 1.2 + Math.random() * 2.8; if(Math.random() < .5) say(m, m.c.lines[Math.floor(Math.random() * m.c.lines.length)], 2200); return; }
+        m.dir = d > 0 ? 1 : -1;
+        if(!m.walking){ m.walking = true; m.el.classList.remove('idle'); m.el.classList.add('walk'); }
+        m.x += m.dir * Math.min(Math.abs(d), m.c.speed * dt);
+        m.lean.style.transform = 'rotate(' + (m.dir * 3) + 'deg)';
+      }
+    });
+    // ซ้อนทับ: ตัวที่อยู่ล่างกว่าอยู่หน้า
+    M.forEach(function(m){ m.el.style.transform = 'translateX(' + m.x.toFixed(1) + 'px)'; m.el.style.zIndex = m.c.bottom ? 1 : 2; });
+    // กล่องข้อความไม่ให้ล้นฉาก
+    M.forEach(function(m){
+      var bw = m.bub.offsetWidth, cx = m.x + m.W / 2, shift = 0;
+      if(cx - bw / 2 < 4) shift = 4 - (cx - bw / 2); else if(cx + bw / 2 > sw - 4) shift = (sw - 4) - (cx + bw / 2);
+      m.bub.style.marginLeft = shift.toFixed(0) + 'px';
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
