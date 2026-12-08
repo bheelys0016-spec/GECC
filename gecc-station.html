@@ -69,6 +69,30 @@
   .dir-item .name{ font-size:13.5px; font-weight:500; }
   .dir-item .line{ font-size:11px; color:var(--text-faint); font-family:var(--font-mono); }
   .dir-item .line2{ font-size:11px; color:var(--text-dim); margin-top:1px; }
+  .page-head{ position:relative; }
+  .add-st-btn{ position:absolute; top:0; right:0; font-family:var(--font-th); font-size:13px; font-weight:700; padding:10px 18px; border-radius:14px; border:none; background:var(--amber); color:#1b1b2f; cursor:pointer; box-shadow:0 6px 16px -8px rgba(224,142,0,.7); }
+  .add-st-btn:hover{ background:var(--amber-dim); color:#fff; }
+  .own-tag{ font-size:10px; font-weight:600; color:#3B82C4; border:1px solid #3B82C4; border-radius:8px; padding:0 6px; margin-left:6px; vertical-align:middle; }
+  .cs-bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 14px; padding:10px 14px; border-radius:12px; background:var(--divider); font-size:12px; color:var(--text-dim); }
+  .cs-bar button{ font-family:var(--font-th); font-size:12px; padding:5px 12px; border-radius:10px; border:1px solid var(--input-border,#ccc); background:var(--surface,#fff); cursor:pointer; color:var(--text-strong); }
+  .cs-bar button.danger:hover{ border-color:#C0504D; color:#C0504D; }
+  .cs-ov{ position:fixed; inset:0; z-index:700; background:rgba(10,12,24,.6); display:flex; align-items:flex-start; justify-content:center; padding:5vh 16px; overflow:auto; }
+  .cs-modal{ width:100%; max-width:720px; background:var(--surface,#fff); border-radius:18px; padding:26px 28px; box-shadow:0 30px 70px -20px rgba(0,0,0,.5); }
+  .cs-modal h2{ margin:0 0 4px; font-size:18px; }
+  .cs-modal .sub{ margin:0 0 18px; font-size:12.5px; color:var(--text-dim); }
+  .cs-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+  .cs-grid .full{ grid-column:1 / -1; }
+  .cs-grid label{ display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin-bottom:4px; }
+  .cs-grid input, .cs-grid select{ width:100%; box-sizing:border-box; font-family:var(--font-th); font-size:13.5px; padding:9px 12px; border:1px solid var(--input-border,#ccc); border-radius:10px; background:var(--surface,#fff); color:var(--text-strong); }
+  .cs-grid input[readonly]{ background:var(--divider); }
+  .cs-lines{ display:flex; flex-wrap:wrap; gap:8px 16px; }
+  .cs-lines label{ display:flex; align-items:center; gap:6px; font-weight:500; margin:0; font-size:13px; color:var(--text-strong); }
+  .cs-lines input{ width:auto; }
+  .cs-err{ color:#C0504D; font-size:12.5px; min-height:18px; margin-top:12px; }
+  .cs-act{ display:flex; justify-content:flex-end; gap:10px; margin-top:12px; }
+  .cs-act button{ font-family:var(--font-th); font-size:13.5px; font-weight:600; padding:10px 22px; border-radius:12px; border:1px solid var(--input-border,#ccc); background:var(--surface,#fff); cursor:pointer; color:var(--text-strong); }
+  .cs-act button.pri{ background:var(--amber); border-color:var(--amber); color:#1b1b2f; }
+  @media(max-width:640px){ .cs-grid{ grid-template-columns:1fr; } .add-st-btn{ position:static; margin-bottom:12px; } }
   .dir-item .cls{ font-size:10px; font-weight:600; color:var(--amber-dim); border:1px solid var(--amber-dim); border-radius:8px; padding:0 6px; margin-left:6px; vertical-align:middle; }
   .dot.none{ background:var(--input-border); }
   .status-pill.none{ background:var(--divider); color:var(--text-dim); }
@@ -701,6 +725,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 
 <div class="page">
   <div class="page-head">
+    <button class="add-st-btn" id="add-st-btn" style="display:none" onclick="openStationForm()">＋ เพิ่มสถานี</button>
     <h1>ระบบข้อมูลเชิงลึกรายสถานี</h1>
     <p>ค้นหาสถานีและดูคะแนน GECC แบบเรียลไทม์ แยกตาม 3 ด้าน: กายภาพ คุณภาพ และผลลัพธ์</p>
     <p class="src-note">รายชื่อสถานีอ้างอิงสมุดเลขรหัสแทนชื่อสถานี การรถไฟแห่งประเทศไทย (ข้อมูล ณ วันที่ 18 ก.ย. 2567) · ทั้งหมด 444 สถานี (ไม่รวมที่หยุดรถและป้ายหยุดรถ)</p>
@@ -1189,16 +1214,18 @@ const DEMO = {
 };
 
 function normKey(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()\/]/g, ''); }
-const STATIONS = STATION_DATA.map(function(r){
+function buildStation(r, x){
   const o = { id:r[0], name:r[1], en:r[2], abbr:r[3], abbrEn:r[4], cls:r[5], km:r[6], ref:r[7], lines:r[8], branch:r[9] };
   const d = DEMO[o.id];
   if(d){ Object.assign(o, d); } else { o.status = 'none'; }
+  if(x){ o.custom = true; o.refName = x.refName || ''; if(x.coord) o.coord = x.coord; if(x.passengers) o.passengers = x.passengers; }
   o.keys = [normKey(o.name), normKey('สถานี' + o.name), normKey(o.en), normKey('station' + o.en), o.id, normKey(o.abbr), normKey(o.abbrEn)];
   if(o.legacy) o.keys.push(normKey(o.legacy));
   (o.alias || []).forEach(function(a){ o.keys.push(normKey(a)); });
   o.nName = normKey(o.name); o.nEn = normKey(o.en); o.nAb = normKey(o.abbr); o.nAe = normKey(o.abbrEn);
   return o;
-});
+}
+const STATIONS = STATION_DATA.map(function(r){ return buildStation(r); });
 function stationByAnyId(id){ return STATIONS.find(function(s){ return s.id === id || s.legacy === id; }); }
 
 let activeId = STATIONS[0].id;
@@ -1264,8 +1291,8 @@ function renderList(){
     div.onclick = function(){ activeId = s.id; renderList(); renderProfile(); };
     div.innerHTML =
       '<div>' +
-        '<div class="name">' + s.name + (s.cls ? '<span class="cls">ชั้น ' + s.cls + '</span>' : '') + '</div>' +
-        '<div class="line">รหัส ' + s.id + ' · ' + s.abbr + ' · ' + s.abbrEn + '</div>' +
+        '<div class="name">' + escS(s.name) + (s.cls ? '<span class="cls">ชั้น ' + s.cls + '</span>' : '') + (s.custom ? '<span class="own-tag">เพิ่มเอง</span>' : '') + '</div>' +
+        '<div class="line">รหัส ' + s.id + ' · ' + escS(s.abbr) + ' · ' + escS(s.abbrEn) + '</div>' +
         '<div class="line2">' + s.lines.map(function(i){ return LINE_NAMES[i]; }).join(' · ') + '</div>' +
       '</div><span class="dot ' + s.status + '"></span>';
     listEl.appendChild(div);
@@ -1504,7 +1531,7 @@ function renderPhotoArea(stationId){
 
 function distanceText(s){
   if(s.km == null) return '—';
-  const ref = REF_NAMES[s.ref] || '';
+  const ref = s.refName || REF_NAMES[s.ref] || '';
   return (s.km === 0 ? '0 กม. (จุดเริ่มต้น)' : String(Number(s.km)) + ' กม.') + (ref && s.km !== 0 ? ' จากสถานี' + ref : '');
 }
 function renderProfile(){
@@ -1534,24 +1561,26 @@ function renderProfile(){
         <div class="dim-bar"><div class="dim-bar-fill" style="width:${s.dims.outcome}%"></div></div>
       </div>
     </div>` : `
+    ${(s.coord || s.passengers) ? '<div class="info-grid">' + (s.coord ? '<div class="info-item"><div class="label">พิกัดแผนที่</div><div class="val">' + escS(s.coord) + '</div></div>' : '') + (s.passengers ? '<div class="info-item"><div class="label">ปริมาณผู้โดยสาร</div><div class="val">' + escS(s.passengers) + '</div></div>' : '') + '</div>' : ''}
     <div class="noscore">ยังไม่มีข้อมูลคะแนน GECC ของสถานีนี้ในระบบ — เมื่อมีการประเมินตนเองหรือตรวจประเมิน คะแนนแยก 3 ด้านจะแสดงที่นี่</div>`;
   document.getElementById('profile').innerHTML = `
     <div class="profile-head">
       <div>
-        <h2>${displayName(s)}</h2>
-        <div class="meta">${lineText}${s.branch ? ' · สาย' + s.branch : ''} · รหัสสถานี ${s.id}</div>
+        <h2>${escS(displayName(s))}</h2>
+        <div class="meta">${lineText}${s.branch ? ' · สาย' + escS(s.branch) : ''} · รหัสสถานี ${s.id}</div>
       </div>
       <span class="status-pill ${s.status}">${statusLabel(s.status)}</span>
     </div>
 
+    ${(s.custom && isOfficer()) ? '<div class="cs-bar">🆕 สถานีที่เพิ่มเอง <span style="flex:1"></span><button onclick="openStationForm(\'' + s.id + '\')">✏️ แก้ไขข้อมูลสถานี</button><button class="danger" onclick="deleteCustomStation(\'' + s.id + '\')">🗑 ลบสถานี</button></div>' : ''}
     ${renderPhotoArea(s.id)}
 
     <div class="reg-title">ข้อมูลทะเบียนสถานี (ตามสมุดเลขรหัสแทนชื่อสถานี)</div>
     <div class="info-grid">
       <div class="info-item"><div class="label">รหัสสถานี</div><div class="val">${s.id}</div></div>
-      <div class="info-item"><div class="label">อักษรย่อ (ไทย / อังกฤษ)</div><div class="val">${s.abbr} / ${s.abbrEn}</div></div>
+      <div class="info-item"><div class="label">อักษรย่อ (ไทย / อังกฤษ)</div><div class="val">${escS(s.abbr)} / ${escS(s.abbrEn)}</div></div>
       <div class="info-item"><div class="label">ชั้นสถานี</div><div class="val">${s.cls ? 'ชั้น ' + s.cls : 'ไม่ระบุชั้น'}</div></div>
-      <div class="info-item"><div class="label">ชื่อสถานี (อังกฤษ)</div><div class="val">${s.en}</div></div>
+      <div class="info-item"><div class="label">ชื่อสถานี (อังกฤษ)</div><div class="val">${escS(s.en)}</div></div>
       <div class="info-item"><div class="label">ระยะทาง</div><div class="val">${distanceText(s)}</div></div>
       <div class="info-item"><div class="label">สายการเดินรถ</div><div class="val">${lineText}</div></div>
     </div>
@@ -1559,8 +1588,122 @@ function renderProfile(){
   `;
 }
 
+// ===== Custom stations (officers add stations that are not in the code book) =====
+const LS_CUSTOM = 'gecc-custom-stations';
+let CUSTOM = [], customErr = '';
+function escS(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function isOfficer(){
+  if(DBON() && window.GeccDB.me) return window.GeccDB.me.role === 'officer';
+  try{ return localStorage.getItem('gecc-role') !== 'staff'; }catch(e){ return true; }
+}
+function applyCustom(){
+  for(let i = STATIONS.length - 1; i >= 0; i--){ if(STATIONS[i].custom) STATIONS.splice(i, 1); }
+  CUSTOM.forEach(function(d){
+    if(STATIONS.some(function(s){ return s.id === d.code; })) return;
+    STATIONS.push(buildStation([d.code, d.name, d.en || '', d.abbr || '', d.abbrEn || '', d.cls || 0, (d.km === '' || d.km == null) ? null : Number(d.km), '', d.lines || [], d.branch || ''], d));
+  });
+}
+async function loadCustom(){
+  const btn = document.getElementById('add-st-btn');
+  if(DBON()){
+    try{
+      await window.GeccDB.ready;
+      const r = await window.GeccDB.client.from('custom_stations').select('code,data');
+      if(r.error) throw r.error;
+      CUSTOM = (r.data || []).map(function(x){ return Object.assign({}, x.data, { code:x.code }); });
+      customErr = '';
+    }catch(e){ customErr = (e && e.message) || 'error'; CUSTOM = []; }
+  }else{
+    try{ CUSTOM = JSON.parse(localStorage.getItem(LS_CUSTOM) || '[]') || []; }catch(e){ CUSTOM = []; }
+  }
+  if(btn) btn.style.display = isOfficer() ? '' : 'none';
+  applyCustom();
+  try{
+    const wanted = new URLSearchParams(location.search).get('id');
+    const m = wanted && STATIONS.find(function(s){ return s.custom && s.id === wanted; });
+    if(m){ activeId = m.id; jumpToActive = true; }
+  }catch(e){}
+  try{
+    if(localStorage.getItem('gecc-role') === 'staff'){
+      const own = stationByAnyId((DBON() && window.GeccDB.me && window.GeccDB.me.station) || localStorage.getItem('gecc-station-code'));
+      if(own) activeId = own.id;
+    }
+  }catch(e){}
+  renderList(); renderProfile();
+}
+function closeStationForm(){ const o = document.getElementById('cs-ov'); if(o) o.remove(); }
+function openStationForm(code){
+  if(!isOfficer()) return;
+  if(DBON() && customErr){ alert('ยังใช้งานไม่ได้: ' + customErr + '\nให้รัน supabase-setup.sql ส่วน custom_stations ก่อน'); return; }
+  const d = code ? CUSTOM.find(function(x){ return x.code === code; }) : null;
+  const v = function(k){ return d && d[k] != null ? escS(d[k]) : ''; };
+  const ov = document.createElement('div');
+  ov.className = 'cs-ov'; ov.id = 'cs-ov';
+  ov.onclick = function(e){ if(e.target === ov) closeStationForm(); };
+  ov.innerHTML = '<div class="cs-modal"><h2>' + (d ? 'แก้ไขข้อมูลสถานี' : 'เพิ่มสถานีใหม่') + '</h2>' +
+    '<p class="sub">กรอกข้อมูลทะเบียนสถานี สถานีที่เพิ่มจะค้นหา เพิ่มรูป และดูข้อมูลได้เหมือนสถานีอื่นในรายการ</p>' +
+    '<div class="cs-grid">' +
+    '<div><label>รหัสสถานี (ตัวเลข 4 หลัก) *</label><input id="cs-code" inputmode="numeric" maxlength="4" value="' + v('code') + '"' + (d ? ' readonly' : '') + ' placeholder="เช่น 9001"></div>' +
+    '<div><label>ชั้นสถานี</label><select id="cs-cls">' + [0,1,2,3,4].map(function(n){ return '<option value="' + n + '"' + (d && Number(d.cls) === n ? ' selected' : '') + '>' + (n ? 'ชั้น ' + n : 'ไม่ระบุชั้น') + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>ชื่อสถานี (ไทย) *</label><input id="cs-name" value="' + v('name') + '" placeholder="เช่น ตัวอย่าง"></div>' +
+    '<div><label>ชื่อสถานี (อังกฤษ)</label><input id="cs-en" value="' + v('en') + '" placeholder="e.g. Example"></div>' +
+    '<div><label>ชื่อย่อ (ไทย)</label><input id="cs-abbr" value="' + v('abbr') + '" placeholder="เช่น ตย."></div>' +
+    '<div><label>ชื่อย่อ (อังกฤษ)</label><input id="cs-abbren" value="' + v('abbrEn') + '" placeholder="e.g. EXM"></div>' +
+    '<div><label>ระยะทาง (กม.)</label><input id="cs-km" type="number" step="any" min="0" value="' + v('km') + '" placeholder="เช่น 123.45"></div>' +
+    '<div><label>วัดระยะจากสถานี</label><input id="cs-ref" value="' + v('refName') + '" placeholder="เช่น กรุงเทพ"></div>' +
+    '<div class="full"><label>สายการเดินรถ * (เลือกได้มากกว่า 1)</label><div class="cs-lines">' + LINE_NAMES.map(function(n, i){ return '<label><input type="checkbox" class="cs-line" value="' + i + '"' + (d && (d.lines || []).indexOf(i) > -1 ? ' checked' : '') + '>' + n + '</label>'; }).join('') + '</div></div>' +
+    '<div><label>สายแยก / ช่วงเส้นทาง</label><input id="cs-branch" value="' + v('branch') + '" placeholder="เช่น ชุมทางทุ่งสง–กันตัง"></div>' +
+    '<div><label>พิกัดแผนที่</label><input id="cs-coord" value="' + v('coord') + '" placeholder="13.7373° N, 100.5175° E"></div>' +
+    '<div class="full"><label>ปริมาณผู้โดยสาร</label><input id="cs-pass" value="' + v('passengers') + '" placeholder="เช่น 1,200 คน/วัน"></div>' +
+    '</div><div class="cs-err" id="cs-err"></div>' +
+    '<div class="cs-act"><button onclick="closeStationForm()">ยกเลิก</button><button class="pri" id="cs-save" onclick="saveStationForm(' + (d ? '\'' + escS(d.code) + '\'' : '') + ')">' + (d ? 'บันทึกการแก้ไข' : 'เพิ่มสถานี') + '</button></div></div>';
+  document.body.appendChild(ov);
+  document.getElementById(d ? 'cs-name' : 'cs-code').focus();
+}
+async function saveStationForm(editCode){
+  const g = function(id){ return document.getElementById(id).value.trim(); };
+  const err = function(t){ document.getElementById('cs-err').textContent = t; };
+  const code = editCode || g('cs-code');
+  if(!/^\d{4}$/.test(code)) return err('รหัสสถานีต้องเป็นตัวเลข 4 หลัก');
+  if(!editCode && STATIONS.some(function(s){ return s.id === code; })) return err('รหัส ' + code + ' มีในระบบแล้ว');
+  if(!g('cs-name')) return err('กรุณากรอกชื่อสถานี (ไทย)');
+  const lines = Array.prototype.map.call(document.querySelectorAll('.cs-line:checked'), function(c){ return Number(c.value); });
+  if(!lines.length) return err('กรุณาเลือกสายการเดินรถอย่างน้อย 1 สาย');
+  const kmRaw = g('cs-km');
+  if(kmRaw !== '' && !(Number(kmRaw) >= 0)) return err('ระยะทางต้องเป็นตัวเลข');
+  const d = { code:code, name:g('cs-name'), en:g('cs-en'), abbr:g('cs-abbr'), abbrEn:g('cs-abbren'), cls:Number(document.getElementById('cs-cls').value) || 0,
+    km:kmRaw === '' ? null : Number(kmRaw), refName:g('cs-ref'), lines:lines, branch:g('cs-branch'), coord:g('cs-coord'), passengers:g('cs-pass') };
+  const btn = document.getElementById('cs-save'); btn.disabled = true; err('');
+  try{
+    if(DBON()){
+      const me = window.GeccDB.me || {};
+      const r = await window.GeccDB.client.from('custom_stations').upsert({ code:code, data:d, created_by:me.id || null, updated_at:new Date().toISOString() }, { onConflict:'code' });
+      if(r.error) throw r.error;
+    }
+    const i = CUSTOM.findIndex(function(x){ return x.code === code; });
+    if(i > -1) CUSTOM[i] = d; else CUSTOM.push(d);
+    if(!DBON()) localStorage.setItem(LS_CUSTOM, JSON.stringify(CUSTOM));
+  }catch(e){ btn.disabled = false; return err('บันทึกไม่สำเร็จ: ' + ((e && e.message) || e)); }
+  applyCustom();
+  activeId = code; lineFilter = 'all'; queryText = ''; const si = document.getElementById('dir-search'); if(si) si.value = '';
+  jumpToActive = true;
+  closeStationForm(); renderList(); renderProfile();
+}
+async function deleteCustomStation(code){
+  const s = STATIONS.find(function(x){ return x.id === code; });
+  if(!s || !confirm('ลบสถานี “' + s.name + '” ออกจากรายการ?\n(รูปและข้อมูลประเมินที่บันทึกไว้ของรหัส ' + code + ' จะไม่ถูกลบ)')) return;
+  try{
+    if(DBON()){ const r = await window.GeccDB.client.from('custom_stations').delete().eq('code', code); if(r.error) throw r.error; }
+    CUSTOM = CUSTOM.filter(function(x){ return x.code !== code; });
+    if(!DBON()) localStorage.setItem(LS_CUSTOM, JSON.stringify(CUSTOM));
+  }catch(e){ alert('ลบไม่สำเร็จ: ' + ((e && e.message) || e)); return; }
+  applyCustom();
+  activeId = STATIONS[0].id; jumpToActive = true; renderList(); renderProfile();
+}
+
 renderList();
 renderProfile();
+loadCustom();
 </script>
 
 <script>
