@@ -803,14 +803,7 @@ document.addEventListener('click', function(e){
 
 <script>
 window.__geccOwnsBadge = true;
-const NOTIFICATIONS = [
-  { id:'n1', sample:true, type:'urgent',  icon:'⚠️', title:'สถานีนครราชสีมาคะแนนต่ำกว่าเกณฑ์ต่อเนื่อง', desc:'คะแนน CSAT อยู่ที่ 3.1 ต่อเนื่องเป็นสัปดาห์ที่ 2 ต่ำกว่าเกณฑ์ขั้นต่ำที่ตั้งไว้ 3.5', time:'วันนี้ · 09:12', link:'gecc-station.html', linkLabel:'ดูโปรไฟล์สถานี →' },
-  { id:'n2', sample:true, type:'audit',   icon:'📋', title:'ใกล้ครบกำหนดส่งหลักฐานตรวจประเมินรอบ 2', desc:'เหลือเวลาอีก 5 วัน สำหรับสถานีที่ยังอยู่ในสถานะรอตรวจอีก 41 แห่งทั่วประเทศ', time:'วันนี้ · 08:00', link:'gecc-audit.html', linkLabel:'ไปหน้าตรวจประเมิน →' },
-  { id:'n3', sample:true, type:'feedback',icon:'💬', title:'มีเรื่องร้องเรียนใหม่ 3 รายการ', desc:'ส่งเข้ามาจากหน้าจอกิออสก์ประจำสถานี รอเจ้าหน้าที่รับเรื่องและอัปเดตสถานะ', time:'เมื่อวาน · 16:40', link:'gecc-feedback.html', linkLabel:'ดูรายการร้องเรียน →' },
-  { id:'n4', sample:true, type:'audit',   icon:'✅', title:'สถานีอยุธยาอัปโหลดหลักฐานครบแล้ว', desc:'ความคืบหน้าการเก็บหลักฐานอยู่ที่ 100% พร้อมส่งให้คณะกรรมการตรวจจริง', time:'เมื่อวาน · 14:05', link:'gecc-audit.html', linkLabel:'ตรวจสอบหลักฐาน →' },
-  { id:'n5', sample:true, type:'system',  icon:'🧾', title:'รายงานประจำเดือนพร้อมดาวน์โหลดแล้ว', desc:'สรุปผลการประเมินมาตรฐาน GECC ของทุกสถานีประจำเดือนนี้จัดทำเสร็จเรียบร้อย', time:'2 วันที่แล้ว', link:'gecc-report.html', linkLabel:'ไปหน้ารายงาน →' },
-  { id:'n6', sample:true, type:'system',  icon:'✨', title:'ตู้แปลภาษาอัตโนมัติมียอดใช้งานเพิ่มขึ้น', desc:'ยอดใช้งานเพิ่มขึ้น 18% เทียบกับเดือนก่อน ที่สถานีกรุงเทพ (หัวลำโพง)', time:'3 วันที่แล้ว', link:'gecc-innovation.html', linkLabel:'ดูสถิติการใช้งาน →' },
-];
+const NOTIFICATIONS = [];   // ไม่มีข้อมูลตัวอย่างแล้ว — แจ้งเตือนทั้งหมดสร้างจากข้อมูลจริง (REAL)
 
 let REAL = [];
 function allNotifs(){ return REAL.concat(NOTIFICATIONS); }
@@ -835,6 +828,7 @@ function markAllRead(){
 function updateBadges(){
   const read = getReadIds();
   const unread = allNotifs().filter(n => read.indexOf(n.id) === -1).length;
+  try{ localStorage.setItem('gecc-notif-unread', String(unread)); }catch(e){}
   document.querySelectorAll('.notif-badge').forEach(b => {
     if(unread > 0){ b.textContent = unread; b.style.display = 'inline-flex'; }
     else{ b.style.display = 'none'; }
@@ -848,13 +842,24 @@ function setFilter(f, btn){
   render();
 }
 
+const FILTER_LABELS = { all:'ทั้งหมด', urgent:'ด่วน', audit:'ตรวจประเมิน', feedback:'ข้อร้องเรียน', system:'ระบบ', stale:'ไม่อัปเดต 1 เดือน' };
+function matchF(n, f){ return f === 'all' || n.type === f || n.cat === f; }
+function updateChips(){
+  const read = getReadIds();
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    const f = b.getAttribute('data-f');
+    const c = allNotifs().filter(n => matchF(n, f) && read.indexOf(n.id) === -1).length;
+    b.textContent = FILTER_LABELS[f] + (c ? ' (' + c + ')' : '');
+  });
+}
 function render(){
+  updateChips();
   const read = getReadIds();
   const list = document.getElementById('notif-list');
-  const items = allNotifs().filter(n => currentFilter === 'all' || n.type === currentFilter || n.cat === currentFilter);
+  const items = allNotifs().filter(n => matchF(n, currentFilter)).sort((a, b) => (a.type === 'urgent' ? 0 : 1) - (b.type === 'urgent' ? 0 : 1));
 
   if(items.length === 0){
-    list.innerHTML = '<div class="empty-state">ไม่มีการแจ้งเตือนในหมวดนี้</div>';
+    list.innerHTML = '<div class="empty-state">ไม่มีการแจ้งเตือนในหมวดนี้ 🎉</div>';
     return;
   }
 
@@ -1069,6 +1074,86 @@ function renderPanel(){
     note.textContent = isStaff() ? 'ตอนนี้ยังไม่ได้เชื่อมฐานข้อมูลกลาง — การตรวจ “ไม่อัปเดต 1 เดือน” ใช้ข้อมูลในเบราว์เซอร์เครื่องนี้เท่านั้น' : 'ตอนนี้ยังไม่ได้เชื่อมฐานข้อมูลกลาง — เห็นเฉพาะสถานีที่ถูกอัปเดตบนเครื่องนี้ หากต้องการให้ตรวจทุกสถานีและแจ้งเตือนถึงสถานีนั้น ๆ ต้องเชื่อมฐานข้อมูลกลาง';
   }else note.style.display = 'none';
 }
+
+/* ---------- แจ้งเตือนจากข้อมูลจริง: ข้อร้องเรียน / นัดตรวจประเมิน / ความพึงพอใจ ---------- */
+function inScope(code){
+  if(isStaff()) return code === ownCode();
+  return !window.GeccScope || GeccScope.allows(code);
+}
+function dbOn(){ return !!(window.GeccDB && window.GeccDB.enabled); }
+function readLS(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
+async function fetchComplaints(){
+  if(dbOn()){
+    await window.GeccDB.ready;
+    var r = await window.GeccDB.client.from('complaints').select('station_code,status,created_at').limit(3000);
+    if(r.error) throw r.error;
+    return (r.data || []).map(function(x){ return { code:x.station_code, status:x.status, ts:Date.parse(x.created_at) || 0 }; });
+  }
+  return (readLS('gecc-complaints') || []).map(function(x){ return { code:LEGACY[x.code] || x.code, status:x.status, ts:x.ts }; });
+}
+async function fetchAppts(){
+  var arr;
+  if(dbOn()){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
+  else arr = readLS('gecc-appointments') || [];
+  return arr.map(function(r){ return { id:r.id, title:r.title || '', kind:r.kind, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10),
+    scope:r.scope || 'stations', codes:r.station_codes || r.codes || [], label:r.target_label || r.label || '' }; }).filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
+}
+async function fetchRatings(){
+  var since = Date.now() - 30 * 86400000;
+  if(dbOn()){
+    await window.GeccDB.ready;
+    var r = await window.GeccDB.client.from('satisfaction_ratings').select('station_code,score,created_at').gte('created_at', new Date(since).toISOString()).order('created_at', { ascending:false }).limit(5000);
+    if(r.error) throw r.error;
+    return (r.data || []).map(function(x){ return { code:x.station_code, score:x.score, ts:Date.parse(x.created_at) || 0 }; });
+  }
+  return (readLS('gecc-sat-ratings') || []).filter(function(x){ return x.ts >= since; }).map(function(x){ return { code:LEGACY[x.code] || x.code, score:x.score, ts:x.ts }; });
+}
+function ymdOf(d){ function p(n){ return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function dayDiff(a, b){ var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) / 86400000); }
+var KIND_TH = { inspect:'ตรวจประเมินหน้างาน', visit:'เยี่ยมสถานี', training:'อบรม/สัมมนา', meeting:'ประชุม', deadline:'กำหนดส่งเอกสาร/หลักฐาน', other:'นัดหมาย' };
+var KIND_IC = { inspect:'🔍', visit:'🚉', training:'🎓', meeting:'👥', deadline:'📄', other:'📌' };
+function stShort(c){ return (stName(c) || c).replace(/^สถานี/, ''); }
+async function buildMore(){
+  var out = [], now = new Date(), stamp = 'ตรวจ ณ ' + thDate(now) + ' · ' + thTime(now), nowMs = now.getTime(), today = ymdOf(now);
+  var staff = isStaff();
+  // --- ข้อร้องเรียน ---
+  try{
+    var cs = (await fetchComplaints()).filter(function(c){ return inScope(c.code); });
+    var fresh = cs.filter(function(c){ return c.status === 'new'; });
+    var late = cs.filter(function(c){ return c.status !== 'done' && nowMs - c.ts > 48 * 3600000; });
+    if(late.length) out.push({ id:'cmp-late:' + late.length + ':' + late.map(function(c){ return c.ts; }).sort().slice(-1), type:'urgent', cat:'feedback', icon:'🚨', title:(staff ? 'ข้อร้องเรียนของสถานีคุณค้างเกิน 48 ชั่วโมง ' : 'ข้อร้องเรียนค้างเกิน 48 ชั่วโมง ') + late.length + ' รายการ',
+      desc:'ยังไม่ปิดเรื่อง' + (staff ? '' : ' · สถานีที่เกี่ยวข้อง: ' + Object.keys(late.reduce(function(m, c){ m[c.code] = 1; return m; }, {})).slice(0, 3).map(stShort).join(', ')) + ' · ควรรีบดำเนินการและอัปเดตสถานะ', time:stamp, link:'gecc-feedback.html', linkLabel:'ไปจัดการข้อร้องเรียน →' });
+    if(fresh.length) out.push({ id:'cmp-new:' + fresh.length + ':' + fresh.map(function(c){ return c.ts; }).sort().slice(-1), type:'feedback', cat:'feedback', icon:'💬', title:'มีข้อร้องเรียนใหม่ที่ยังไม่รับเรื่อง ' + fresh.length + ' รายการ',
+      desc:staff ? 'กดรับเรื่องและอัปเดตสถานะให้ผู้แจ้งทราบความคืบหน้า' : 'จากสถานี: ' + Object.keys(fresh.reduce(function(m, c){ m[c.code] = 1; return m; }, {})).slice(0, 3).map(stShort).join(', ') + (fresh.length > 3 ? ' ฯลฯ' : ''), time:stamp, link:'gecc-feedback.html', linkLabel:'ดูข้อร้องเรียน →' });
+  }catch(e){}
+  // --- นัดหมายตรวจประเมิน (จากปฏิทิน) ---
+  try{
+    var ap = (await fetchAppts()).filter(function(a){
+      if(a.end < today) return false;
+      if(dayDiff(a.start, today) > 14) return false;
+      if(staff){ return a.scope === 'all' || a.codes.indexOf(ownCode()) > -1; }
+      if(a.scope === 'all') return true;
+      return !a.codes.length || a.codes.some(function(c){ return inScope(c); });
+    }).sort(function(a, b){ return a.start < b.start ? -1 : 1; }).slice(0, 6);
+    ap.forEach(function(a){
+      var d = dayDiff(a.start, today), when = d <= 0 ? 'กำลังดำเนินการ/วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน';
+      out.push({ id:'appt:' + a.id + ':' + a.start, type:d <= 3 ? 'urgent' : 'audit', cat:'audit', icon:KIND_IC[a.kind] || '📅', title:(KIND_TH[a.kind] || 'นัดหมาย') + ': ' + (a.title || 'ไม่ระบุชื่อ') + ' (' + when + ')',
+        desc:'วันที่ ' + thDate(new Date(a.start + 'T00:00:00')) + (a.end !== a.start ? ' – ' + thDate(new Date(a.end + 'T00:00:00')) : '') + (a.label ? ' · ' + a.label : a.scope === 'all' ? ' · ทุกสถานี' : ''), time:stamp, link:'gecc-calendar.html', linkLabel:'เปิดปฏิทิน →' });
+    });
+  }catch(e){}
+  // --- ความพึงพอใจ ---
+  try{
+    var rt = (await fetchRatings()).filter(function(r){ return inScope(r.code); });
+    var wk = rt.filter(function(r){ return nowMs - r.ts <= 7 * 86400000; });
+    if(wk.length) out.push({ id:'sat-new:' + wk.length + ':' + wk.map(function(r){ return r.ts; }).sort().slice(-1), type:'system', cat:'system', icon:'⭐', title:'มีผลประเมินความพึงพอใจใหม่ ' + wk.length + ' รายการใน 7 วันล่าสุด',
+      desc:'คะแนนเฉลี่ย ' + (wk.reduce(function(s, r){ return s + r.score; }, 0) / wk.length).toFixed(2) + ' / 5', time:stamp, link:'gecc-satisfaction.html', linkLabel:'ดูคะแนนความพึงพอใจ →' });
+    var by = {}; rt.forEach(function(r){ (by[r.code] = by[r.code] || []).push(r.score); });
+    var low = Object.keys(by).filter(function(c){ var a = by[c]; return a.length >= 3 && a.reduce(function(s, x){ return s + x; }, 0) / a.length < 3; });
+    if(low.length) out.push({ id:'sat-low:' + low.sort().join(','), type:'urgent', cat:'system', icon:'📉', title:staff ? 'คะแนนความพึงพอใจของสถานีคุณต่ำกว่า 3.0 ใน 30 วันล่าสุด' : 'มี ' + low.length + ' สถานีที่คะแนนความพึงพอใจเฉลี่ยต่ำกว่า 3.0 ใน 30 วันล่าสุด',
+      desc:low.slice(0, 3).map(function(c){ var a = by[c]; return stShort(c) + ' (' + (a.reduce(function(s, x){ return s + x; }, 0) / a.length).toFixed(1) + ')'; }).join(', ') + (low.length > 3 ? ' ฯลฯ' : '') + ' · ควรตรวจสอบความคิดเห็นและปรับปรุงบริการ', time:stamp, link:'gecc-satisfaction.html', linkLabel:'ดูรายละเอียด →' });
+  }catch(e){}
+  return out;
+}
 async function load(){
   try{ ROWS = await fetchRows(); }catch(e){
     ROWS = [];
@@ -1077,6 +1162,8 @@ async function load(){
   }
   REAL = buildAlerts();
   render(); updateBadges(); renderPanel();
+  try{ REAL = REAL.concat(await buildMore()); }catch(e){}
+  render(); updateBadges();
 }
 window.stalePanel = { search:function(v){ Q = v; PG = 0; renderPanel(); }, page:function(d){ PG += d; renderPanel(); } };
 load();

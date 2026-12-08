@@ -835,10 +835,8 @@ document.addEventListener('click', function(e){
 
 <script>
 (function(){
-  var GECC_NOTIF_IDS = ['n1','n2','n3','n4','n5','n6'];
-  var read = [];
-  try{ read = JSON.parse(localStorage.getItem('gecc-notif-read') || '[]'); }catch(e){}
-  var unread = GECC_NOTIF_IDS.filter(function(id){ return read.indexOf(id) === -1; }).length;
+  var unread = 0;
+  try{ unread = parseInt(localStorage.getItem('gecc-notif-unread') || '0', 10) || 0; }catch(e){}
   document.querySelectorAll('.notif-badge').forEach(function(b){
     if(unread > 0){ b.textContent = unread; b.style.display = 'inline-flex'; }
     else{ b.style.display = 'none'; }
