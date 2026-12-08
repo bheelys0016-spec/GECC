@@ -888,7 +888,6 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <a class="nav-tab" href="gecc-forecast.html">พยากรณ์</a>
     <a class="nav-tab" href="gecc-activity-log.html">ประวัติ</a>
     <a class="nav-tab" href="gecc-calendar.html">ปฏิทิน</a>
-    <a class="nav-tab" href="gecc-command-center.html">จอภาพรวม</a>
   </div>
   <div class="user-chip">
     <button class="search-trigger" onclick="openSearch()" title="ค้นหา (Ctrl+K)">🔍</button>
@@ -909,7 +908,6 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       <p id="dz-sub">สถานะความพร้อมมาตรฐาน GECC ของสถานีรถไฟทั่วประเทศ</p>
     </div>
     <div style="display:flex; align-items:center; gap:14px;">
-      <a href="gecc-command-center.html" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#111327,#1E3252); color:#F4F3FA; text-decoration:none; padding:11px 18px; border-radius:20px; font-size:13px; font-weight:600; box-shadow:0 8px 20px -8px rgba(227,168,87,0.5); border:1px solid #FFB020;">🖥️ เปิดโหมดจอภาพรวม (Live)</a>
       <div class="updated" id="dz-updated">กำลังโหลดข้อมูล...</div>
     </div>
   </div>
@@ -1015,7 +1013,6 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       <a class="qn-link" href="gecc-forecast.html">🔮 พยากรณ์</a>
       <a class="qn-link" href="gecc-activity-log.html">🕒 ประวัติ</a>
       <a class="qn-link" href="gecc-calendar.html">📅 ปฏิทิน</a>
-      <a class="qn-link" href="gecc-command-center.html">🖥️ จอภาพรวม</a>
       <div class="qn-divider"></div>
       <a class="qn-link qn-logout" href="index.html">⏻ ออกจากระบบ</a>
   </div>
@@ -1053,7 +1050,7 @@ document.addEventListener('click', function(e){
   var role = null;
   try{ role = localStorage.getItem('gecc-role'); }catch(e){}
   if(role === 'staff'){
-    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"], a[href="gecc-command-center.html"]').forEach(function(a){
+    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"]').forEach(function(a){
       a.classList.add('nav-restricted');
       a.setAttribute('title', 'ต้องใช้สิทธิ์คณะกรรมการ/ผู้บริหาร');
     });
@@ -1091,7 +1088,6 @@ const SEARCH_PAGES = [
   { label:'พยากรณ์', sub:'วิเคราะห์เชิงคาดการณ์', href:'gecc-forecast.html', icon:'🔮', restricted:true },
   { label:'ประวัติ', sub:'บันทึกการใช้งานระบบ', href:'gecc-activity-log.html', icon:'🕒', restricted:true },
   { label:'ปฏิทิน', sub:'ตารางตรวจประเมิน', href:'gecc-calendar.html', icon:'📅', restricted:true },
-  { label:'จอภาพรวม', sub:'โหมดศูนย์บัญชาการเรียลไทม์', href:'gecc-command-center.html', icon:'🖥️', restricted:true },
 ];
 
 const SEARCH_STATIONS = [
