@@ -478,12 +478,73 @@ window.GeccDB = GeccDB;
 function emailOf(u){ return String(u || '').trim().toLowerCase().replace(/\s+/g, '') + '@gecc.app'; }
 GeccDB.emailOf = emailOf;
 
+/* ---------- line scope: เจ้าหน้าที่เฉพาะสาย (null = ดูแลทุกสาย) ---------- */
+var GeccScope = (function(){
+  var MAP = {};
+  '1001:02,1004:0,1007:03,1000:0,1011:0,1015:0,1017:0,1021:0,1022:0,1024:0,1026:0,1028:0,1029:0,1031:0,1032:0,1033:0,1035:0,1036:01,1037:0,1039:0,1041:0,1045:0,1047:0,1048:0,1050:0,1051:0,1053:0,1055:0,1056:0,1058:0,1061:0,1063:0,1066:0,1067:0,1069:0,1070:0,1072:0,1074:0,1076:0,1079:0,1082:0,1083:0,1226:0,1084:0,1086:0,1088:0,1091:0,1093:0,1095:0,1097:0,1099:0,1101:0,1103:0,1105:0,1107:0,1109:0,1111:0,1112:0,1114:0,1116:0,1118:0,1119:0,1121:0,1122:0,1125:0,1127:0,1130:0,1131:0,1134:0,1136:0,1137:0,1144:0,1146:0,1148:0,1150:0,1151:0,1154:0,1157:0,1160:0,1164:0,1165:0,1167:0,1172:0,1176:0,1180:0,1182:0,1184:0,1187:0,1189:0,1192:0,1193:0,1196:0,1198:0,1201:0,1204:0,1206:0,1208:0,1212:0,1216:0,1218:0,1220:0,1222:0,1139:0,1143:0,2001:1,2002:1,2004:1,2005:1,2007:1,2009:1,2011:12,2082:1,2083:1,2084:1,2086:1,2088:1,2089:1,2091:1,2093:1,2095:1,2096:1,2097:1,2100:1,2101:1,2102:1,2103:1,2105:1,2107:1,2109:1,2111:1,2113:1,2114:1,2115:1,2211:1,2213:1,2215:1,2217:1,2220:1,2222:1,2224:1,2227:1,2229:1,2231:1,2233:1,2234:1,2236:1,2239:1,2243:1,2244:1,2246:1,2248:1,2250:1,2252:1,2254:1,2256:1,2258:1,2261:1,2264:1,2267:1,2270:1,2273:1,2277:1,2279:1,2281:1,2285:1,2288:1,2290:1,2117:1,2120:1,2121:1,2122:1,2124:1,2126:1,2128:1,2129:1,2131:1,2133:1,2136:1,2139:1,2142:1,2144:1,2149:1,2152:1,2156:1,2160:1,2163:1,2166:1,2170:1,2172:1,2174:1,2177:1,2181:1,2183:1,2186:1,2188:1,2190:1,2194:1,2195:1,2201:1,2207:1,2209:1,2012:1,2017:1,2020:1,2024:1,2026:1,2033:1,2038:1,2042:1,2045:1,2049:1,2052:1,2057:1,2062:1,2066:1,2072:1,2076:1,3001:2,3009:2,3010:2,3012:2,3014:2,3015:2,3017:2,3019:2,3021:2,3023:2,3055:2,3057:2,3059:2,3061:2,3064:2,3066:2,3068:2,3070:2,3072:2,3075:2,3078:2,3083:2,3087:2,3094:2,3100:2,3130:2,3118:2,3120:2,3121:2,3122:2,3026:2,3029:2,3032:2,3034:2,3036:2,3039:2,3041:2,3043:2,3045:2,3047:2,3048:2,3049:2,3110:2,3115:2,3002:2,4005:3,4004:3,4002:3,4008:3,4009:3,4010:3,4012:3,4013:3,4014:3,4015:3,4016:3,4018:3,4019:3,4020:3,4079:3,4081:3,4082:3,4083:3,4085:3,4087:3,4089:3,4090:3,4091:3,4093:3,4095:3,4097:3,4098:3,4099:3,4101:3,4104:3,4105:3,4107:3,4108:3,4111:3,4114:3,4115:3,4118:3,4119:3,4120:3,4121:3,4123:3,4124:3,4126:3,4128:3,4130:3,4133:3,4135:3,4138:3,4140:3,4142:3,4146:3,4149:3,4153:3,4158:3,4161:3,4163:3,4165:3,4167:3,4169:3,4172:3,4175:3,4178:3,4179:3,4181:3,4182:3,4184:3,4186:3,4187:3,4189:3,4191:3,4194:3,4196:3,4199:3,4201:3,4203:3,4205:3,4208:3,4210:3,4212:3,4213:3,4215:3,4218:3,4221:3,4224:3,4226:3,4227:3,4229:3,4239:3,4241:3,4245:3,4247:3,4249:3,4250:3,4253:3,4255:3,4257:3,4258:3,4259:3,4261:3,4262:3,4264:3,4266:3,4268:3,4269:3,4270:3,4295:3,4297:3,4299:3,4300:3,4310:3,4312:3,4315:3,4317:3,4318:3,4319:3,4321:3,4325:3,4328:3,4330:3,4331:3,4334:3,4336:3,4338:3,4340:3,4342:3,4344:3,4345:3,4347:3,4377:3,4381:3,4384:3,4386:3,4388:3,4391:3,4393:3,4395:3,4397:3,4437:3,4399:3,4400:3,4402:3,4405:3,4408:3,4409:3,4411:3,4414:3,4416:3,4419:3,4421:3,4423:3,4424:3,4427:3,4428:3,4432:3,4368:3,4373:3,4374:3,4042:3,4044:3,4045:3,4048:3,4051:3,4057:3,4063:3,4069:3,4073:3,4077:3,4238:3,4272:3,4281:3,4289:3,4294:3,4302:3,4303:3,4308:3,5001:4,5003:4,5008:4,5012:4,5018:4,5019:4,5032:4'.split(',').forEach(function(p){ var a = p.split(':'); MAP[a[0]] = a[1].split('').map(Number); });
+  var NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function clean(v){
+    if(!Array.isArray(v)) return null;
+    var o = []; v.forEach(function(x){ x = Number(x); if(x >= 0 && x <= 4 && o.indexOf(x) < 0) o.push(x); });
+    o.sort();
+    return (o.length && o.length < 5) ? o : null;
+  }
+  function lines(){
+    var me = window.GeccDB && window.GeccDB.me;
+    if(me && !me.noProfile) return me.role === 'officer' ? clean(me.lines) : null;
+    var role = ''; try{ role = localStorage.getItem('gecc-role') || ''; }catch(e){}
+    if(role !== 'auditor') return null;
+    try{ return clean(JSON.parse(localStorage.getItem('gecc-officer-lines') || 'null')); }catch(e){ return null; }
+  }
+  function custom(code){
+    try{
+      var a = JSON.parse(localStorage.getItem('gecc-custom-stations') || '[]') || [];
+      for(var i = 0; i < a.length; i++){ if(a[i] && a[i].code === code) return a[i].lines || null; }
+    }catch(e){}
+    return null;
+  }
+  function stLines(code){ code = LEG[code] || code; return MAP[code] || custom(code) || null; }
+  function hit(sl, L){ return !!sl && sl.some(function(x){ return L.indexOf(x) > -1; }); }
+  var S = {
+    NAMES: NAMES, MAP: MAP, clean: clean, lines: lines,
+    scoped: function(){ return !!lines(); },
+    stationLines: stLines,
+    allows: function(code){ var L = lines(); return !L || hit(stLines(code), L); },
+    allowsLines: function(sl){ var L = lines(); return !L || hit(sl, L); },
+    filterRows: function(arr, get){
+      var L = lines(); if(!L || !arr) return arr;
+      for(var i = arr.length - 1; i >= 0; i--){ var c = get ? get(arr[i]) : arr[i][0]; if(!hit(stLines(c), L)) arr.splice(i, 1); }
+      return arr;
+    },
+    filterMap: function(obj){
+      var L = lines(); if(!L || !obj) return obj;
+      Object.keys(obj).forEach(function(k){ if(!hit(stLines(k), L)) delete obj[k]; });
+      return obj;
+    },
+    label: function(L){ L = L === undefined ? lines() : L; return L ? L.map(function(i){ return NAMES[i]; }).join(' · ') : 'ทุกสาย'; }
+  };
+  function bar(){
+    var L = lines(); if(!L || document.getElementById('gecc-scope-bar')) return;
+    var d = document.createElement('div'); d.id = 'gecc-scope-bar';
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;white-space:nowrap;max-width:calc(100vw - 180px);overflow:hidden;text-overflow:ellipsis;padding:7px 13px;border-radius:999px;background:#0d2a4a;color:#fff;font:600 12px/1.35 "Sarabun","Noto Sans Thai",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none';
+    d.textContent = '🛤 คุณดูแล: ' + S.label(L) + ' (เห็นเฉพาะสถานีในสายนี้)';
+    document.body.appendChild(d);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
+  S.bar = bar;
+  return S;
+})();
+window.GeccScope = GeccScope;
+
+
 var LEGACY_OF = { '1001':'BKK-004', '1031':'AYA-011', '1118':'PLK-018', '2114':'NMA-022', '2290':'UBN-030', '4101':'PBI-014', '4239':'SRT-027', '4347':'HDY-033' };
 GeccDB.syncLocal = function(m){
   try{
     localStorage.setItem('gecc-role', m.role === 'officer' ? 'auditor' : 'staff');
     if(m.role === 'staff'){ localStorage.setItem('gecc-station-code', LEGACY_OF[m.station] || m.station); }
     else{ localStorage.removeItem('gecc-station-code'); }
+    if(m.role === 'officer' && m.lines && m.lines.length){ localStorage.setItem('gecc-officer-lines', JSON.stringify(m.lines)); } else { localStorage.removeItem('gecc-officer-lines'); }
   }catch(e){}
 };
 
@@ -505,7 +566,7 @@ GeccDB.loadMe = async function(){
   if(!s){ GeccDB.me = null; return null; }
   var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
   if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
-  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '' };
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
   return GeccDB.me;
 };
 
@@ -523,7 +584,7 @@ GeccDB.signIn = async function(username, password, expectRole){
 
 GeccDB.signOut = async function(){
   try{ if(enabled) await sb.auth.signOut(); }catch(e){}
-  try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); }catch(e){}
+  try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
   GeccDB.me = null;
 };
 
@@ -533,14 +594,14 @@ GeccDB.ready = (async function(){
   var m = null;
   try{ m = await GeccDB.loadMe(); }catch(e){ m = null; }
   if(!m || m.noProfile){
-    try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); }catch(e){}
+    try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
     if(!window.__geccNoGuard) location.replace('index.html');
     return null;
   }
   var before = '', after = '';
-  try{ before = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || ''); }catch(e){}
+  try{ before = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
   GeccDB.syncLocal(m);
-  try{ after = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || ''); }catch(e){}
+  try{ after = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
   try{
     if(before !== after && !sessionStorage.getItem('gecc-rl')){ sessionStorage.setItem('gecc-rl', '1'); location.reload(); }
     else if(before === after){ sessionStorage.removeItem('gecc-rl'); }
@@ -665,12 +726,22 @@ GeccDB.chatSubscribe = function(onMsg, onRead){
 
 /* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
 GeccDB.listAccounts = async function(){
-  var r = await sb.from('profiles').select('id,username,display_name,role,station_code').order('username', { ascending:true }).limit(3000);
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);
   if(r.error) throw r.error;
   return r.data || [];
 };
 GeccDB.createAccounts = async function(items){
   var r = await sb.rpc('admin_create_accounts', { items:items });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.setOfficerLines = async function(id, lines){
+  var r = await sb.rpc('admin_set_officer_lines', { p_user:id, p_lines:(lines && lines.length) ? lines : null });
+  if(r.error) throw r.error;
+};
+/* เจ้าหน้าที่ที่ดูแลสถานีของฉัน (นายสถานีเห็นได้ตามสิทธิ์ใน profiles_select) */
+GeccDB.listMyOfficers = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,lines').eq('role', 'officer').order('username', { ascending:true }).limit(500);
   if(r.error) throw r.error;
   return r.data || [];
 };
@@ -949,6 +1020,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       <span class="demo-box-title">รหัสสำหรับทดสอบระบบ</span>
       <div class="demo-row" id="demo-row-staff"><span>รหัสสถานี</span><code>BKK-004</code><span>รหัสผ่าน</span><code>rail2569</code></div>
       <div class="demo-row" id="demo-row-auditor" style="display:none;"><span>เลขบัตร</span><code>G-10-458821</code><span>รหัสผ่าน</span><code>gecc2569</code></div>
+      <div class="demo-row demo-line" style="display:none;font-size:12px;flex-wrap:wrap;gap:4px 8px"><span>เจ้าหน้าที่เฉพาะสาย (ตัวอย่าง)</span><code>LINE-N</code><code>LINE-NE</code><code>LINE-E</code><code>LINE-S</code><code>LINE-M</code><span>รหัสผ่านเดียวกัน</span></div>
     </div>
 
     <div class="divider">หรือ</div>
@@ -1006,6 +1078,7 @@ function setRole(role){
     submit.textContent = 'เข้าสู่ระบบ';
     demoStaffRow.style.display = 'flex';
     demoAuditorRow.style.display = 'none';
+    document.querySelectorAll('.demo-line').forEach(function(x){ x.style.display = 'none'; });
   } else {
     auditorTab.classList.add('active');
     staffTab.classList.remove('active');
@@ -1017,6 +1090,7 @@ function setRole(role){
     submit.textContent = 'เข้าสู่ระบบตรวจประเมิน';
     demoStaffRow.style.display = 'none';
     demoAuditorRow.style.display = 'flex';
+    document.querySelectorAll('.demo-line').forEach(function(x){ x.style.display = 'flex'; });
   }
   document.getElementById('input-primary').value = '';
   document.getElementById('input-password').value = '';
@@ -1063,10 +1137,14 @@ async function tryLogin(){
   }
 
   // ===== demo mode (no database configured) =====
-  const expected = CREDENTIALS[currentRole];
+  const DEMO_LINE = { 'line-n':[0], 'line-ne':[1], 'line-e':[2], 'line-s':[3], 'line-m':[4] };
+  let demoLines = null;
+  let expected = CREDENTIALS[currentRole];
+  if(currentRole === 'auditor' && DEMO_LINE[idVal.toLowerCase()] && pwVal === CREDENTIALS.auditor.password){ demoLines = DEMO_LINE[idVal.toLowerCase()]; expected = { id:idVal.toUpperCase(), password:pwVal }; }
   if(idVal.toLowerCase() === expected.id.toLowerCase() && pwVal === expected.password){
     try{
       localStorage.setItem('gecc-role', currentRole);
+      if(demoLines){ localStorage.setItem('gecc-officer-lines', JSON.stringify(demoLines)); } else { localStorage.removeItem('gecc-officer-lines'); }
       try{
         var hist = JSON.parse(localStorage.getItem('gecc-login-history') || '[]');
         hist.unshift({ username:expected.id, name:(currentRole === 'staff' ? 'นายสถานี ' : 'เจ้าหน้าที่ ') + expected.id, role:(currentRole === 'staff' ? 'staff' : 'officer'), station:(currentRole === 'staff' ? '1001' : ''), at:new Date().toISOString(), agent:String(navigator.userAgent || '').slice(0, 300) });
