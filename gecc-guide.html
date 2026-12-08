@@ -2117,7 +2117,7 @@ if(window.__geccAI) return; window.__geccAI = true;
 var HIDE_KEY = 'gecc-ai-hidden', HINT_KEY = 'gecc-ai-hinted';
 function showTab(){
   if(document.getElementById('ai-tab')) return;
-  var st = document.createElement('style'); st.textContent = '.ai-tab{position:fixed;right:0;bottom:92px;z-index:455;border:none;cursor:pointer;background:#13233D;color:#fff;font:700 12px/1 var(--font-th,"Noto Sans Thai",sans-serif);padding:10px 8px 10px 10px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.3);writing-mode:vertical-rl;letter-spacing:.5px;opacity:.9;} .ai-tab:hover{opacity:1;background:#2563EB;} @media print{.ai-tab{display:none!important;}}'; document.head.appendChild(st);
+  var st = document.createElement('style'); st.textContent = '.ai-tab{position:fixed;right:0;bottom:104px;z-index:455;border:none;cursor:pointer;background:#13233D;color:#fff;font:700 12px/1 var(--font-th,"Noto Sans Thai",sans-serif);padding:10px 8px 10px 10px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.3);writing-mode:vertical-rl;letter-spacing:.5px;opacity:.9;} .ai-tab:hover{opacity:1;background:#2563EB;} @media print{.ai-tab{display:none!important;}}'; document.head.appendChild(st);
   var t = document.createElement('button'); t.id = 'ai-tab'; t.className = 'ai-tab'; t.type = 'button'; t.title = 'เรียกผู้ช่วยกลับมา'; t.textContent = '👩‍✈️ เรียกผู้ช่วย';
   t.onclick = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e){} location.reload(); };
   document.body.appendChild(t);
@@ -2351,6 +2351,28 @@ setInterval(function(){ aim(); if(!raf) raf = requestAnimationFrame(step); }, 12
 (function blink(){ setTimeout(function(){ svg.classList.add('blink'); setTimeout(function(){ svg.classList.remove('blink'); blink(); }, 130); }, 2200 + Math.random() * 3000); })();
 aim(); step();
 
+
+/* ---------- หลบหน้าต่างแชท: ไม่ให้ผู้ช่วยขวาง ---------- */
+function chatBox(){
+  var minL = 1e9, minT = 1e9, any = false;
+  var els = [document.getElementById('gc-list')].concat([].slice.call(document.querySelectorAll('.gc-win')));
+  els.forEach(function(e){
+    if(!e) return; var cs = getComputedStyle(e); if(cs.display === 'none' || cs.visibility === 'hidden') return;
+    var r = e.getBoundingClientRect(); if(r.width < 40 || r.height < 40 || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) return;
+    any = true; if(r.left < minL) minL = r.left; if(r.top < minT) minT = r.top;
+  });
+  return any ? { l:minL, t:minT } : null;
+}
+var lastAv = '';
+function avoid(){
+  var c = chatBox(), isOpen = panel.classList.contains('on'), narrow = innerWidth <= 700, key = (c ? c.l + ',' + c.t : '-') + isOpen + narrow;
+  if(key === lastAv) return; lastAv = key;
+  if(!c || narrow){ ch.style.bottom = ''; ch.style.right = ''; panel.style.right = ''; return; }
+  if(!isOpen){ ch.style.right = ''; ch.style.bottom = Math.max(104, innerHeight - c.t + 10) + 'px'; }
+  else { var R = Math.max(0, innerWidth - c.l + 10); ch.style.bottom = ''; ch.style.right = R + 'px'; panel.style.right = (R + 126) + 'px'; }
+}
+setInterval(avoid, 250);
+
 /* ---------- ท่าทางตอนไม่ได้ใช้งาน: โผล่ๆ หลบๆ ที่ขอบจอ ---------- */
 var timers = [];
 function idleLoop(){
@@ -2369,6 +2391,8 @@ window.geccAI = { open:open, close:close, ask:ask };
 })();
 </script>
 <!--GECC_AI_END-->
+
+
 
 
 
