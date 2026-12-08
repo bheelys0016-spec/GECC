@@ -318,7 +318,7 @@ var Summary = {
             if(k === 'gecc-audit-state' && localStorage.getItem('gecc-audit-state:1001')) continue;
             var st = {}; try{ st = JSON.parse(localStorage.getItem(k) || '{}'); }catch(e){}
             var m2 = slot(code);
-            Object.keys(st).forEach(function(key){ if(key === '__meta') return; var v = st[key] || {}; if(v.checked) m2.checked++; if((v.note || '').trim() || (v.driveLink || '').trim()) m2.notes++; m2.photos += (v.images ? v.images.length : 0); });
+            Object.keys(st).forEach(function(key){ if(key === '__meta' || !/^1[1-4]_/.test(key)) return; var v = st[key] || {}; if(v.checked) m2.checked++; if((v.note || '').trim() || (v.driveLink || '').trim()) m2.notes++; m2.photos += (v.images ? v.images.length : 0); });
           }
         }
       }catch(e){}
@@ -331,7 +331,7 @@ var Summary = {
 
 /* ---------- picker ---------- */
 function mount(o){
-  var input = o.input, total = o.total || 59;
+  var input = o.input, total = o.total || 93;
   if(!input) return null;
   var wrap = document.createElement('div');
   wrap.className = 'gp-wrap' + (o.block ? ' gp-block' : '');
@@ -698,7 +698,7 @@ GeccDB.clearPasswords = async function(){
 GeccDB.loadAuditImageCounts = async function(){
   var counts = {}, from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_images').select('station_code')
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
       .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -732,7 +732,7 @@ GeccDB.loadAllAuditHistory = async function(withCheckedAt){
   var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
   var out = [], from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_items').select(cols)
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
       .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -764,7 +764,7 @@ GeccDB.deleteAppointment = async function(id){
 GeccDB.loadAllAudit = async function(){
   var out = [], from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,updated_at')
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
       .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -1621,7 +1621,7 @@ function renderFilters(){
   var inp = document.getElementById('cl-fstation');
   if(!S.pickerOn && window.GeccPicker){
     S.pickerOn = true;
-    window.GeccPicker.mount({ input:inp, stations:ST, total:59, current:function(){ return S.fStation; }, onPick:function(code){ S.fStation = code; S.fLine = null; S.sel = null; renderAll(); } });
+    window.GeccPicker.mount({ input:inp, stations:ST, total:93, current:function(){ return S.fStation; }, onPick:function(code){ S.fStation = code; S.fLine = null; S.sel = null; renderAll(); } });
   }
   if(!S.fStation && document.activeElement !== inp) inp.value = '';
   document.getElementById('cl-flines').innerHTML = '<button class="cl-line' + (S.fLine === null && !S.fStation ? ' on' : '') + '" onclick="cal.line(null)">ทุกสาย</button>' + LINE_NAMES.map(function(n, i){ return '<button class="cl-line' + (S.fLine === i ? ' on' : '') + '" onclick="cal.line(' + i + ')">' + n + '</button>'; }).join('');

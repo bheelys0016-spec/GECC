@@ -503,7 +503,7 @@ GeccDB.clearPasswords = async function(){
 GeccDB.loadAuditImageCounts = async function(){
   var counts = {}, from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_images').select('station_code')
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
       .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -537,7 +537,7 @@ GeccDB.loadAllAuditHistory = async function(withCheckedAt){
   var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
   var out = [], from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_items').select(cols)
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
       .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -569,7 +569,7 @@ GeccDB.deleteAppointment = async function(id){
 GeccDB.loadAllAudit = async function(){
   var out = [], from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,updated_at')
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
       .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];

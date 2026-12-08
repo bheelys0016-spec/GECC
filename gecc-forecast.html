@@ -506,7 +506,7 @@ GeccDB.clearPasswords = async function(){
 GeccDB.loadAuditImageCounts = async function(){
   var counts = {}, from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_images').select('station_code')
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
       .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -537,10 +537,10 @@ GeccDB.staleStations = async function(days){
 };
 /* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
 GeccDB.loadAllAuditHistory = async function(withCheckedAt){
-  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,sub_checks,checked_at,updated_at' : 'station_code,crit,item_no,checked,sub_checks,updated_at';
   var out = [], from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_items').select(cols)
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
       .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -572,7 +572,7 @@ GeccDB.deleteAppointment = async function(id){
 GeccDB.loadAllAudit = async function(){
   var out = [], from = 0, size = 1000;
   for(;;){
-    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,updated_at')
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
       .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
     if(r.error) throw r.error;
     var d = r.data || [];
@@ -733,7 +733,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   <div class="fc-method">
     <b>วิธีคำนวณ</b>
     <ul>
-      <li><b>ข้อมูลที่ใช้:</b> ผลการประเมินตนเองจริงของทุกสถานี (ข้อที่ติ๊ก พร้อมเวลาที่ติ๊ก) · คะแนน = เกณฑ์ที่ ๒ (เต็ม ๗๐) + เกณฑ์ที่ ๓ (เต็ม ๓๐) · ผ่านมาตรฐานเมื่อเกณฑ์ที่ ๑ ครบ ๑๕ ข้อ + เกณฑ์พื้นฐานด้านคุณภาพครบ ๘ ข้อ + คะแนนรวมตั้งแต่ ๗๐</li>
+      <li><b>ข้อมูลที่ใช้:</b> ผลการประเมินตนเองจริงของทุกสถานี (ข้อที่ติ๊ก พร้อมเวลาที่ติ๊ก) · คะแนน = ด้านคุณภาพ ๒.๑ (เต็ม ๑๐๐) + ๒.๒ (เต็ม ๑๐๐) + ด้านผลลัพธ์ (เต็ม ๑๐๐) รวมเต็ม ๓๐๐ · ผ่านมาตรฐานเมื่อเกณฑ์ที่ ๑ ด้านกายภาพครบ ๑๕ ข้อ + คะแนนรวมตั้งแต่ ๒๔๐ (เกณฑ์ GECC ๒๕๗๐)</li>
       <li><b>ความเร็ว:</b> จำนวนเกณฑ์/คะแนนที่สถานีนั้นทำเพิ่มได้ใน 30 วันล่าสุด ÷ 30 · ถ้า 30 วันล่าสุดไม่มีความคืบหน้า ความเร็ว = 0 (สถานีจะไม่ถูกคาดว่าจะดีขึ้น)</li>
       <li><b>คาดการณ์:</b> ค่าปัจจุบัน + ความเร็ว × จำนวนวัน (ไม่เกินคะแนนเต็มของแต่ละเกณฑ์) · แสดงช่วง ช้า = ความเร็ว×0.5 และ เร็ว = ×1.5</li>
       <li><b>ข้อจำกัด:</b> สถานีที่ยังไม่เริ่มประเมินถือว่าไม่มีการเปลี่ยนแปลง (ไม่มีข้อมูลให้คำนวณความเร็ว) · เป็นการประมาณจากแนวโน้มเชิงเส้น ไม่ได้รวมปัจจัยภายนอก เช่น นโยบายหรือกำหนดส่งงาน · เวลาย้อนหลังนับจากเวลาที่ติ๊กเกณฑ์ข้อนั้นล่าสุด</li>
@@ -1402,18 +1402,29 @@ var ST = [
 ["5019","บ้านแหลม","แห.","BLA",4,[4]],
 ["5032","แม่กลอง","แอ.","MKO",3,[4]]
 ];      // [code, name, abbr TH, abbr EN, class, line indexes]
-var C2 = [
- ['1.1',0,'☺ ขั้นสูง',2],['1.2',0,'☺ ขั้นสูง',2],['1.3',0,'☺ ขั้นสูง',2],
- ['2.1',1,'♦ พื้นฐาน',1],['2.2',1,'♦ พื้นฐาน',1],['2.3',1,'♦ พื้นฐาน',1],['2.4',1,'☺ ขั้นสูง',2],['2.5',1,'☺ ขั้นสูง',2],['2.6',1,'☺ ขั้นสูง',2],['2.7',1,'☺ ขั้นสูง',2],['2.8',1,'♦ พื้นฐาน',1],['2.9',1,'♦ พื้นฐาน',1],['2.10',1,'☺ ขั้นสูง',2],['2.11',1,'☺ ขั้นสูง',2],['2.12',1,'♦ พื้นฐาน',1],['2.13',1,'☺ ขั้นสูง',2],['2.14',1,'☺ ขั้นสูง',2],['2.15',1,'☺ ขั้นสูง',2],['2.16',1,'☺ ขั้นสูง',2],['2.17',1,'♦ พื้นฐาน',1],['2.18',1,'☺ ขั้นสูง',2],
- ['3.1',2,'♦ พื้นฐาน',1],['3.2',2,'☺ ขั้นสูง',2],['3.3',2,'☺ ขั้นสูง',2],['3.4',2,'☺ ขั้นสูง',2],['3.5',2,'☺ ขั้นสูง',2],
- ['4.1',3,'☺ ขั้นสูง',2],['4.2',3,'☺ ขั้นสูง',2],['4.3',3,'☺ ขั้นสูง',2],['4.4',3,'☺ ขั้นสูง',2],['4.5',3,'☺ ขั้นสูง',2],
- ['5.1',4,'เพิ่มเติม',2],['5.2',4,'เพิ่มเติม',2],['5.3',4,'เพิ่มเติม',3],['5.4',4,'เพิ่มเติม',2],['5.5',4,'เพิ่มเติม',2],
- ['5.6',5,'เพิ่มเติม',1],['5.7',5,'เพิ่มเติม',1],['5.8',5,'เพิ่มเติม',1],['5.9',5,'เพิ่มเติม',1],['5.10',5,'เพิ่มเติม',1]
-];
+var G70 = (function(){
+  var ISS = [8,3,6,6,7,4,9,8,4,5];
+  var RES = { '1.1':[3,5,10], '1.2':[3,5,10], '1.3':[2,5,8,10], '1.4':[2,5,8,10], '2.1':[3,3,3,3,3], '2.2':[4,8,12,15], '3':[3,3,3,3,3,3,3,3,3,3] };
+  function resPts(key, s){ var d = RES[key], t = 0; if(!d || !s) return 0; d.forEach(function(p, i){ if(s[String(i)]) t += p; }); return t; }
+  function ev(items){
+    items = items || {};
+    var c1 = 0, q21 = 0, q22 = 0, res = 0, all = 0, e = 0, i, j, it;
+    for(i = 1; i <= 15; i++){ it = items['11_' + i]; if(it && it.c){ c1++; all++; } if(it && it.e) e++; }
+    for(i = 0; i < 10; i++){ var n = 0; for(j = 1; j <= ISS[i]; j++){ it = items['12_' + (i + 1) + '.' + j]; if(it && it.c){ n++; all++; } if(it && it.e) e++; } q21 += 10 * n / ISS[i]; }
+    for(i = 1; i <= 10; i++){ it = items['13_' + i]; if(it && it.c){ q22 += 10; all++; } if(it && it.e) e++; }
+    it = items['13_L']; if(it && it.c) all++; if(it && it.e) e++;
+    Object.keys(RES).forEach(function(k){ it = items['14_' + k]; if(!it) return; if(it.c) all++; if(it.e) e++; res += resPts(k, it.s); });
+    q21 = Math.round(q21 * 10) / 10;
+    var total = Math.round((q21 + q22 + res) * 10) / 10, gate = c1 === 15;
+    var level = !gate ? -1 : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1)));
+    var started = all > 0 || e > 0;
+    return { c1:c1, q21:q21, q22:q22, c2:Math.round((q21 + q22) * 10) / 10, c3:res, total:total, level:level, gate:gate, all:all, started:started, status: level >= 0 ? 'pass' : (started ? 'fail' : 'none') };
+  }
+  return { ISS:ISS, RES:RES, resPts:resPts, eval:ev };
+})();
 var LINE_NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
 var HORIZONS = [[0, 'ปัจจุบัน'], [30, '1 เดือน'], [90, '3 เดือน'], [180, '6 เดือน'], [365, '1 ปี']];
 var DAY = 86400000, VEL_DAYS = 30, HIST_WEEKS = 24, PAGE = 10;
-var C2MAP = {}; C2.forEach(function(r){ C2MAP[r[0]] = { pts:r[3], basic:r[2].indexOf('♦') > -1 }; });
 var S = { scope:'all', horizon:30, metric:'pass', tab:'will', q:'', pg:0, mode:'local', st:[], now:Date.now(), loaded:false };
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
@@ -1424,38 +1435,38 @@ function thMonth(ms){ try{ return new Date(ms).toLocaleString('th-TH', { timeZon
 
 /* ---------- state of a station at a moment ---------- */
 function stateAt(st, t){
-  var c1 = 0, c2 = 0, c3 = 0, b = 0, n = 0;
+  var c1 = 0, q21 = 0, q22 = 0, res = 0, n = 0;
   for(var i = 0; i < st.items.length; i++){
     var it = st.items[i]; if(it.t > t) continue; n++;
-    if(it.crit === 1) c1++; else if(it.crit === 2){ c2 += it.pts; if(it.basic) b++; } else c3 += it.pts;
+    c1 += it.c1; q21 += it.q21; q22 += it.q22; res += it.res;
   }
-  return { c1:c1, c2:c2, c3:c3, b:b, n:n };
+  return { c1:c1, q21:q21, q22:q22, res:res, n:n };
 }
 function velocity(st, now){
   var s0 = stateAt(st, now), s1 = stateAt(st, now - VEL_DAYS * DAY);
-  return { c1:(s0.c1 - s1.c1) / VEL_DAYS, b:(s0.b - s1.b) / VEL_DAYS, c2:(s0.c2 - s1.c2) / VEL_DAYS, c3:(s0.c3 - s1.c3) / VEL_DAYS, s0:s0 };
+  return { c1:(s0.c1 - s1.c1) / VEL_DAYS, q21:(s0.q21 - s1.q21) / VEL_DAYS, q22:(s0.q22 - s1.q22) / VEL_DAYS, res:(s0.res - s1.res) / VEL_DAYS, s0:s0 };
 }
-function evalState(s){ // s: {c1,b,c2,c3,n} (may be fractional)
-  var total = Math.min(70, s.c2) + Math.min(30, s.c3), gate = s.c1 >= 15 - 1e-9 && s.b >= 8 - 1e-9;
-  var level = !gate ? -1 : (total >= 90 - 1e-9 ? 2 : (total >= 80 - 1e-9 ? 1 : (total >= 70 - 1e-9 ? 0 : -1)));
+function totalOf(s){ return Math.min(100, s.q21) + Math.min(100, s.q22) + Math.min(100, s.res); }
+function evalState(s){ // s: {c1,q21,q22,res,n} (may be fractional)
+  var total = totalOf(s), gate = s.c1 >= 15 - 1e-9;
+  var level = !gate ? -1 : (total >= 280 - 1e-9 ? 2 : (total >= 260 - 1e-9 ? 1 : (total >= 240 - 1e-9 ? 0 : -1)));
   return { total:total, level:level, started:s.n > 0, pass:level >= 0 };
 }
 function project(v, h, mult){
   var d = h * mult, s0 = v.s0;
-  return evalState({ c1:Math.min(15, s0.c1 + v.c1 * d), b:Math.min(8, s0.b + v.b * d), c2:Math.min(70, s0.c2 + v.c2 * d), c3:Math.min(30, s0.c3 + v.c3 * d), n:s0.n });
+  return evalState({ c1:Math.min(15, s0.c1 + v.c1 * d), q21:Math.min(100, s0.q21 + v.q21 * d), q22:Math.min(100, s0.q22 + v.q22 * d), res:Math.min(100, s0.res + v.res * d), n:s0.n });
 }
+function velTotal(v){ return v.q21 + v.q22 + v.res; }
 function etaDays(v){
-  var s = v.s0, need = [], inf = Infinity;
+  var s = v.s0, inf = Infinity;
   function days(gap, rate){ return gap <= 1e-9 ? 0 : (rate > 1e-9 ? gap / rate : inf); }
-  var t = Math.min(70, s.c2) + Math.min(30, s.c3), vt = v.c2 + v.c3;
-  return Math.max(days(15 - s.c1, v.c1), days(8 - s.b, v.b), days(70 - t, vt));
+  return Math.max(days(15 - s.c1, v.c1), days(240 - totalOf(s), velTotal(v)));
 }
 function missing(v){
-  var s = v.s0, out = [], t = Math.min(70, s.c2) + Math.min(30, s.c3);
-  if(s.c1 < 15) out.push('เกณฑ์ ๑ เหลือ ' + (15 - s.c1) + ' ข้อ');
-  if(s.b < 8) out.push('พื้นฐานด้านคุณภาพเหลือ ' + (8 - s.b) + ' ข้อ');
-  if(t < 70) out.push('คะแนนรวมขาดอีก ' + (70 - t) + ' คะแนน');
-  if(!(v.c1 + v.b + v.c2 + v.c3 > 1e-9) && s.n > 0) out.push('ไม่มีความคืบหน้า 30 วันล่าสุด');
+  var s = v.s0, out = [], t = totalOf(s);
+  if(s.c1 < 15) out.push('เกณฑ์ ๑ ด้านกายภาพ เหลือ ' + (15 - s.c1) + ' ข้อ');
+  if(t < 240) out.push('คะแนนรวมขาดอีก ' + (Math.round((240 - t) * 10) / 10) + ' คะแนน (ถึง ๒๔๐)');
+  if(!(v.c1 + velTotal(v) > 1e-9) && s.n > 0) out.push('ไม่มีความคืบหน้า 30 วันล่าสุด');
   return out;
 }
 
@@ -1463,12 +1474,13 @@ function missing(v){
 function buildStations(map){ // map: code -> [{crit, no, t}]
   S.st = ST.map(function(r){
     var items = (map[r[0]] || []).map(function(x){
-      var pts = 0, basic = false;
-      if(x.crit === 2){ var d = C2MAP[x.no]; if(!d) return null; pts = d.pts; basic = d.basic; }
-      else if(x.crit === 3){ if(['1', '2', '3'].indexOf(x.no) === -1) return null; pts = 10; }
-      else if(x.crit === 1){ var n = parseInt(x.no, 10); if(!(n >= 1 && n <= 15)) return null; }
+      var o = { c1:0, q21:0, q22:0, res:0, t:x.t };
+      if(x.crit === 11){ var n = parseInt(x.no, 10); if(!(n >= 1 && n <= 15)) return null; o.c1 = 1; }
+      else if(x.crit === 12){ var p = String(x.no).split('.'), gi = parseInt(p[0], 10); if(!(gi >= 1 && gi <= 10) || !(parseInt(p[1], 10) >= 1 && parseInt(p[1], 10) <= G70.ISS[gi - 1])) return null; o.q21 = 10 / G70.ISS[gi - 1]; }
+      else if(x.crit === 13){ var m = parseInt(x.no, 10); if(x.no === 'L') return o; if(!(m >= 1 && m <= 10)) return null; o.q22 = 10; }
+      else if(x.crit === 14){ if(!G70.RES[x.no]) return null; o.res = G70.resPts(x.no, x.s); }
       else return null;
-      return { crit:x.crit, no:x.no, pts:pts, basic:basic, t:x.t };
+      return o;
     }).filter(Boolean);
     var st = { code:r[0], name:r[1], abbr:r[2], abbrEn:r[3], lines:r[5], items:items, keys:[norm(r[1]), norm('สถานี' + r[1]), r[0], norm(r[2]), norm(r[3])] };
     st.v = velocity(st, S.now);
@@ -1479,13 +1491,13 @@ async function load(){
   S.now = Date.now();
   var err = document.getElementById('fc-err');
   try{
-    var map = {}, add = function(code, crit, no, t){ (map[code] = map[code] || []).push({ crit:crit, no:String(no), t:t }); };
+    var map = {}, add = function(code, crit, no, t, sc){ (map[code] = map[code] || []).push({ crit:crit, no:String(no), t:t, s:sc || null }); };
     if(window.GeccDB && window.GeccDB.enabled){
       await window.GeccDB.ready; S.mode = 'db';
       var rows;
       try{ rows = await window.GeccDB.loadAllAuditHistory(true); }
       catch(e){ rows = await window.GeccDB.loadAllAuditHistory(false); }
-      rows.forEach(function(r){ if(!r.checked) return; var t = Date.parse(r.checked_at || r.updated_at); if(isNaN(t)) t = S.now; add(r.station_code, parseInt(r.crit, 10), r.item_no, t); });
+      rows.forEach(function(r){ if(!r.checked) return; var t = Date.parse(r.checked_at || r.updated_at); if(isNaN(t)) t = S.now; add(r.station_code, parseInt(r.crit, 10), r.item_no, t, r.sub_checks); });
     }else{
       S.mode = 'local';
       for(var i = 0; i < localStorage.length; i++){
@@ -1495,7 +1507,7 @@ async function load(){
         if(k === 'gecc-audit-state' && localStorage.getItem('gecc-audit-state:1001')) continue;
         var st = {}; try{ st = JSON.parse(localStorage.getItem(k) || '{}'); }catch(e){}
         var touch = Date.parse(localStorage.getItem('gecc-audit-touch:' + code) || ''); if(isNaN(touch)) touch = S.now;
-        Object.keys(st).forEach(function(key){ if(key === '__meta' || !st[key] || !st[key].checked) return; var p = key.split('_'); add(code, parseInt(p[0], 10), p[1], touch); });
+        Object.keys(st).forEach(function(key){ if(key === '__meta' || !st[key] || !st[key].checked) return; var p = key.split('_'); add(code, parseInt(p[0], 10), p[1], touch, st[key].subChecks); });
       }
     }
     buildStations(map); S.loaded = true; err.innerHTML = '';
@@ -1530,12 +1542,12 @@ function renderKpis(list){
   document.getElementById('fk-pass').innerHTML = base.pass + ' <small>สถานี (' + (list.length ? (base.pass / list.length * 100).toFixed(1) : 0) + '%)</small>';
   document.getElementById('fk-pass-d').textContent = isNow ? '' : 'จากปัจจุบัน ' + now.pass + ' สถานี ' + d(base.pass - now.pass) + ' · ช่วง ช้า–เร็ว: ' + lo.pass + '–' + hi.pass;
   document.getElementById('fk-avg-l').textContent = isNow ? 'คะแนนเฉลี่ย (สถานีที่เริ่มประเมินแล้ว)' : 'คะแนนเฉลี่ยคาดการณ์ ' + lab;
-  document.getElementById('fk-avg').innerHTML = base.started ? base.avg.toFixed(1) + ' <small>/ 100</small>' : '–';
+  document.getElementById('fk-avg').innerHTML = base.started ? base.avg.toFixed(1) + ' <small>/ 300</small>' : '–';
   document.getElementById('fk-avg-d').textContent = base.started ? (isNow ? 'จาก ' + base.started + ' สถานีที่เริ่มประเมินแล้ว' : 'ปัจจุบัน ' + now.avg.toFixed(1) + ' ' + d(base.avg - now.avg) + ' · ช่วง ' + lo.avg.toFixed(1) + '–' + hi.avg.toFixed(1)) : 'ยังไม่มีสถานีที่เริ่มประเมิน';
   document.getElementById('fk-risk-l').textContent = isNow ? 'เริ่มประเมินแล้วแต่ยังไม่ผ่าน' : 'เริ่มประเมินแล้วแต่ไม่คาดว่าจะผ่าน ' + lab;
   document.getElementById('fk-risk').innerHTML = base.fail + ' <small>สถานี</small>';
   document.getElementById('fk-risk-d').textContent = 'ยังไม่เริ่มประเมิน ' + base.none + ' สถานี (ไม่มีข้อมูลให้คาดการณ์)';
-  document.getElementById('fc-levels').innerHTML = [['เป็นเลิศ (90–100)', 2], ['ก้าวหน้า (80–89)', 1], ['พื้นฐาน (70–79)', 0]].map(function(x){ return '<div class="fc-level"><div class="n">' + base.lv[x[1]] + '</div><div class="l">ระดับ' + x[0] + ' · ' + (isNow ? 'ปัจจุบัน' : lab) + '</div></div>'; }).join('');
+  document.getElementById('fc-levels').innerHTML = [['เป็นเลิศ (280–300)', 2], ['ก้าวหน้า (260–279)', 1], ['พื้นฐาน (240–259)', 0]].map(function(x){ return '<div class="fc-level"><div class="n">' + base.lv[x[1]] + '</div><div class="l">ระดับ' + x[0] + ' · ' + (isNow ? 'ปัจจุบัน' : lab) + '</div></div>'; }).join('');
 }
 
 /* ---------- chart ---------- */
@@ -1594,7 +1606,7 @@ function rowsFor(list){
   list.forEach(function(st){
     if(q && !st.keys.some(function(k){ return k.indexOf(q) > -1; })) return;
     var v = st.v, e0 = evalState(v.s0), eb = project(v, h, 1), el = project(v, h, 0.5), eh = project(v, h, 1.5), eta = etaDays(v);
-    var r = { st:st, v:v, e0:e0, eb:eb, el:el, eh:eh, eta:eta, vel:(v.c2 + v.c3) };
+    var r = { st:st, v:v, e0:e0, eb:eb, el:el, eh:eh, eta:eta, vel:velTotal(v) };
     if(e0.pass) out.now.push(r); else if(!e0.started) out.none.push(r); else if(eta <= h + 1e-9) out.will.push(r); else out.risk.push(r);
   });
   out.will.sort(function(a, b){ return a.eta - b.eta; });
@@ -1615,7 +1627,7 @@ function renderTable(list){
     if(S.tab === 'none') return '<tr><td class="nm"><b>' + esc(stFull(st.name)) + '</b><span>' + st.code + ' · ' + esc(st.abbr) + ' · ' + esc(st.abbrEn) + '</span></td><td class="hide-s" style="font-size:12px;color:var(--text-dim)">' + st.lines.map(function(i){ return LINE_NAMES[i]; }).join(', ') + '</td><td class="num">—</td><td class="num">—</td><td class="hide-s">—</td><td>ยังไม่เริ่มประเมิน</td><td class="hide-s" style="font-size:12px;color:var(--text-dim)">ยังไม่มีข้อมูลให้คาดการณ์</td></tr>';
     return '<tr><td class="nm"><b>' + esc(stFull(st.name)) + '</b><span>' + st.code + ' · ' + esc(st.abbr) + ' · ' + esc(st.abbrEn) + '</span></td>' +
       '<td class="hide-s" style="font-size:12px;color:var(--text-dim)">' + st.lines.map(function(i){ return LINE_NAMES[i]; }).join(', ') + '</td>' +
-      '<td class="num"><b>' + r.e0.total.toFixed(0) + '</b> / 100</td>' +
+      '<td class="num"><b>' + r.e0.total.toFixed(0) + '</b> / 300</td>' +
       '<td class="num"><b>' + r.eb.total.toFixed(0) + '</b>' + (h === 0 ? '' : '<span class="rng">ช้า–เร็ว ' + r.el.total.toFixed(0) + '–' + r.eh.total.toFixed(0) + '</span>') + '</td>' +
       '<td class="num hide-s">' + (r.vel > 0 ? '+' + r.vel.toFixed(2) + '/วัน' : '0') + '</td><td>' + eta + '</td>' +
       '<td class="hide-s" style="font-size:12px;color:var(--text-dim)">' + (r.e0.pass ? '—' : (missing(r.v).join(' · ') || '—')) + '</td></tr>';
