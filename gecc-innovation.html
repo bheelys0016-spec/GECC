@@ -243,6 +243,85 @@
     box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
   }
 
+
+  /* ===== Innovation v2: per-station blocks ===== */
+  .st-bar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+  .st-bar label{ font-size:12.5px; font-weight:600; color:var(--text-dim); }
+  .st-bar input{ font-family:var(--font-th); font-size:13.5px; padding:8px 12px; border:1px solid var(--input-border); border-radius:10px; background:var(--surface); color:var(--text-strong); min-width:240px; }
+  .st-bar input[readonly]{ background:var(--divider); }
+  .st-bar .scope{ font-size:12px; color:var(--text-faint); flex:1; min-width:200px; }
+  .st-bar .save-state{ font-family:var(--font-mono); font-size:11px; color:var(--text-faint); }
+  .st-bar .save-state.err{ color:#C0504D; }
+  .iv-block{ position:relative; margin-bottom:26px; border-radius:14px; }
+  body.edit-mode .iv-block{ outline:1.5px dashed var(--input-border); outline-offset:8px; }
+  .iv-block.t-title{ margin-bottom:4px; } .iv-block.t-title + .iv-block.t-text{ margin-top:-2px; }
+  .iv-bar{ display:none; align-items:center; gap:6px; margin-bottom:10px; font-size:11.5px; color:var(--text-faint); font-family:var(--font-mono); }
+  body.edit-mode .iv-bar{ display:flex; }
+  .iv-bar .sp{ flex:1; }
+  .iv-bar button, .iv-bar select{ font-family:var(--font-th); font-size:12px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-dim); border-radius:8px; padding:3px 9px; cursor:pointer; }
+  .iv-bar button:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .iv-bar button.danger:hover{ border-color:#C0504D; color:#C0504D; }
+  body.edit-mode .ed{ outline:1.5px dashed var(--amber-dim); outline-offset:2px; border-radius:6px; cursor:text; min-width:1.5em; display:inline-block; }
+  body.edit-mode .ed:focus{ outline:2px solid var(--amber); background:rgba(255,176,32,0.06); }
+  body.edit-mode .ed.blk{ display:block; }
+  .ed.blk{ display:block; white-space:pre-wrap; }
+  .iv-text{ font-size:13.5px; line-height:1.8; color:var(--text-strong); margin:0; }
+  .iv-text.sub{ font-size:12.5px; color:var(--text-dim); }
+  .iv-text.big{ font-size:16px; font-weight:600; }
+  .iv-callout{ border-radius:12px; padding:14px 18px; font-size:13.5px; line-height:1.7; border:1px solid var(--border); border-left:4px solid var(--amber); background:var(--surface); color:var(--text-strong); }
+  .iv-callout.good{ border-left-color:#5C8A66; }
+  .iv-callout.warn{ border-left-color:#C0504D; }
+  .iv-callout.info{ border-left-color:#3B82C4; }
+  .iv-kpis{ grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin-bottom:0; }
+  .egrid{ display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); }
+  body.edit-mode .egrid{ display:block; }
+  .egrid-row{ display:flex; gap:8px; margin-bottom:6px; align-items:center; }
+  .egrid-row input{ font-family:var(--font-th); font-size:12.5px; padding:6px 9px; border:1px solid var(--input-border); border-radius:8px; background:var(--surface); color:var(--text-strong); min-width:0; }
+  .egrid-row input.l{ flex:1; } .egrid-row input.n{ width:100px; }
+  .egrid-row input.u{ flex:2; }
+  .mini-btn{ font-family:var(--font-th); font-size:12px; border:1.5px dashed var(--input-border); background:transparent; color:var(--text-dim); border-radius:8px; padding:5px 12px; cursor:pointer; }
+  .mini-btn:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .rm-x{ width:24px; height:24px; border-radius:50%; border:none; background:var(--divider); color:var(--text-dim); cursor:pointer; flex:none; }
+  .rm-x:hover{ background:#C0504D; color:#fff; }
+  .line-svg{ width:100%; height:auto; display:block; }
+  .pie-wrap{ display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  .pie{ width:150px; height:150px; border-radius:50%; flex:none; position:relative; }
+  .pie::after{ content:''; position:absolute; inset:34px; border-radius:50%; background:var(--surface); }
+  .pie-leg{ display:flex; flex-direction:column; gap:7px; font-size:12.5px; color:var(--text-dim); }
+  .pie-leg i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; }
+  .pie-leg b{ font-family:var(--font-mono); color:var(--text-strong); margin-left:6px; }
+  .prog-row{ margin-bottom:14px; }
+  .prog-top{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-dim); margin-bottom:5px; }
+  .prog-top b{ font-family:var(--font-mono); color:var(--text-strong); }
+  .prog-track{ height:10px; border-radius:10px; background:var(--divider); overflow:hidden; }
+  .prog-fill{ height:100%; border-radius:10px; background:linear-gradient(90deg,var(--amber),var(--amber-dim)); }
+  .iv-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
+  .iv-list li{ display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:var(--text-strong); }
+  .iv-list li .flag-dot{ margin-top:7px; flex:none; }
+  .iv-list input[type=checkbox]{ margin-top:4px; accent-color:var(--amber-dim); }
+  .iv-list li.done .t{ text-decoration:line-through; color:var(--text-faint); }
+  .iv-tbl-wrap{ overflow-x:auto; }
+  .iv-tbl{ width:100%; border-collapse:collapse; font-size:13px; }
+  .iv-tbl th, .iv-tbl td{ border:1px solid var(--border); padding:8px 12px; text-align:left; color:var(--text-strong); }
+  .iv-tbl th{ background:var(--divider); font-size:12.5px; }
+  .iv-img{ margin:0; }
+  .iv-img img{ max-width:100%; border-radius:14px; border:1px solid var(--border); display:block; cursor:zoom-in; }
+  .iv-img.s{ max-width:320px; } .iv-img.m{ max-width:560px; } .iv-img.l{ max-width:100%; }
+  .iv-img figcaption{ font-size:12px; color:var(--text-dim); margin-top:8px; }
+  .iv-linkcard{ display:block; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 20px; text-decoration:none; color:inherit; }
+  .iv-linkcard .lt{ font-size:14px; font-weight:600; color:var(--text-strong); }
+  .iv-linkcard .lu{ font-family:var(--font-mono); font-size:11px; color:var(--amber-dim); margin:4px 0; word-break:break-all; }
+  .iv-linkcard .ld{ font-size:12.5px; color:var(--text-dim); }
+  .iv-hr{ border:none; border-top:1px solid var(--border); margin:6px 0; }
+  .iv-add{ display:none; margin-top:8px; padding:16px; border:1.5px dashed var(--input-border); border-radius:14px; }
+  body.edit-mode .iv-add{ display:block; }
+  .iv-add h4{ margin:0 0 10px; font-size:13px; color:var(--text-dim); }
+  .iv-add .pal{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .iv-add .pal button{ font-family:var(--font-th); font-size:12.5px; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-strong); cursor:pointer; }
+  .iv-add .pal button:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .iv-lb{ position:fixed; inset:0; background:rgba(10,12,24,.85); z-index:900; display:none; align-items:center; justify-content:center; }
+  .iv-lb.open{ display:flex; } .iv-lb img{ max-width:92vw; max-height:90vh; border-radius:10px; }
+  .iv-msg{ font-size:13px; color:var(--text-dim); padding:30px 0; text-align:center; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
@@ -682,57 +761,29 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 </div>
 
 <div class="page">
-  <div class="edit-toolbar">
+  <div class="st-bar">
+    <label for="iv-st">สถานี</label>
+    <input id="iv-st" list="iv-st-list" autocomplete="off" placeholder="พิมพ์รหัสหรือชื่อสถานี เช่น 1001 หรือ กรุงเทพ">
+    <datalist id="iv-st-list"></datalist>
+    <span class="scope" id="iv-scope"></span>
+    <span class="save-state" id="iv-save"></span>
+  </div>
+  <div class="edit-toolbar" id="iv-toolbar">
     <button class="reset-btn" onclick="resetInnovationContent()">↺ คืนค่าเริ่มต้น</button>
     <button class="edit-toggle-btn" id="edit-toggle-btn" onclick="toggleEditMode()">✏️ แก้ไขหน้านี้</button>
   </div>
   <div class="page-head">
-    <h1 data-ekey="head-title" onblur="onEkeyBlur(this)">หมวดนวัตกรรมบริการอัจฉริยะ</h1>
-    <p data-ekey="head-sub" onblur="onEkeyBlur(this)">สถิติการใช้งานตู้แปลภาษาอัตโนมัติ และแนวคิดระบบนำทางด้วย AR ภายในสถานี</p>
+    <h1 id="iv-title" class="ed" data-b="doc" data-p="title"></h1>
+    <p id="iv-sub" class="ed" data-b="doc" data-p="sub"></p>
   </div>
-  <p class="edit-hint">โหมดแก้ไขเปิดอยู่ — คลิกข้อความเพื่อพิมพ์แก้ไข, กดปุ่ม + เพื่อเพิ่มรายการ, กด × เพื่อลบ, อัปโหลดรูปในแกลเลอรีด้านล่างได้เลย</p>
-
-  <div class="section-title"><h2 data-ekey="kiosk-title" onblur="onEkeyBlur(this)">ตู้แปลภาษาอัตโนมัติ</h2><span class="tag">ใช้งานจริง</span></div>
-  <p class="section-sub" data-ekey="kiosk-sub" onblur="onEkeyBlur(this)">ติดตั้งที่ช่องขายตั๋วเพื่อรองรับนักท่องเที่ยวต่างชาติ — ข้อมูลสถิติสัปดาห์ล่าสุด</p>
-
-  <div class="kpi-row" id="kpi-row"></div>
-
-  <div class="chart-block">
-    <h3 data-ekey="chart-title" onblur="onEkeyBlur(this)">จำนวนการใช้งานตามภาษา (7 วันล่าสุด)</h3>
-    <div class="bars" id="bars-row"></div>
-    <div class="lang-list">
-      <div class="lang-item"><span class="flag-dot"></span><span data-ekey="lang-1" onblur="onEkeyBlur(this)">ภาษาที่ใช้บ่อยสุด: <b>อังกฤษ (32%)</b></span></div>
-      <div class="lang-item"><span class="flag-dot"></span><span data-ekey="lang-2" onblur="onEkeyBlur(this)">สถานีที่ใช้งานสูงสุด: <b>กรุงเทพ (หัวลำโพง)</b></span></div>
-      <div class="lang-item"><span class="flag-dot"></span><span data-ekey="lang-3" onblur="onEkeyBlur(this)">ช่วงเวลาใช้งานสูงสุด: <b>09:00–11:00 น.</b></span></div>
-    </div>
+  <p class="edit-hint">โหมดแก้ไขเปิดอยู่ — คลิกข้อความเพื่อพิมพ์แก้ไข, ใช้ปุ่ม ↑ ↓ ย้ายบล็อก, ✕ ลบบล็อก, และเลือกเครื่องมือจาก “เพิ่มเครื่องมือ” ด้านล่าง (กราฟแท่ง/เส้น/วงกลม, ตัวชี้วัด, ข้อความ, ตาราง, รูปภาพ ฯลฯ) ระบบบันทึกให้อัตโนมัติ</p>
+  <div id="blocks"></div>
+  <div class="iv-add" id="iv-add">
+    <h4>＋ เพิ่มเครื่องมือ</h4>
+    <div class="pal" id="iv-pal"></div>
   </div>
-
-  <div class="section-title"><h2 data-ekey="ar-section-title" onblur="onEkeyBlur(this)">ระบบนำทางด้วย AR ภายในสถานี</h2><span class="tag concept">แนวคิดต้นแบบ</span></div>
-  <p class="section-sub" data-ekey="ar-section-sub" onblur="onEkeyBlur(this)">แนวคิดที่เสนอเพิ่มเติมตามหลักการออกแบบเพื่อทุกคน (Universal Design) — ยังไม่ได้พัฒนาใช้งานจริง</p>
-
-  <div class="ar-layout">
-    <div class="phone">
-      <div class="cam-view"></div>
-      <div class="ar-tag">🚻 ห้องน้ำ · 40 ม.</div>
-      <div class="path-line"></div>
-      <div class="arrow">↑</div>
-      <div class="ar-tag2">🚪 ทางออก 2</div>
-    </div>
-    <div class="ar-text">
-      <h2 data-ekey="ar-heading" onblur="onEkeyBlur(this)">สแกนกล้องมือถือ แล้วเดินตามลูกศรได้ทันที</h2>
-      <p data-ekey="ar-desc" onblur="onEkeyBlur(this)">ผู้โดยสารเปิดกล้องผ่านแอปหรือสแกน QR Code ที่ป้ายสถานี ระบบจะซ้อนทับลูกศรนำทางและป้ายจุดหมายบนภาพจริงแบบเรียลไทม์ ช่วยผู้สูงอายุ ผู้พิการ และนักท่องเที่ยวต่างชาติที่ไม่คุ้นเคยกับสถานี</p>
-      <div class="ar-points">
-        <div class="ar-point" data-ekey="ar-point-1" onblur="onEkeyBlur(this)">นำทางไปยังห้องน้ำ ทางออก ชานชาลา และจุดบริการที่ใกล้ที่สุด</div>
-        <div class="ar-point" data-ekey="ar-point-2" onblur="onEkeyBlur(this)">แสดงป้ายสองภาษาซ้อนทับของจริงโดยไม่ต้องอ่านป้ายเดิม</div>
-        <div class="ar-point" data-ekey="ar-point-3" onblur="onEkeyBlur(this)">ขั้นตอนถัดไป: ทดลองนำร่องที่สถานีกรุงเทพก่อนขยายผล</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-title"><h2 data-ekey="gallery-title" onblur="onEkeyBlur(this)">รูปภาพประกอบ</h2></div>
-  <p class="section-sub" data-ekey="gallery-sub" onblur="onEkeyBlur(this)">ภาพหน้างานจริงหรือภาพประกอบเพิ่มเติมของนวัตกรรมในหมวดนี้</p>
-  <div class="gallery-grid" id="gallery-grid"></div>
 </div>
+<div class="iv-lb" id="iv-lb" onclick="this.classList.remove('open')"><img alt=""></div>
 
 
 <div class="search-overlay" id="search-overlay" onclick="if(event.target===this) closeSearch()">
@@ -914,161 +965,738 @@ document.addEventListener('keydown', function(e){
 </script>
 
 <script>
-// ===================== Innovation page content editor =====================
-const INNOV_DEFAULTS = {
-  text: {
-    'head-title': 'หมวดนวัตกรรมบริการอัจฉริยะ',
-    'head-sub': 'สถิติการใช้งานตู้แปลภาษาอัตโนมัติ และแนวคิดระบบนำทางด้วย AR ภายในสถานี',
-    'kiosk-title': 'ตู้แปลภาษาอัตโนมัติ',
-    'kiosk-sub': 'ติดตั้งที่ช่องขายตั๋วเพื่อรองรับนักท่องเที่ยวต่างชาติ — ข้อมูลสถิติสัปดาห์ล่าสุด',
-    'chart-title': 'จำนวนการใช้งานตามภาษา (7 วันล่าสุด)',
-    'lang-1': 'ภาษาที่ใช้บ่อยสุด: <b>อังกฤษ (32%)</b>',
-    'lang-2': 'สถานีที่ใช้งานสูงสุด: <b>กรุงเทพ (หัวลำโพง)</b>',
-    'lang-3': 'ช่วงเวลาใช้งานสูงสุด: <b>09:00–11:00 น.</b>',
-    'ar-section-title': 'ระบบนำทางด้วย AR ภายในสถานี',
-    'ar-section-sub': 'แนวคิดที่เสนอเพิ่มเติมตามหลักการออกแบบเพื่อทุกคน (Universal Design) — ยังไม่ได้พัฒนาใช้งานจริง',
-    'ar-heading': 'สแกนกล้องมือถือ แล้วเดินตามลูกศรได้ทันที',
-    'ar-desc': 'ผู้โดยสารเปิดกล้องผ่านแอปหรือสแกน QR Code ที่ป้ายสถานี ระบบจะซ้อนทับลูกศรนำทางและป้ายจุดหมายบนภาพจริงแบบเรียลไทม์ ช่วยผู้สูงอายุ ผู้พิการ และนักท่องเที่ยวต่างชาติที่ไม่คุ้นเคยกับสถานี',
-    'ar-point-1': 'นำทางไปยังห้องน้ำ ทางออก ชานชาลา และจุดบริการที่ใกล้ที่สุด',
-    'ar-point-2': 'แสดงป้ายสองภาษาซ้อนทับของจริงโดยไม่ต้องอ่านป้ายเดิม',
-    'ar-point-3': 'ขั้นตอนถัดไป: ทดลองนำร่องที่สถานีกรุงเทพก่อนขยายผล',
-    'gallery-title': 'รูปภาพประกอบ',
-    'gallery-sub': 'ภาพหน้างานจริงหรือภาพประกอบเพิ่มเติมของนวัตกรรมในหมวดนี้',
-  },
-  kpis: [
-    { label:'จำนวนการใช้งานทั้งหมด', value:'1,284', unit:'ครั้ง/สัปดาห์' },
-    { label:'ภาษาที่รองรับ', value:'9', unit:'ภาษา' },
-    { label:'เวลาเฉลี่ยต่อการใช้งาน', value:'42', unit:'วินาที' },
-  ],
-  bars: [
-    { label:'อังกฤษ', value:412 },
-    { label:'จีน', value:268 },
-    { label:'ญี่ปุ่น', value:190 },
-    { label:'เกาหลี', value:140 },
-    { label:'ฝรั่งเศส', value:118 },
-    { label:'เยอรมัน', value:96 },
-    { label:'อื่นๆ', value:60 },
-  ]
+const ST_LIST = [
+["1001","กรุงเทพ","กท.","BKK",[0,2]],
+["1004","สามเสน","สส.","SAM",[0]],
+["1007","ชุมทางบางซื่อ","บซ.","BSJ",[0,3]],
+["1000","สถานีกลางกรุงเทพอภิวัฒน์","กภ.","KTW",[0]],
+["1011","บางเขน","บข.","BKH",[0]],
+["1015","หลักสี่","ลส.","LKS",[0]],
+["1017","ดอนเมือง","ดม.","DMU",[0]],
+["1021","รังสิต","รต.","RSI",[0]],
+["1022","เชียงราก","ชร.","CHR",[0]],
+["1024","เชียงรากน้อย","ชน.","CRN",[0]],
+["1026","คลองพุทรา","พซ.","KPS",[0]],
+["1028","บางปะอิน","บอ.","BPI",[0]],
+["1029","บ้านโพ","บพ.","BPH",[0]],
+["1031","อยุธยา","อย.","AYY",[0]],
+["1032","บ้านม้า","มา.","BAA",[0]],
+["1033","มาบพระจันทร์","บจ.","MPC",[0]],
+["1035","พระแก้ว","พก.","PHK",[0]],
+["1036","ชุมทางบ้านภาชี","ภช.","BPJ",[0,1]],
+["1037","หนองวิวัฒน์","วิ.","NGW",[0]],
+["1039","ท่าเรือ","ทร.","THR",[0]],
+["1041","บ้านหมอ","มอ.","BMO",[0]],
+["1045","หนองโดน","โด.","NDO",[0]],
+["1047","บ้านกลับ","บก.","BKP",[0]],
+["1048","บ้านป่าหวาย","ปว.","BPW",[0]],
+["1050","ลพบุรี","ลบ.","LBR",[0]],
+["1051","ท่าแค","ทแ.","THK",[0]],
+["1053","โคกกะเทียม","คท.","KKT",[0]],
+["1055","หนองเต่า","นต.","NGT",[0]],
+["1056","หนองทรายขาว","ซข.","NSK",[0]],
+["1058","บ้านหมี่","บม.","BAM",[0]],
+["1061","จันเสน","จส.","CHS",[0]],
+["1063","ช่องแค","ชค.","CHK",[0]],
+["1066","โพนทอง","โพ.","POT",[0]],
+["1067","บ้านตาคลี","ตล.","BTK",[0]],
+["1069","ดงมะกุ","ดง.","DMK",[0]],
+["1070","หัวหวาย","หว.","HUW",[0]],
+["1072","หนองโพ","นพ.","NGP",[0]],
+["1074","หัวงิ้ว","หง.","HNG",[0]],
+["1076","เนินมะกอก","มก.","NMA",[0]],
+["1079","เขาทอง","ขท.","KTH",[0]],
+["1082","นครสวรรค์","นว.","NKS",[0]],
+["1083","ปากน้ำโพ","ปพ.","PNP",[0]],
+["1226","บึงบอระเพ็ด","เพ.","BBP",[0]],
+["1084","ทับกฤช","ทก.","TKT",[0]],
+["1086","คลองปลากด","ปก.","KPK",[0]],
+["1088","ชุมแสง","ชส.","CMS",[0]],
+["1091","วังกร่าง","กา.","WAK",[0]],
+["1093","บางมูลนาก","นา.","BMN",[0]],
+["1095","หอไกร","ไก.","HOK",[0]],
+["1097","ดงตะขบ","ดข.","DTK",[0]],
+["1099","ตะพานหิน","ตห.","TPH",[0]],
+["1101","ห้วยเกตุ","ยต.","HKE",[0]],
+["1103","หัวดง","หด.","HUD",[0]],
+["1105","วังกรด","วร.","WKT",[0]],
+["1107","พิจิตร","พจ.","PIC",[0]],
+["1109","ท่าฬ่อ","ทฬ.","THL",[0]],
+["1111","บางกระทุ่ม","ทม.","BKT",[0]],
+["1112","แม่เทียบ","แท.","MAT",[0]],
+["1114","บ้านใหม่","บห.","BMA",[0]],
+["1116","บึงพระ","บะ.","BUP",[0]],
+["1118","พิษณุโลก","พล.","PSL",[0]],
+["1119","บ้านเต็งหนาม","เห.","BTN",[0]],
+["1121","บ้านตูม","ตม.","BTU",[0]],
+["1122","แควน้อย","คน.","KWN",[0]],
+["1125","พรหมพิราม","พห.","PPR",[0]],
+["1127","หนองตม","หต.","NOO",[0]],
+["1130","บ้านบุ่ง","บง.","BBU",[0]],
+["1131","บ้านโคน","บค.","BKN",[0]],
+["1134","พิชัย","พย.","PCH",[0]],
+["1136","ไร่อ้อย","รอ.","ROI",[0]],
+["1137","ชุมทางบ้านดารา","ดร.","BDJ",[0]],
+["1144","ท่าสัก","าส.","THS",[0]],
+["1146","ตรอน","ตอ.","TON",[0]],
+["1148","วังกะพี้","วก.","WKP",[0]],
+["1150","อุตรดิตถ์","อด.","UTD",[0]],
+["1151","ศิลาอาสน์","ศล.","SLA",[0]],
+["1154","บ้านด่าน","บด.","BDA",[0]],
+["1157","ปางต้นผึ้ง","ปต.","PTP",[0]],
+["1160","ห้วยไร่","หา.","HUR",[0]],
+["1164","เด่นชัย","ดช.","DCH",[0]],
+["1165","ปากปาน","ปา.","PPA",[0]],
+["1167","แก่งหลวง","กล.","KAL",[0]],
+["1172","บ้านปิน","บป.","BAP",[0]],
+["1176","ผาคัน","ผน.","PKN",[0]],
+["1180","ปางป๋วย","ปย.","PPU",[0]],
+["1182","แม่จาง","มจ.","MCH",[0]],
+["1184","แม่เมาะ","มม.","MAM",[0]],
+["1187","ศาลาผาลาด","ผล.","SPL",[0]],
+["1189","แม่ทะ","มท.","MTH",[0]],
+["1192","หนองวัวเฒ่า","วถ.","NOW",[0]],
+["1193","นครลำปาง","ลป.","NKL",[0]],
+["1196","ห้างฉัตร","หฉ.","HGC",[0]],
+["1198","ปางม่วง","ปม.","PAM",[0]],
+["1201","แม่ตานน้อย","มต.","MTN",[0]],
+["1204","ขุนตาน","ขน.","KHT",[0]],
+["1206","ทาชมภู","าช.","TCP",[0]],
+["1208","ศาลาแม่ทา","ลท.","SMT",[0]],
+["1212","หนองหล่ม","งล.","NOL",[0]],
+["1216","ลำพูน","ลพ.","LMP",[0]],
+["1218","ป่าเส้า","ปส.","PSO",[0]],
+["1220","สารภี","ภี.","SRP",[0]],
+["1222","เชียงใหม่","ชม.","CGM",[0]],
+["1139","คลองมะพลับ","มป.","KML",[0]],
+["1143","สวรรคโลก","สว.","SWL",[0]],
+["2001","หนองกวย","นก.","NKU",[1]],
+["2002","หนองแซง","นซ.","NSE",[1]],
+["2004","หนองสีดา","นด.","NOA",[1]],
+["2005","บ้านป๊อกแป๊ก","ปป.","BPP",[1]],
+["2007","สระบุรี","ะร.","SRR",[1]],
+["2009","ชุมทางหนองบัว","นบ.","NBU",[1]],
+["2011","ชุมทางแก่งคอย","กค.","KKJ",[1,2]],
+["2082","มาบกะเบา","มบ.","MKB",[1]],
+["2083","ผาเสด็จ","ผด.","PSD",[1]],
+["2084","หินลับ","หล.","HIL",[1]],
+["2086","มวกเหล็ก","มล.","MUL",[1]],
+["2088","กลางดง","าง.","KDO",[1]],
+["2089","ปางอโศก","โศ.","PAS",[1]],
+["2091","บันไดม้า","ได.","BDM",[1]],
+["2093","ปากช่อง","ปช.","PAC",[1]],
+["2095","ซับม่วง","ซม.","SMU",[1]],
+["2096","จันทึก","จท.","CNT",[1]],
+["2097","คลองขนานจิตร","ขจ.","KKC",[1]],
+["2100","คลองไผ่","คผ.","KPH",[1]],
+["2101","ลาดบัวขาว","ลข.","LBK",[1]],
+["2102","บ้านใหม่สำโรง","สำ.","BMS",[1]],
+["2103","หนองน้ำขุ่น","นข.","NGK",[1]],
+["2105","สีคิ้ว","สค.","SKI",[1]],
+["2107","สูงเนิน","สน.","SNN",[1]],
+["2109","กุดจิก","กจ.","KCK",[1]],
+["2111","โคกกรวด","คก.","KKU",[1]],
+["2113","ภูเขาลาด","ขล.","PKL",[1]],
+["2114","นครราชสีมา","รส.","NRS",[1]],
+["2115","ชุมทางถนนจิระ","จร.","TNJ",[1]],
+["2211","บ้านพะเนา","พเ.","BPN",[1]],
+["2213","ท่าช้าง","ชา.","TCH",[1]],
+["2215","หนองมโนรมย์","มโ.","NOM",[1]],
+["2217","จักราช","จช.","CKR",[1]],
+["2220","บ้านหินโคน","หโ.","BHK",[1]],
+["2222","หินดาษ","ดา.","HID",[1]],
+["2224","ห้วยแถลง","ถล.","HTL",[1]],
+["2227","หนองกระทิง","ทง.","NKT",[1]],
+["2229","ลำปลายมาศ","ลำ.","LPM",[1]],
+["2231","ทะเมนชัย","มช.","TMC",[1]],
+["2233","บ้านแสลงพัน","งพ.","BSP",[1]],
+["2234","บ้านหนองตาด","ตา.","BNT",[1]],
+["2236","บุรีรัมย์","รย.","BRR",[1]],
+["2239","ห้วยราช","หร.","HRA",[1]],
+["2243","กระสัง","ะส.","KSG",[1]],
+["2244","หนองเต็ง","เต.","NOE",[1]],
+["2246","ลำชี","ลช.","LCH",[1]],
+["2248","สุรินทร์","สร.","SUR",[1]],
+["2250","บุฤาษี","บุ.","BRU",[1]],
+["2252","เมืองที","อท.","MUT",[1]],
+["2254","กะโดนค้อ","ดค.","KDK",[1]],
+["2256","ศีขรภูมิ","รภ.","SKP",[1]],
+["2258","บ้านกะลัน","ลน.","BKL",[1]],
+["2261","สำโรงทาบ","สบ.","STP",[1]],
+["2264","ห้วยทับทัน","ทท.","HTT",[1]],
+["2267","อุทุมพรพิสัย","อุ.","UTP",[1]],
+["2270","บ้านเนียม","บเ.","BNI",[1]],
+["2273","ศรีสะเกษ","เก.","SSK",[1]],
+["2277","หนองแวง","อว.","NNW",[1]],
+["2279","บ้านคล้อ","าค.","BNK",[1]],
+["2281","กันทรารมย์","าร.","KTR",[1]],
+["2285","ห้วยขยุง","ขย.","HKY",[1]],
+["2288","บุ่งหวาย","งห.","BWI",[1]],
+["2290","อุบลราชธานี","อน.","UBR",[1]],
+["2117","บ้านเกาะ","กะ.","BAK",[1]],
+["2120","บ้านกระโดน","กโ.","BKD",[1]],
+["2121","หนองแมว","นง.","NNM",[1]],
+["2122","โนนสูง","นโ.","NSU",[1]],
+["2124","บ้านดงพลอง","ดพ.","BDP",[1]],
+["2126","บ้านมะค่า","มค.","BMK",[1]],
+["2128","พลสงคราม","พค.","PSK",[1]],
+["2129","บ้านดอนใหญ่","ดญ.","BDY",[1]],
+["2131","เมืองคง","งค.","MUK",[1]],
+["2133","โนนทองหลาง","นท.","NTL",[1]],
+["2136","ชุมทางบัวใหญ่","วญ.","BYJ",[1]],
+["2139","หนองบัวลาย","งบ.","NNB",[1]],
+["2142","หนองมะเขือ","งอ.","NMK",[1]],
+["2144","เมืองพล","อล.","MUP",[1]],
+["2149","บ้านหัน","าห.","BHN",[1]],
+["2152","บ้านไผ่","บผ.","PHI",[1]],
+["2156","บ้านแฮด","ฮด.","BHT",[1]],
+["2160","ท่าพระ","พะ.","TAP",[1]],
+["2163","ขอนแก่น","ขอ.","KHK",[1]],
+["2166","สำราญ","าญ.","SAR",[1]],
+["2170","โนนพะยอม","พอ.","NPY",[1]],
+["2172","น้ำพอง","อง.","NPO",[1]],
+["2174","ห้วยเสียว","ยว.","HUS",[1]],
+["2177","เขาสวนกวาง","สง.","KSK",[1]],
+["2181","โนนสะอาด","โอ.","NSA",[1]],
+["2183","ห้วยเกิ้ง","ยก.","HKG",[1]],
+["2186","กุมภวาปี","วป.","KWP",[1]],
+["2188","ห้วยสามพาด","หพ.","HSP",[1]],
+["2190","หนองตะไก้","งต.","NNT",[1]],
+["2194","หนองขอนกว้าง","ออ.","NKK",[1]],
+["2195","อุดรธานี","รด.","UTN",[1]],
+["2201","นาพู่","พู.","NPU",[1]],
+["2207","นาทา","ยน.","NAA",[1]],
+["2209","หนองคาย","นค.","NKI",[1]],
+["2012","บ้านช่องใต้","ชต.","BCT",[1]],
+["2017","หินซ้อน","หซ.","HIS",[1]],
+["2020","แก่งเสือเต้น","แส.","KST",[1]],
+["2024","โคกสลุง","คุ.","KSL",[1]],
+["2026","สุรนารายณ์","ะน.","SNR",[1]],
+["2033","ลำนารายณ์","ลา.","LNR",[1]],
+["2038","แผ่นดินทอง","แง.","PDT",[1]],
+["2042","โคกคลี","คี.","KKI",[1]],
+["2045","ช่องสำราญ","อช.","CSR",[1]],
+["2049","บ้านวะตะแบก (เทพสถิต)","แบ.","BWT",[1]],
+["2052","ห้วยยายจิ๋ว","จย.","HYC",[1]],
+["2057","บำเหน็จณรงค์","าจ.","BNN",[1]],
+["2062","จัตุรัส","จต.","CTR",[1]],
+["2066","หนองฉิม","ฉม.","NOC",[1]],
+["2072","บ้านเหลื่อม","นเ.","BLM",[1]],
+["2076","หนองพลวง","งว.","NNP",[1]],
+["3001","มักกะสัน","มส.","MKS",[2]],
+["3009","คลองตัน","คต.","KOT",[2]],
+["3010","หัวหมาก","หม.","HUM",[2]],
+["3012","บ้านทับช้าง","ทช.","BTC",[2]],
+["3014","ลาดกระบัง","ะบ.","LKB",[2]],
+["3015","หัวตะเข้","หข.","HTK",[2]],
+["3017","คลองหลวงแพ่ง","คพ.","KLP",[2]],
+["3019","คลองเปรง","คป.","PRE",[2]],
+["3021","คลองบางพระ","คบ.","KBP",[2]],
+["3023","ชุมทางฉะเชิงเทรา","ฉท.","CHJ",[2]],
+["3055","บางน้ำเปรี้ยว","บย.","BGP",[2]],
+["3057","ชุมทางคลองสิบเก้า","สเ.","KSI",[2]],
+["3059","โยทะกา","ยท.","YTK",[2]],
+["3061","บ้านสร้าง","สา.","BSA",[2]],
+["3064","บ้านปากพลี","าป.","BPA",[2]],
+["3066","ปราจีนบุรี","ปจ.","PCB",[2]],
+["3068","โคกมะกอก","กอ.","KMK",[2]],
+["3070","ประจันตคาม","จค.","PTK",[2]],
+["3072","บ้านดงบัง","ดบ.","BDB",[2]],
+["3075","กบินทร์บุรี","กบ.","KBB",[2]],
+["3078","หนองสัง","อส.","NNS",[2]],
+["3083","บ้านแก้ง","นแ.","BKE",[2]],
+["3087","สระแก้ว","ะก.","SKA",[2]],
+["3094","วัฒนานคร","วค.","WTN",[2]],
+["3100","อรัญประเทศ","อร.","ARP",[2]],
+["3130","ด่านพรมแดนบ้านคลองลึก","ลง.","BLK",[2]],
+["3118","องครักษ์","อษ.","OKA",[2]],
+["3120","วิหารแดง","วแ.","WHD",[2]],
+["3121","บุใหญ่","ให.","BUY",[2]],
+["3122","ชุมทางบ้านไผ่นาบุญ","บญ.","BPB",[2]],
+["3026","ดอนสีนนท์","ดอ.","DSN",[2]],
+["3029","พานทอง","งท.","PHT",[2]],
+["3032","ชลบุรี","ชบ.","COB",[2]],
+["3034","บางพระ","ระ.","PRA",[2]],
+["3036","ชุมทางศรีราชา","ศช.","SRC",[2]],
+["3039","บางละมุง","มุ.","BGL",[2]],
+["3041","พัทยา","พา.","PTY",[2]],
+["3043","บ้านห้วยขวาง","ยข.","BHW",[2]],
+["3045","ชุมทางเขาชีจรรย์","ชจ.","KCC",[2]],
+["3047","บ้านพลูตาหลวง","พต.","PTG",[2]],
+["3048","อู่ตะเภา","อภ.","UTA",[2]],
+["3049","จุกเสม็ด","จเ.","CAM",[2]],
+["3110","บ้านฉาง","บฉ.","BNC",[2]],
+["3115","มาบตาพุด","าพ.","MTP",[2]],
+["3002","แม่น้ำ","มน.","MAN",[2]],
+["4005","บางบำหรุ","บำ.","BGB",[3]],
+["4004","ชุมทางตลิ่งชัน","ตช.","TCJ",[3]],
+["4002","ธนบุรี","ธบ.","TBR",[3]],
+["4008","ศาลาธรรมสพน์","ทพ.","STS",[3]],
+["4009","ศาลายา","ลย.","SLY",[3]],
+["4010","วัดสุวรรณ","สุ.","WSW",[3]],
+["4012","วัดงิ้วราย","งร.","WRI",[3]],
+["4013","นครชัยศรี","รช.","NCS",[3]],
+["4014","ท่าแฉลบ","ฉล.","TCL",[3]],
+["4015","ต้นสำโรง","โร.","TSR",[3]],
+["4016","นครปฐม","คฐ.","NPT",[3]],
+["4018","โพรงมะเดื่อ","พด.","PMD",[3]],
+["4019","คลองบางตาล","บา.","KBT",[3]],
+["4020","ชุมทางหนองปลาดุก","ปด.","NPJ",[3]],
+["4079","บ้านโป่ง","โป.","BAG",[3]],
+["4081","นครชุมน์","นช.","NCH",[3]],
+["4082","คลองตาคด","ตค.","KTK",[3]],
+["4083","โพธาราม","พร.","PTR",[3]],
+["4085","เจ็ดเสมียน","จม.","CSM",[3]],
+["4087","บ้านกล้วย","าก.","BKI",[3]],
+["4089","ราชบุรี","รร.","RBR",[3]],
+["4090","บ้านคูบัว","บบ.","BKB",[3]],
+["4091","บ่อตะคร้อ","บร.","BOT",[3]],
+["4093","ปากท่อ","ปท.","PTO",[3]],
+["4095","บางเค็ม","งเ.","BGK",[3]],
+["4097","เขาย้อย","เข.","KYO",[3]],
+["4098","หนองปลาไหล","ปล.","NPL",[3]],
+["4099","บางจาก","จก.","BGC",[3]],
+["4101","เพชรบุรี","พบ.","PBR",[3]],
+["4104","เขาทโมน","โม.","KTM",[3]],
+["4105","หนองไม้เหลือง","นม.","NML",[3]],
+["4107","หนองจอก","หจ.","NNC",[3]],
+["4108","หนองศาลา","งา.","NOS",[3]],
+["4111","ชะอำ","ชอ.","CHA",[3]],
+["4114","ห้วยทรายเหนือ","ซน.","HSN",[3]],
+["4115","ห้วยทรายใต้","ซใ.","HST",[3]],
+["4118","หัวหิน","หห.","HHI",[3]],
+["4119","หนองแก","นอ.","NKA",[3]],
+["4120","สวนสนประดิพัทธ์","สป.","SSP",[3]],
+["4121","เขาเต่า","ขต.","KTO",[3]],
+["4123","วังก์พง","วพ.","WPO",[3]],
+["4124","ปราณบุรี","ปน.","PAB",[3]],
+["4126","หนองคาง","อค.","NKH",[3]],
+["4128","สามร้อยยอด","สย.","SRY",[3]],
+["4130","สามกระทาย","สท.","SKT",[3]],
+["4133","กุยบุรี","กย.","KBR",[3]],
+["4135","บ่อนอก","บน.","BON",[3]],
+["4138","ทุ่งมะเม่า","มเ.","TMM",[3]],
+["4140","คั่นกระได","กด.","KKD",[3]],
+["4142","ประจวบคีรีขันธ์","จข.","PKK",[3]],
+["4146","วังด้วน","วด.","WDN",[3]],
+["4149","ห้วยยาง","หย.","HUY",[3]],
+["4153","ทับสะแก","สก.","TSK",[3]],
+["4158","บ้านกรูด","กร.","BUT",[3]],
+["4161","นาผักขวง","ผข.","NPK",[3]],
+["4163","บางสะพานใหญ่","พญ.","BSY",[3]],
+["4165","ชะม่วง","ชว.","CMU",[3]],
+["4167","บางสะพานน้อย","พน.","BSN",[3]],
+["4169","ห้วยสัก","ยส.","HAS",[3]],
+["4172","เขาไชยราช","ขช.","KCR",[3]],
+["4175","มาบอำมฤต","มร.","MMR",[3]],
+["4178","คลองวังช้าง","คช.","KWC",[3]],
+["4179","ปะทิว","ะท.","PTI",[3]],
+["4181","บ้านคอกม้า","คา.","BKM",[3]],
+["4182","สะพลี","สี.","SPI",[3]],
+["4184","นาชะอัง","ชง.","NCA",[3]],
+["4186","ชุมพร","ชพ.","CUP",[3]],
+["4187","แสงแดด","สด.","SDA",[3]],
+["4189","ทุ่งคา","ทค.","TKA",[3]],
+["4191","วิสัย","ไส.","WSI",[3]],
+["4194","สวี","ะว.","SWI",[3]],
+["4196","เขาสวนทุเรียน","ขร.","KSU",[3]],
+["4199","ปากตะโก","ตก.","PAT",[3]],
+["4201","ควนหินมุ้ย","มย.","KHM",[3]],
+["4203","หลังสวน","งส.","LSU",[3]],
+["4205","คลองขนาน","คข.","KKN",[3]],
+["4208","ละแม","แม.","LMA",[3]],
+["4210","บ้านดวด","ดว.","BDU",[3]],
+["4212","คันธุลี","คล.","KTL",[3]],
+["4213","ดอนธูป","ดธ.","DOT",[3]],
+["4215","ท่าชนะ","นะ.","TCN",[3]],
+["4218","เขาพนมแบก","ขบ.","KPN",[3]],
+["4221","ไชยา","ชย.","CIY",[3]],
+["4224","ท่าฉาง","ทฉ.","TAC",[3]],
+["4226","คลองไทร","คไ.","KLS",[3]],
+["4227","มะลวน","ลว.","MLU",[3]],
+["4229","ชุมทางบ้านทุ่งโพธิ์","ทโ.","TPJ",[3]],
+["4239","สุราษฎร์ธานี","รท.","SRN",[3]],
+["4241","เขาหัวควาย","ขค.","KOH",[3]],
+["4245","เขาพลู","ขพ.","KOP",[3]],
+["4247","บ้านนา","นน.","BNA",[3]],
+["4249","ห้วยมุด","มด.","HMU",[3]],
+["4250","นาสาร","นส.","NSN",[3]],
+["4253","พรุพี","พพ.","PUP",[3]],
+["4255","บ้านส้อง","สอ.","BAS",[3]],
+["4257","บ้านพรุกระแชง","แช.","BKC",[3]],
+["4258","ห้วยปริก","หป.","HUP",[3]],
+["4259","กระเบียด","เบ.","KBI",[3]],
+["4261","ทานพอ","ทา.","TPO",[3]],
+["4262","ฉวาง","ฉว.","CAW",[3]],
+["4264","คลองจันดี","จด.","KCD",[3]],
+["4266","หลักช้าง","หช.","LAC",[3]],
+["4268","นาบอน","าอ.","NAB",[3]],
+["4269","คลองจัง","คจ.","KOC",[3]],
+["4270","ชุมทางทุ่งสง","ทส.","TSJ",[3]],
+["4295","ใสใหญ่","สใ.","SYI",[3]],
+["4297","ช่องเขา","ชข.","CKH",[3]],
+["4299","ร่อนพิบูลย์","รบ.","ROP",[3]],
+["4300","ชุมทางเขาชุมทอง","ชท.","KCJ",[3]],
+["4310","ควนหนองคว้า","คว.","KNK",[3]],
+["4312","บ้านตูล","ตน.","BAT",[3]],
+["4315","ชะอวด","ชด.","CHU",[3]],
+["4317","บ้านนางหลง","นล.","BNL",[3]],
+["4318","บ้านขอนหาด","ขห.","BHH",[3]],
+["4319","แหลมโตนด","โน.","LTN",[3]],
+["4321","ปากคลอง","ปค.","PKH",[3]],
+["4325","พัทลุง","พท.","PTL",[3]],
+["4328","บ้านต้นโดน","บโ.","BTD",[3]],
+["4330","เขาชัยสน","เช.","KCS",[3]],
+["4331","บางแก้ว","แก.","BAE",[3]],
+["4334","ควนเคี่ยม","คเ.","KUK",[3]],
+["4336","หารเทา","หท.","HAT",[3]],
+["4338","โคกทราย","โท.","KKS",[3]],
+["4340","ควนเนียง","เน.","KNN",[3]],
+["4342","บ้านเกาะใหญ่","กใ.","BYI",[3]],
+["4344","บางกล่ำ","บล.","BGM",[3]],
+["4345","บ้านดินลาน","ดล.","BDL",[3]],
+["4347","ชุมทางหาดใหญ่","หใ.","HYJ",[3]],
+["4377","นาม่วง","มง.","NMU",[3]],
+["4381","วัดควนมีด","วม.","WKM",[3]],
+["4384","จะนะ","จน.","CAN",[3]],
+["4386","ท่าแมงลัก","งก.","TML",[3]],
+["4388","เกาะสะบ้า","กส.","KSB",[3]],
+["4391","เทพา","เท.","TPA",[3]],
+["4393","ตาแปด","ตป.","TPE",[3]],
+["4395","ปัตตานี","นี.","PTN",[3]],
+["4397","นาประดู่","าด.","NPD",[3]],
+["4437","วัดช้างให้","ชห.","WCH",[3]],
+["4399","คลองทราย","คซ.","KOI",[3]],
+["4400","ตาเซะ","ตซ.","TAS",[3]],
+["4402","ยะลา","ยล.","YLA",[3]],
+["4405","ไม้แก่น","ไม.","MIK",[3]],
+["4408","รามัน","รั.","RMA",[3]],
+["4409","บาลอ","าล.","BAL",[3]],
+["4411","รือเสาะ","สะ.","RUS",[3]],
+["4414","ลาโละ","ลล.","LLO",[3]],
+["4416","มะรือโบ","โบ.","MRB",[3]],
+["4419","ตันหยงมัส","ยม.","TYM",[3]],
+["4421","ป่าไผ่","ปผ.","PAP",[3]],
+["4423","เจาะไอร้อง","จอ.","CIR",[3]],
+["4424","บูกิต","บู.","BUK",[3]],
+["4427","โต๊ะเด็ง","ตด.","TOD",[3]],
+["4428","สุไหงปาดี","งด.","SGP",[3]],
+["4432","สุไหงโก-ลก","โล.","SGK",[3]],
+["4368","คลองแงะ","คง.","KNG",[3]],
+["4373","ปาดังเบซาร์ (ไทย)","ปซ.๒","PBT",[3]],
+["4374","ปาดังเบซาร์","ปซ.","PBS",[3]],
+["4042","สุพรรณบุรี","สพ.","SPB",[3]],
+["4044","สระโกสินารายณ์","สโ.","SKS",[3]],
+["4045","ลูกแก","ลแ.","LUK",[3]],
+["4048","ท่าเรือน้อย","ทน.","TRN",[3]],
+["4051","ท่าม่วง","าม.","TMG",[3]],
+["4057","กาญจนบุรี","กญ.","KCB",[3]],
+["4063","วังเย็น","วย.","WYN",[3]],
+["4069","ท่ากิเลน","กน.","TKL",[3]],
+["4073","วังโพ","วง.","WAP",[3]],
+["4077","น้ำตก","าต.","NAT",[3]],
+["4238","คีรีรัฐนิคม","รค.","KRR",[3]],
+["4272","ที่วัง","ทว.","TWG",[3]],
+["4281","ห้วยยอด","ยอ.","HYO",[3]],
+["4289","ตรัง","ตร.","TRG",[3]],
+["4294","กันตัง","กต.","KAT",[3]],
+["4302","บ้านทุ่งหล่อ","ลอ.","BLO",[3]],
+["4303","โคกคราม","คค.","KKA",[3]],
+["4308","นครศรีธรรมราช","ธำ.","NST",[3]],
+["5001","วงเวียนใหญ่","งญ.","WWY",[4]],
+["5003","ตลาดพลู","ลู.","TLP",[4]],
+["5008","วัดสิงห์","สิ.","WTS",[4]],
+["5012","รางโพธิ์","รโ.","RPO",[4]],
+["5018","มหาชัย","ชั.","MHC",[4]],
+["5019","บ้านแหลม","แห.","BLA",[4]],
+["5032","แม่กลอง","แอ.","MKO",[4]]
+];
+// ===================== Innovation page v2: per-station, block-based editor =====================
+const LEGACY_STATION = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+const PALETTE = ['#FFB020','#3B82C4','#5C8A66','#C0504D','#8E6BBF','#2BA6A0','#D9772B','#7A869A'];
+const TYPES = {
+  title:    { icon:'🔖', name:'หัวข้อ' },
+  text:     { icon:'📝', name:'ช่องข้อความ' },
+  callout:  { icon:'💡', name:'กล่องเน้นข้อความ' },
+  kpi:      { icon:'🔢', name:'ตัวชี้วัด (KPI)' },
+  bar:      { icon:'📊', name:'กราฟแท่ง' },
+  line:     { icon:'📈', name:'กราฟเส้น' },
+  pie:      { icon:'🥧', name:'กราฟวงกลม' },
+  progress: { icon:'⏳', name:'แถบความคืบหน้า' },
+  list:     { icon:'☑️', name:'รายการ / เช็คลิสต์' },
+  table:    { icon:'▦',  name:'ตาราง' },
+  image:    { icon:'🖼️', name:'รูปภาพเดี่ยว' },
+  gallery:  { icon:'📷', name:'แกลเลอรีรูปภาพ' },
+  link:     { icon:'🔗', name:'ลิงก์ / วิดีโอ' },
+  ar:       { icon:'📱', name:'ภาพจำลอง + คำอธิบาย' },
+  divider:  { icon:'➖', name:'เส้นคั่น' }
 };
 
-const LS_TEXT = 'gecc-innov-text';
-const LS_KPIS = 'gecc-innov-kpis';
-const LS_BARS = 'gecc-innov-bars';
-const LS_GALLERY = 'gecc-innov-gallery';
-
-function loadJSON(key, fallback){
-  try{ const v = JSON.parse(localStorage.getItem(key)); return v || fallback; }catch(e){ return fallback; }
+let DOC = null, CODE = null, editMode = false, saveTimer = null, blocked = false, busy = 0;
+const dbOn = () => !!(window.GeccDB && window.GeccDB.enabled && window.GeccDB.client);
+function ivEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function ivNorm(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()·]/g, ''); }
+function stRow(code){ return ST_LIST.find(r => r[0] === code); }
+function stName(r){ return r[1].indexOf('สถานี') === 0 ? r[1] : 'สถานี' + r[1]; }
+function stLabel(r){ return r[0] + ' · ' + r[1]; }
+function isStaff(){
+  if(dbOn() && window.GeccDB.me) return window.GeccDB.me.role === 'staff';
+  try{ return localStorage.getItem('gecc-role') === 'staff'; }catch(e){ return false; }
 }
-function saveJSON(key, val){
-  try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; }
+function ownCode(){
+  if(dbOn() && window.GeccDB.me && window.GeccDB.me.station) return window.GeccDB.me.station;
+  let c = 'BKK-004';
+  try{ c = (localStorage.getItem('gecc-station-code') || 'BKK-004').toUpperCase(); }catch(e){}
+  return LEGACY_STATION[c] || c;
+}
+function canEdit(code){ return !blocked && (!isStaff() || code === ownCode()); }
+function resolveStation(v){
+  v = String(v || '').trim();
+  const m = v.match(/^(\d{4})\b/);
+  if(m && stRow(m[1])) return m[1];
+  const q = ivNorm(v);
+  if(!q) return null;
+  const c = ST_LIST.filter(r => [r[0], r[1], 'สถานี' + r[1], r[2], r[3]].some(x => ivNorm(x) === q));
+  return c.length === 1 ? c[0][0] : null;
+}
+const safeImg = u => /^(data:image\/(jpeg|png|webp|gif);base64,|https:\/\/)/i.test(String(u || '')) ? u : '';
+const safeLink = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const fmt = v => num(v).toLocaleString('en-US', { maximumFractionDigits:2 });
+const uid = () => 'b' + Math.random().toString(36).slice(2, 8);
+
+// ---------- defaults ----------
+function newBlock(type){
+  const b = { id:uid(), type:type };
+  switch(type){
+    case 'title': b.text = 'หัวข้อใหม่'; b.tag = ''; b.tone = 'good'; break;
+    case 'text': b.text = 'พิมพ์ข้อความที่นี่'; b.style = 'normal'; break;
+    case 'callout': b.text = 'ข้อความที่ต้องการเน้น'; b.tone = 'amber'; break;
+    case 'kpi': b.items = [ { label:'ตัวชี้วัดที่ 1', value:'0', unit:'' }, { label:'ตัวชี้วัดที่ 2', value:'0', unit:'' } ]; break;
+    case 'bar': b.title = 'ชื่อกราฟแท่ง'; b.items = [ { label:'A', value:30 }, { label:'B', value:55 }, { label:'C', value:40 } ]; break;
+    case 'line': b.title = 'ชื่อกราฟเส้น'; b.items = [ { label:'ม.ค.', value:20 }, { label:'ก.พ.', value:35 }, { label:'มี.ค.', value:30 }, { label:'เม.ย.', value:50 } ]; break;
+    case 'pie': b.title = 'ชื่อกราฟวงกลม'; b.items = [ { label:'กลุ่ม A', value:50 }, { label:'กลุ่ม B', value:30 }, { label:'กลุ่ม C', value:20 } ]; break;
+    case 'progress': b.title = 'ความคืบหน้าโครงการ'; b.items = [ { label:'ขั้นตอนที่ 1', value:80 }, { label:'ขั้นตอนที่ 2', value:40 } ]; break;
+    case 'list': b.title = 'รายการ'; b.check = false; b.items = [ { text:'รายการที่ 1', done:false }, { text:'รายการที่ 2', done:false } ]; break;
+    case 'table': b.title = 'ชื่อตาราง'; b.cols = [ 'หัวข้อ', 'รายละเอียด' ]; b.rows = [ [ '', '' ], [ '', '' ] ]; break;
+    case 'image': b.items = []; b.caption = ''; b.size = 'm'; break;
+    case 'gallery': b.title = 'รูปภาพประกอบ'; b.items = []; break;
+    case 'link': b.title = 'ชื่อลิงก์'; b.url = 'https://'; b.desc = 'คำอธิบายสั้นๆ'; break;
+    case 'ar': b.heading = 'หัวข้อคำอธิบาย'; b.desc = 'รายละเอียดของนวัตกรรม'; b.points = [ 'จุดเด่นที่ 1', 'จุดเด่นที่ 2' ]; b.tagA = '🚻 ห้องน้ำ · 40 ม.'; b.tagB = '🚪 ทางออก 2'; break;
+  }
+  return b;
+}
+function defaultDoc(code){
+  const B = (type, o) => Object.assign(newBlock(type), o || {});
+  if(code === '1001'){
+    return { v:2, title:'หมวดนวัตกรรมบริการอัจฉริยะ', sub:'สถิติการใช้งานตู้แปลภาษาอัตโนมัติ และแนวคิดระบบนำทางด้วย AR ภายในสถานี', blocks:[
+      B('title', { text:'ตู้แปลภาษาอัตโนมัติ', tag:'ใช้งานจริง', tone:'good' }),
+      B('text', { style:'sub', text:'ติดตั้งที่ช่องขายตั๋วเพื่อรองรับนักท่องเที่ยวต่างชาติ — ข้อมูลสถิติสัปดาห์ล่าสุด' }),
+      B('kpi', { items:[ { label:'จำนวนการใช้งานทั้งหมด', value:'1,284', unit:'ครั้ง/สัปดาห์' }, { label:'ภาษาที่รองรับ', value:'9', unit:'ภาษา' }, { label:'เวลาเฉลี่ยต่อการใช้งาน', value:'42', unit:'วินาที' } ] }),
+      B('bar', { title:'จำนวนการใช้งานตามภาษา (7 วันล่าสุด)', items:[ { label:'อังกฤษ', value:412 }, { label:'จีน', value:268 }, { label:'ญี่ปุ่น', value:190 }, { label:'เกาหลี', value:140 }, { label:'ฝรั่งเศส', value:118 }, { label:'เยอรมัน', value:96 }, { label:'อื่นๆ', value:60 } ] }),
+      B('list', { title:'', check:false, items:[ { text:'ภาษาที่ใช้บ่อยสุด: อังกฤษ (32%)', done:false }, { text:'ช่วงเวลาใช้งานสูงสุด: 09:00–11:00 น.', done:false } ] }),
+      B('title', { text:'ระบบนำทางด้วย AR ภายในสถานี', tag:'แนวคิดต้นแบบ', tone:'concept' }),
+      B('text', { style:'sub', text:'แนวคิดที่เสนอเพิ่มเติมตามหลักการออกแบบเพื่อทุกคน (Universal Design) — ยังไม่ได้พัฒนาใช้งานจริง' }),
+      B('ar', { heading:'สแกนกล้องมือถือ แล้วเดินตามลูกศรได้ทันที', desc:'ผู้โดยสารเปิดกล้องผ่านแอปหรือสแกน QR Code ที่ป้ายสถานี ระบบจะซ้อนทับลูกศรนำทางและป้ายสองภาษาบนภาพจริง', points:[ 'นำทางไปยังห้องน้ำ ทางออก ชานชาลา และจุดบริการที่ใกล้ที่สุด', 'แสดงป้ายสองภาษาซ้อนทับของจริงโดยไม่ต้องอ่านป้ายเดิม', 'ขั้นตอนถัดไป: ทดลองนำร่องที่สถานีกรุงเทพก่อนขยายผล' ] }),
+      B('title', { text:'รูปภาพประกอบ', tag:'', tone:'good' }),
+      B('text', { style:'sub', text:'ภาพหน้างานจริงหรือภาพประกอบเพิ่มเติมของนวัตกรรมในหมวดนี้' }),
+      B('gallery', { title:'', items:[] })
+    ] };
+  }
+  const r = stRow(code), nm = r ? stName(r) : 'สถานี ' + code;
+  return { v:2, title:'หมวดนวัตกรรมบริการอัจฉริยะ — ' + nm, sub:'นวัตกรรมและบริการอัจฉริยะของ' + nm + ' (กด “แก้ไขหน้านี้” เพื่อเพิ่มข้อมูล กราฟ และรูปภาพ)', blocks:[
+    B('title', { text:'นวัตกรรมของสถานี', tag:'', tone:'good' }),
+    B('text', { style:'sub', text:'ยังไม่มีข้อมูล — เพิ่มตัวชี้วัด กราฟ ข้อความ หรือรูปภาพได้จากโหมดแก้ไข' }),
+    B('kpi', {}),
+    B('gallery', { title:'รูปภาพประกอบ', items:[] })
+  ] };
+}
+function normalize(d){
+  if(!d || d.v !== 2 || !Array.isArray(d.blocks)) return null;
+  d.blocks = d.blocks.filter(b => b && TYPES[b.type]).map(b => Object.assign(newBlock(b.type), b));
+  d.title = String(d.title || ''); d.sub = String(d.sub || '');
+  return d;
 }
 
-let editMode = false;
-let TEXT_OVERRIDES = loadJSON(LS_TEXT, {});
-let KPIS = loadJSON(LS_KPIS, JSON.parse(JSON.stringify(INNOV_DEFAULTS.kpis)));
-let BARS = loadJSON(LS_BARS, JSON.parse(JSON.stringify(INNOV_DEFAULTS.bars)));
-let GALLERY = loadJSON(LS_GALLERY, []);
-
-function applyTextOverrides(){
-  document.querySelectorAll('[data-ekey]').forEach(el => {
-    const key = el.dataset.ekey;
-    if(TEXT_OVERRIDES[key] !== undefined){ el.innerHTML = TEXT_OVERRIDES[key]; }
-  });
+// ---------- persistence ----------
+const lsKey = c => 'gecc-innov2-' + c;
+function setSaveMsg(t, err){ const e = document.getElementById('iv-save'); e.textContent = t || ''; e.classList.toggle('err', !!err); }
+async function loadDoc(code){
+  CODE = code; blocked = false; let doc = null, note = '';
+  if(dbOn()){
+    try{
+      const r = await window.GeccDB.client.from('innovation_pages').select('content,updated_at,updated_by_name').eq('station_code', code).maybeSingle();
+      if(r.error) throw r.error;
+      if(r.data){ doc = normalize(r.data.content); note = 'แก้ไขล่าสุด ' + new Date(r.data.updated_at).toLocaleString('th-TH') + (r.data.updated_by_name ? ' โดย ' + r.data.updated_by_name : ''); }
+    }catch(e){
+      blocked = true; note = 'อ่านข้อมูลกลางไม่ได้ (ตรวจว่ารัน supabase-setup.sql ส่วน innovation_pages แล้ว) — แก้ไขปิดไว้';
+    }
+  }else{
+    try{ doc = normalize(JSON.parse(localStorage.getItem(lsKey(code)))); }catch(e){}
+  }
+  DOC = doc || defaultDoc(code);
+  render();
+  setSaveMsg(note, blocked);
+}
+function changed(){
+  if(!DOC || !canEdit(CODE)) return;
+  setSaveMsg('กำลังบันทึก…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 700);
+}
+async function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; await doSave(); } }
+async function doSave(){
+  saveTimer = null;
+  if(!DOC || !canEdit(CODE)) return;
+  const code = CODE, snap = JSON.parse(JSON.stringify(DOC));
+  try{
+    if(dbOn()){
+      const me = window.GeccDB.me || {};
+      const r = await window.GeccDB.client.from('innovation_pages').upsert({ station_code:code, content:snap, updated_by:me.id || null, updated_by_name:me.name || null, updated_at:new Date().toISOString() }, { onConflict:'station_code' });
+      if(r.error) throw r.error;
+    }else{
+      localStorage.setItem(lsKey(code), JSON.stringify(snap));
+    }
+    if(code === CODE) setSaveMsg('บันทึกแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit' }));
+  }catch(e){
+    setSaveMsg(dbOn() ? 'บันทึกไม่สำเร็จ: ' + (e.message || e) : 'พื้นที่เบราว์เซอร์เต็ม บันทึกไม่ได้ (ลดจำนวนรูป)', true);
+  }
 }
 
-function onEkeyBlur(el){
-  TEXT_OVERRIDES[el.dataset.ekey] = el.innerHTML;
-  saveJSON(LS_TEXT, TEXT_OVERRIDES);
+// ---------- rendering ----------
+const ED = (i, p, v, o) => { o = o || {}; return '<span class="ed' + (o.blk ? ' blk' : '') + '" data-b="' + i + '" data-p="' + p + '"' + (o.ml ? ' data-ml="1"' : '') + (editMode ? ' contenteditable="true"' : '') + '>' + ivEsc(v) + '</span>'; };
+const rmBtn = (fn) => '<button class="remove-mini" onclick="' + fn + '" title="ลบ">×</button>';
+function selOpts(cur, opts){ return opts.map(o => '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join(''); }
+function rowsGrid(i, b, withUnit){
+  return '<div class="egrid">' + b.items.map((x, k) => '<div class="egrid-row"><input class="l" data-b="' + i + '" data-p="items.' + k + '.label" value="' + ivEsc(x.label) + '" placeholder="ชื่อ">' +
+    '<input class="n" type="number" step="any" data-num="1" data-b="' + i + '" data-p="items.' + k + '.value" value="' + ivEsc(x.value) + '">' +
+    '<button class="rm-x" onclick="rmArr(' + i + ',\'items\',' + k + ')" title="ลบแถว">×</button></div>').join('') +
+    '<button class="mini-btn" onclick="addArr(' + i + ',\'items\')">+ เพิ่มแถวข้อมูล</button></div>';
+}
+function vizHTML(b){
+  const it = b.items || [];
+  if(b.type === 'bar'){
+    const max = Math.max.apply(null, it.map(x => num(x.value)).concat([1]));
+    return '<div class="bars">' + it.map(x => '<div class="bar-col"><span class="bar-val">' + ivEsc(fmt(x.value)) + '</span><div class="bar" style="height:' + Math.max(4, Math.round(num(x.value) / max * 100)) + '%"></div><span class="bar-label">' + ivEsc(x.label) + '</span></div>').join('') + '</div>';
+  }
+  if(b.type === 'line'){
+    const W = 600, H = 190, P = 34, n = it.length, max = Math.max.apply(null, it.map(x => num(x.value)).concat([1]));
+    const X = k => P + (n > 1 ? k * (W - 2 * P) / (n - 1) : (W - 2 * P) / 2), Y = v => H - 34 - (num(v) / max) * (H - 64);
+    const pts = it.map((x, k) => X(k).toFixed(1) + ',' + Y(x.value).toFixed(1)).join(' ');
+    return '<svg class="line-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img"><line x1="' + P + '" y1="' + (H - 34) + '" x2="' + (W - P) + '" y2="' + (H - 34) + '" style="stroke:var(--border)"/>' +
+      (n > 1 ? '<polyline points="' + pts + '" fill="none" style="stroke:var(--amber-dim)" stroke-width="2.5" stroke-linejoin="round"/>' : '') +
+      it.map((x, k) => '<circle cx="' + X(k).toFixed(1) + '" cy="' + Y(x.value).toFixed(1) + '" r="4" style="fill:var(--amber)"/><text x="' + X(k).toFixed(1) + '" y="' + (Y(x.value) - 10).toFixed(1) + '" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">' + ivEsc(fmt(x.value)) + '</text><text x="' + X(k).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" style="fill:var(--text-dim)">' + ivEsc(x.label) + '</text>').join('') + '</svg>';
+  }
+  if(b.type === 'pie'){
+    const tot = it.reduce((s, x) => s + Math.max(0, num(x.value)), 0);
+    let acc = 0; const stops = [];
+    it.forEach((x, k) => { const v = Math.max(0, num(x.value)); if(!v) return; const a = acc / tot * 360; acc += v; stops.push(PALETTE[k % 8] + ' ' + a.toFixed(2) + 'deg ' + (acc / tot * 360).toFixed(2) + 'deg'); });
+    return '<div class="pie-wrap"><div class="pie" style="background:' + (tot ? 'conic-gradient(' + stops.join(',') + ')' : 'var(--divider)') + '"></div><div class="pie-leg">' +
+      it.map((x, k) => '<div><i style="background:' + PALETTE[k % 8] + '"></i>' + ivEsc(x.label) + '<b>' + ivEsc(fmt(x.value)) + (tot ? ' (' + Math.round(Math.max(0, num(x.value)) / tot * 100) + '%)' : '') + '</b></div>').join('') + '</div></div>';
+  }
+  if(b.type === 'progress'){
+    return it.map(x => { const p = Math.max(0, Math.min(100, num(x.value))); return '<div class="prog-row"><div class="prog-top"><span>' + ivEsc(x.label) + '</span><b>' + Math.round(p) + '%</b></div><div class="prog-track"><div class="prog-fill" style="width:' + p + '%"></div></div></div>'; }).join('');
+  }
+  return '';
+}
+function imgTag(it, i, k){ const u = safeImg(it.url); return u ? '<img src="' + ivEsc(u) + '" alt="' + ivEsc(it.name || '') + '" onclick="openImg(this.src)">' : ''; }
+function upTile(i, multi, label){ return '<label class="gallery-add-tile"><span style="font-size:20px;">📷</span>' + label + '<input type="file" accept="image/jpeg,image/png,image/webp" ' + (multi ? 'multiple ' : '') + 'onchange="upImgs(' + i + ',this)"></label>'; }
+
+function blockHTML(b, i){
+  const T = TYPES[b.type]; let h = '';
+  const bar = '<div class="iv-bar"><span>' + T.icon + ' ' + T.name + '</span><span class="sp"></span>' +
+    (b.type === 'title' ? '<select data-b="' + i + '" data-p="tone" title="สีป้าย">' + selOpts(b.tone, [['good','ป้ายเขียว'],['concept','ป้ายส้ม']]) + '</select>' : '') +
+    (b.type === 'text' ? '<select data-b="' + i + '" data-p="style" data-re="1">' + selOpts(b.style, [['normal','ปกติ'],['sub','ข้อความรอง'],['big','ตัวใหญ่']]) + '</select>' : '') +
+    (b.type === 'callout' ? '<select data-b="' + i + '" data-p="tone" data-re="1">' + selOpts(b.tone, [['amber','ส้ม'],['good','เขียว'],['info','ฟ้า'],['warn','แดง']]) + '</select>' : '') +
+    (b.type === 'image' ? '<select data-b="' + i + '" data-p="size" data-re="1">' + selOpts(b.size, [['s','เล็ก'],['m','กลาง'],['l','เต็มกว้าง']]) + '</select>' : '') +
+    (b.type === 'list' ? '<button onclick="toggleCheck(' + i + ')">' + (b.check ? 'โหมด: เช็คลิสต์' : 'โหมด: หัวข้อย่อย') + '</button>' : '') +
+    '<button onclick="mv(' + i + ',-1)" title="เลื่อนขึ้น">↑</button><button onclick="mv(' + i + ',1)" title="เลื่อนลง">↓</button><button onclick="dup(' + i + ')" title="ทำสำเนา">⧉</button><button class="danger" onclick="del(' + i + ')" title="ลบบล็อก">✕</button></div>';
+  const ttl = (cls) => (b.title || editMode) ? '<h3' + '>' + ED(i, 'title', b.title) + '</h3>' : '';
+  switch(b.type){
+    case 'title': h = '<div class="section-title"><h2>' + ED(i, 'text', b.text) + '</h2>' + ((b.tag || editMode) ? '<span class="tag' + (b.tone === 'concept' ? ' concept' : '') + '">' + ED(i, 'tag', b.tag) + '</span>' : '') + '</div>'; break;
+    case 'text': h = '<p class="iv-text ' + ivEsc(b.style) + '">' + ED(i, 'text', b.text, { ml:1, blk:1 }) + '</p>'; break;
+    case 'callout': h = '<div class="iv-callout ' + ivEsc(b.tone) + '">' + ED(i, 'text', b.text, { ml:1, blk:1 }) + '</div>'; break;
+    case 'kpi':
+      h = '<div class="kpi-row iv-kpis">' + b.items.map((k, j) => '<div class="kpi-card">' + rmBtn('rmArr(' + i + ',\'items\',' + j + ')') + '<div class="label">' + ED(i, 'items.' + j + '.label', k.label) + '</div><div class="value">' + ED(i, 'items.' + j + '.value', k.value) + ' <small>' + ED(i, 'items.' + j + '.unit', k.unit) + '</small></div></div>').join('') +
+        '<div class="kpi-card kpi-add-card"><button class="add-card-btn" onclick="addArr(' + i + ',\'items\')">+ เพิ่ม KPI</button></div></div>'; break;
+    case 'bar': case 'line': case 'pie': case 'progress':
+      h = '<div class="chart-block" style="margin-bottom:0">' + ttl() + '<div data-viz>' + vizHTML(b) + '</div>' + rowsGrid(i, b) + '</div>'; break;
+    case 'list':
+      h = '<div class="chart-block" style="margin-bottom:0">' + ttl() + '<ul class="iv-list">' + b.items.map((x, j) => '<li class="' + (b.check && x.done ? 'done' : '') + '">' + (b.check ? '<input type="checkbox" ' + (x.done ? 'checked ' : '') + (editMode ? '' : 'disabled ') + 'onchange="tick(' + i + ',' + j + ',this.checked)">' : '<span class="flag-dot"></span>') + '<span class="t" style="flex:1">' + ED(i, 'items.' + j + '.text', x.text) + '</span>' + (editMode ? '<button class="rm-x" onclick="rmArr(' + i + ',\'items\',' + j + ')">×</button>' : '') + '</li>').join('') + '</ul>' +
+        '<div class="egrid"><button class="mini-btn" onclick="addArr(' + i + ',\'items\')">+ เพิ่มรายการ</button></div></div>'; break;
+    case 'table':
+      h = '<div class="chart-block" style="margin-bottom:0">' + ttl() + '<div class="iv-tbl-wrap"><table class="iv-tbl"><thead><tr>' + b.cols.map((c, j) => '<th>' + ED(i, 'cols.' + j, c) + '</th>').join('') + '</tr></thead><tbody>' +
+        b.rows.map((r, ri) => '<tr>' + b.cols.map((c, j) => '<td>' + ED(i, 'rows.' + ri + '.' + j, r[j] == null ? '' : r[j]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+        '<div class="egrid"><button class="mini-btn" onclick="tblAdd(' + i + ',\'row\')">+ แถว</button> <button class="mini-btn" onclick="tblAdd(' + i + ',\'col\')">+ คอลัมน์</button> <button class="mini-btn" onclick="tblRm(' + i + ',\'row\')">− แถวสุดท้าย</button> <button class="mini-btn" onclick="tblRm(' + i + ',\'col\')">− คอลัมน์สุดท้าย</button></div></div>'; break;
+    case 'image': {
+      const it = b.items[0];
+      h = it ? '<figure class="iv-img ' + ivEsc(b.size) + '" style="position:relative">' + imgTag(it) + rmBtn('rmImg(' + i + ',0)') + ((b.caption || editMode) ? '<figcaption>' + ED(i, 'caption', b.caption) + '</figcaption>' : '') + '</figure>' :
+        '<div class="gallery-grid" style="grid-template-columns:140px">' + upTile(i, false, 'เลือกรูปภาพ') + '</div>' + (editMode ? '' : '<div class="gallery-empty">ยังไม่มีรูปภาพ</div>');
+      break; }
+    case 'gallery':
+      h = (b.title || editMode ? '<h3 style="font-size:13.5px;color:var(--text-dim);margin:0 0 4px">' + ED(i, 'title', b.title) + '</h3>' : '') + '<div class="gallery-grid">' + b.items.map((p, k) => '<div class="gallery-item">' + imgTag(p) + rmBtn('rmImg(' + i + ',' + k + ')') + '</div>').join('') + (b.items.length < 12 ? upTile(i, true, 'เพิ่มรูปภาพ') : '') + '</div>' +
+        (!b.items.length && !editMode ? '<div class="gallery-empty">ยังไม่มีรูปภาพ — กด “แก้ไขหน้านี้” เพื่อเพิ่มรูป</div>' : ''); break;
+    case 'link': {
+      const u = safeLink(b.url);
+      const inner = '<div class="lt">🔗 ' + ED(i, 'title', b.title) + '</div>' + (u ? '<div class="lu">' + ivEsc(u) + '</div>' : '') + '<div class="ld">' + ED(i, 'desc', b.desc) + '</div>';
+      h = (u && !editMode ? '<a class="iv-linkcard" href="' + ivEsc(u) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : '<div class="iv-linkcard">' + inner + '</div>') +
+        '<div class="egrid"><div class="egrid-row"><span style="font-size:12px">ลิงก์ (http/https)</span><input class="u" data-b="' + i + '" data-p="url" data-re="1" value="' + ivEsc(b.url) + '"></div></div>'; break; }
+    case 'ar':
+      h = '<div class="ar-layout"><div class="phone"><div class="cam-view"></div><div class="ar-tag">' + ED(i, 'tagA', b.tagA) + '</div><div class="path-line"></div><div class="arrow">↑</div><div class="ar-tag2">' + ED(i, 'tagB', b.tagB) + '</div></div>' +
+        '<div class="ar-text"><h2>' + ED(i, 'heading', b.heading) + '</h2><p>' + ED(i, 'desc', b.desc, { ml:1, blk:1 }) + '</p><div class="ar-points">' +
+        b.points.map((p, j) => '<div class="ar-point">' + ED(i, 'points.' + j, p) + (editMode ? ' <button class="rm-x" onclick="rmArr(' + i + ',\'points\',' + j + ')">×</button>' : '') + '</div>').join('') + '</div>' +
+        '<div class="egrid" style="border-color:var(--panel-line)"><button class="mini-btn" onclick="addArr(' + i + ',\'points\')">+ เพิ่มจุดเด่น</button></div></div></div>'; break;
+    case 'divider': h = '<hr class="iv-hr">'; break;
+  }
+  return '<section class="iv-block t-' + b.type + '" data-i="' + i + '">' + bar + h + '</section>';
+}
+function render(){
+  const code = CODE, ok = canEdit(code);
+  if(!ok && editMode){ editMode = false; document.body.classList.remove('edit-mode'); }
+  document.getElementById('iv-toolbar').style.display = ok ? '' : 'none';
+  const t = document.getElementById('iv-title'), s = document.getElementById('iv-sub');
+  t.textContent = DOC.title; s.textContent = DOC.sub;
+  [t, s].forEach(e => { e.contentEditable = editMode ? 'true' : 'false'; });
+  document.getElementById('blocks').innerHTML = DOC.blocks.length ? DOC.blocks.map(blockHTML).join('') : '<div class="iv-msg">หน้านี้ยังไม่มีเนื้อหา — กด “แก้ไขหน้านี้” แล้วเพิ่มเครื่องมือ</div>';
+  const btn = document.getElementById('edit-toggle-btn');
+  btn.classList.toggle('on', editMode);
+  btn.textContent = editMode ? '✓ กำลังแก้ไข (กดเพื่อเสร็จสิ้น)' : '✏️ แก้ไขหน้านี้';
 }
 
+// ---------- editing actions ----------
+function setPath(o, path, v){ const p = path.split('.'); for(let k = 0; k < p.length - 1; k++) o = o[p[k]]; o[p[p.length - 1]] = v; }
 function toggleEditMode(){
+  if(!canEdit(CODE)) return;
   editMode = !editMode;
   document.body.classList.toggle('edit-mode', editMode);
-  document.getElementById('edit-toggle-btn').classList.toggle('on', editMode);
-  document.getElementById('edit-toggle-btn').textContent = editMode ? '✓ กำลังแก้ไข (กดเพื่อเสร็จสิ้น)' : '✏️ แก้ไขหน้านี้';
-  document.querySelectorAll('[data-ekey]').forEach(el => { el.contentEditable = editMode; });
-  renderKpis();
-  renderBars();
-  renderGallery();
+  render();
+  if(!editMode) flushSave();
 }
+function touch(){ changed(); }
+function mv(i, d){ const j = i + d; if(j < 0 || j >= DOC.blocks.length) return; const a = DOC.blocks; [a[i], a[j]] = [a[j], a[i]]; touch(); render(); }
+function dup(i){ const c = JSON.parse(JSON.stringify(DOC.blocks[i])); c.id = uid(); if(c.type === 'gallery' || c.type === 'image') c.items = []; DOC.blocks.splice(i + 1, 0, c); touch(); render(); }
+async function del(i){
+  const b = DOC.blocks[i];
+  if(!confirm('ลบบล็อก “' + TYPES[b.type].name + '” นี้?')) return;
+  await dropFiles((b.items || []).map(x => x && x.path).filter(Boolean));
+  DOC.blocks.splice(i, 1); touch(); render();
+}
+function addBlock(type){ DOC.blocks.push(newBlock(type)); touch(); render(); const els = document.querySelectorAll('.iv-block'); if(els.length) els[els.length - 1].scrollIntoView({ behavior:'smooth', block:'center' }); }
+function addArr(i, key){
+  const b = DOC.blocks[i];
+  const mk = { kpi:{ label:'ตัวชี้วัดใหม่', value:'0', unit:'' }, bar:{ label:'ใหม่', value:10 }, line:{ label:'ใหม่', value:10 }, pie:{ label:'กลุ่มใหม่', value:10 }, progress:{ label:'ขั้นตอนใหม่', value:0 }, list:{ text:'รายการใหม่', done:false } };
+  b[key].push(key === 'points' ? 'จุดเด่นใหม่' : JSON.parse(JSON.stringify(mk[b.type])));
+  touch(); render();
+}
+function rmArr(i, key, k){ DOC.blocks[i][key].splice(k, 1); touch(); render(); }
+function tick(i, j, v){ DOC.blocks[i].items[j].done = !!v; touch(); render(); }
+function toggleCheck(i){ DOC.blocks[i].check = !DOC.blocks[i].check; touch(); render(); }
+function tblAdd(i, w){ const b = DOC.blocks[i]; if(w === 'row') b.rows.push(b.cols.map(() => '')); else { if(b.cols.length >= 8) return; b.cols.push('คอลัมน์ใหม่'); b.rows.forEach(r => r.push('')); } touch(); render(); }
+function tblRm(i, w){ const b = DOC.blocks[i]; if(w === 'row'){ if(b.rows.length) b.rows.pop(); } else if(b.cols.length > 1){ b.cols.pop(); b.rows.forEach(r => r.pop()); } touch(); render(); }
+function openImg(src){ const lb = document.getElementById('iv-lb'); lb.querySelector('img').src = src; lb.classList.add('open'); }
 
-function resetInnovationContent(){
-  if(!confirm('คืนค่าข้อความ สถิติ และรูปภาพทั้งหมดในหน้านี้กลับเป็นค่าเริ่มต้น?')) return;
-  localStorage.removeItem(LS_TEXT);
-  localStorage.removeItem(LS_KPIS);
-  localStorage.removeItem(LS_BARS);
-  localStorage.removeItem(LS_GALLERY);
-  location.reload();
+async function dropFiles(paths){
+  if(paths.length && dbOn()){ try{ await window.GeccDB.removeFiles(paths); }catch(e){} }
 }
-
-// ---------- KPI cards ----------
-function renderKpis(){
-  const wrap = document.getElementById('kpi-row');
-  let html = KPIS.map((k, i) => `
-    <div class="kpi-card">
-      <button class="remove-mini" onclick="removeKpi(${i})" title="ลบ">×</button>
-      <div class="label" contenteditable="${editMode}" onblur="updateKpi(${i},'label',this)">${k.label}</div>
-      <div class="value">
-        <span contenteditable="${editMode}" onblur="updateKpi(${i},'value',this)">${k.value}</span>
-        <small contenteditable="${editMode}" onblur="updateKpi(${i},'unit',this)">${k.unit}</small>
-      </div>
-    </div>
-  `).join('');
-  html += `<div class="kpi-card kpi-add-card"><button class="add-card-btn" onclick="addKpi()">+ เพิ่ม KPI</button></div>`;
-  wrap.innerHTML = html;
-}
-function updateKpi(i, field, el){
-  KPIS[i][field] = el.textContent.trim();
-  saveJSON(LS_KPIS, KPIS);
-}
-function addKpi(){
-  KPIS.push({ label:'ตัวชี้วัดใหม่', value:'0', unit:'' });
-  saveJSON(LS_KPIS, KPIS);
-  renderKpis();
-}
-function removeKpi(i){
-  KPIS.splice(i, 1);
-  saveJSON(LS_KPIS, KPIS);
-  renderKpis();
-}
-
-// ---------- Bar chart ----------
-function renderBars(){
-  const wrap = document.getElementById('bars-row');
-  const max = Math.max(...BARS.map(b => Number(b.value) || 0), 1);
-  let html = BARS.map((b, i) => {
-    const pct = Math.max(4, Math.round((Number(b.value) || 0) / max * 100));
-    return `
-      <div class="bar-col">
-        <button class="remove-mini" onclick="removeBar(${i})" title="ลบ">×</button>
-        <span class="bar-val" contenteditable="${editMode}" onblur="updateBar(${i},'value',this)">${b.value}</span>
-        <div class="bar" style="height:${pct}%"></div>
-        <span class="bar-label" contenteditable="${editMode}" onblur="updateBar(${i},'label',this)">${b.label}</span>
-      </div>
-    `;
-  }).join('');
-  html += `<div class="bar-col bar-add-col"><button class="add-card-btn" onclick="addBar()">+ เพิ่ม</button></div>`;
-  wrap.innerHTML = html;
-}
-function updateBar(i, field, el){
-  let val = el.textContent.trim();
-  if(field === 'value'){ val = parseInt(val.replace(/[^0-9]/g,''), 10) || 0; }
-  BARS[i][field] = val;
-  saveJSON(LS_BARS, BARS);
-  renderBars();
-}
-function addBar(){
-  BARS.push({ label:'ใหม่', value:10 });
-  saveJSON(LS_BARS, BARS);
-  renderBars();
-}
-function removeBar(i){
-  BARS.splice(i, 1);
-  saveJSON(LS_BARS, BARS);
-  renderBars();
-}
-
-// ---------- Photo gallery ----------
 function downscaleImg(file, maxSide){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1077,56 +1705,112 @@ function downscaleImg(file, maxSide){
       const img = new Image();
       img.onerror = reject;
       img.onload = () => {
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
+        const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.78));
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
 }
-async function handleGalleryUpload(event){
-  const files = Array.from(event.target.files || []);
-  event.target.value = '';
-  for(const file of files){
-    if(GALLERY.length >= 12) break;
+async function upImgs(i, inp){
+  const files = Array.from(inp.files || []); inp.value = '';
+  const b = DOC.blocks[i], max = b.type === 'image' ? 1 : 12, errs = [];
+  busy++; setSaveMsg('กำลังอัปโหลดรูป…');
+  for(const f of files){
+    if(b.items.length >= max){ errs.push('เพิ่มได้สูงสุด ' + max + ' รูป'); break; }
+    if(['image/jpeg','image/png','image/webp'].indexOf(f.type) < 0){ errs.push('“' + f.name + '” ไม่รองรับ (JPG / PNG / WebP)'); continue; }
+    if(f.size > 15 * 1048576){ errs.push('“' + f.name + '” ใหญ่เกิน 15 MB'); continue; }
     try{
-      const url = await downscaleImg(file, 900);
-      GALLERY.push({ name:file.name, url:url });
-    }catch(e){}
+      if(dbOn()){
+        const blob = await window.GeccDB.toBlob(f, 1400, 0.8);
+        const up = await window.GeccDB.uploadImage(blob, 'innovation/' + CODE, f.name);
+        b.items.push({ name:f.name, url:up.url, path:up.path });
+      }else{
+        b.items.push({ name:f.name, url:await downscaleImg(f, 900) });
+      }
+    }catch(e){ errs.push('อัปโหลด “' + f.name + '” ไม่สำเร็จ'); }
   }
-  const saved = saveJSON(LS_GALLERY, GALLERY);
-  renderGallery();
-  if(!saved) alert('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม รูปจะแสดงได้เฉพาะรอบนี้');
+  busy--; touch(); render();
+  if(errs.length) alert(errs.join('\n'));
 }
-function removeGalleryPhoto(i){
-  GALLERY.splice(i, 1);
-  saveJSON(LS_GALLERY, GALLERY);
-  renderGallery();
+async function rmImg(i, k){
+  const it = DOC.blocks[i].items[k];
+  if(it && it.path) await dropFiles([it.path]);
+  DOC.blocks[i].items.splice(k, 1); touch(); render();
 }
-function renderGallery(){
-  const wrap = document.getElementById('gallery-grid');
-  let html = GALLERY.map((p, i) => `
-    <div class="gallery-item">
-      <img src="${p.url}" alt="${p.name}">
-      <button class="remove-mini" onclick="removeGalleryPhoto(${i})" title="ลบรูปนี้">×</button>
-    </div>
-  `).join('');
-  html += `<label class="gallery-add-tile"><span style="font-size:20px;">📷</span>เพิ่มรูปภาพ<input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)"></label>`;
-  wrap.innerHTML = html;
-  if(!GALLERY.length && !editMode){
-    wrap.innerHTML = '<div class="gallery-empty">ยังไม่มีรูปภาพ — กด "แก้ไขหน้านี้" เพื่อเพิ่มรูป</div>' + wrap.innerHTML;
-  }
+async function resetInnovationContent(){
+  if(!canEdit(CODE)) return;
+  if(!confirm('คืนค่าเนื้อหาของสถานีนี้ทั้งหมดกลับเป็นค่าเริ่มต้น? (รูปที่อัปโหลดจะถูกลบด้วย)')) return;
+  const paths = []; DOC.blocks.forEach(b => (b.items || []).forEach(x => x && x.path && paths.push(x.path)));
+  await dropFiles(paths);
+  DOC = defaultDoc(CODE); render(); changed();
 }
 
-applyTextOverrides();
-renderKpis();
-renderBars();
-renderGallery();
+// ---------- delegated events ----------
+function readEl(el){
+  if(el.tagName === 'INPUT' || el.tagName === 'SELECT') return el.value;
+  return (el.dataset.ml ? el.innerText : el.textContent).replace(/ /g, ' ').trim();
+}
+document.addEventListener('input', e => {
+  const el = e.target.closest && e.target.closest('[data-p]');
+  if(!el || !editMode || !DOC) return;
+  let v = readEl(el);
+  if(el.dataset.num !== undefined) v = num(v);
+  if(el.dataset.b === 'doc'){ DOC[el.dataset.p] = v; changed(); return; }
+  const b = DOC.blocks[+el.dataset.b]; if(!b) return;
+  setPath(b, el.dataset.p, v); changed();
+  const sec = el.closest('.iv-block'), viz = sec && sec.querySelector('[data-viz]');
+  if(viz) viz.innerHTML = vizHTML(b);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(el.tagName === 'SELECT' && el.dataset.re && editMode){ render(); }
+  else if(el.tagName === 'INPUT' && el.dataset.re && editMode){ render(); }
+  else if(el.tagName === 'SELECT' && el.dataset.p === 'tone' && editMode){ render(); }
+});
+document.addEventListener('paste', e => {
+  const el = e.target.closest && e.target.closest('[contenteditable="true"]');
+  if(!el) return;
+  e.preventDefault();
+  const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, el.dataset.ml ? t : t.replace(/\s*\n\s*/g, ' '));
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.closest && e.target.closest('[contenteditable="true"]') && !e.target.dataset.ml){ e.preventDefault(); e.target.blur(); }
+});
+window.addEventListener('beforeunload', () => { if(saveTimer){ doSave(); } });
+
+// ---------- boot ----------
+async function pickStation(code){
+  if(!code) return;
+  await flushSave();
+  if(editMode){ editMode = false; document.body.classList.remove('edit-mode'); }
+  document.getElementById('iv-st').value = stLabel(stRow(code) || [code, '']);
+  await loadDoc(code);
+  try{ history.replaceState(null, '', '?station=' + code); }catch(e){}
+}
+(async function boot(){
+  if(window.GeccDB){ try{ await window.GeccDB.ready; }catch(e){} }
+  document.getElementById('iv-pal').innerHTML = Object.keys(TYPES).map(k => '<button onclick="addBlock(\'' + k + '\')">' + TYPES[k].icon + ' ' + TYPES[k].name + '</button>').join('');
+  const inp = document.getElementById('iv-st'), scope = document.getElementById('iv-scope');
+  document.getElementById('iv-st-list').innerHTML = ST_LIST.map(r => '<option value="' + ivEsc(stLabel(r)) + '"></option>').join('');
+  let start;
+  if(isStaff()){
+    start = ownCode(); inp.readOnly = true; inp.title = 'นายสถานีดู/แก้ไขได้เฉพาะสถานีของตัวเอง';
+    scope.textContent = 'นายสถานี: ดูและแก้ไขได้เฉพาะสถานีของตัวเอง';
+  }else{
+    let q = null; try{ q = new URLSearchParams(location.search).get('station'); }catch(e){}
+    start = (q && stRow(q)) ? q : '1001';
+    scope.textContent = 'เจ้าหน้าที่ GECC: เลือกดูและแก้ไขได้ทุกสถานี';
+    inp.addEventListener('change', () => { const c = resolveStation(inp.value); if(c) pickStation(c); else { inp.value = stLabel(stRow(CODE) || [CODE, '']); } });
+    inp.addEventListener('focus', () => inp.select());
+  }
+  await pickStation(start);
+})();
 </script>
 
 <!--GECC_CHAT_START-->
