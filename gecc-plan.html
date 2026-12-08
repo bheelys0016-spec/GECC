@@ -3068,5 +3068,192 @@ renderAll();
 
 </script>
 <!--GECC_CHAT_END-->
+<!--GECC_AI_START-->
+<script>
+/* ===================== GECC AI Assistant (ผู้ช่วยถามตอบ) ===================== */
+(function(){
+'use strict';
+if(window.__geccAI) return; window.__geccAI = true;
+var HIDE_KEY = 'gecc-ai-hidden', HINT_KEY = 'gecc-ai-hinted';
+try{ if(localStorage.getItem(HIDE_KEY) === '1') { window.geccAIShow = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e){} location.reload(); }; return; } }catch(e){}
+var ROLE = 'staff'; try{ ROLE = localStorage.getItem('gecc-role') === 'auditor' ? 'auditor' : 'staff'; }catch(e){}
+var PAGE = (location.pathname.split('/').pop() || 'index.html');
+var ENDPOINT = (window.GECC_CONFIG && window.GECC_CONFIG.aiEndpoint) || '';
+
+/* ---------- คำถามที่พบบ่อย (ฝังในไฟล์ ใช้ได้แม้โหลด ai-kb.json ไม่ได้) ---------- */
+var FAQ = [
+ { r:'*', t:'ลืมรหัสผ่าน / เปลี่ยนรหัสผ่าน', k:['ลืมรหัส','เปลี่ยนรหัส','รีเซ็ต','รหัสผ่าน','password','เข้าไม่ได้','ล็อกอินไม่ได้','เข้าสู่ระบบไม่ได้'],
+   a:'ถ้าลืมรหัสผ่าน ให้ติดต่อเจ้าหน้าที่ GECC เพื่อรีเซ็ตให้ค่ะ\nถ้ายังจำรหัสเดิมได้ เข้าสู่ระบบก่อน แล้วกดแถบสถานะมุมซ้ายล่างเพื่อเปลี่ยนรหัสผ่านเอง', p:null },
+ { r:'*', t:'ออกจากระบบ', k:['ออกจากระบบ','logout','ล็อกเอาท์','สลับบัญชี'], a:'กด "ออกจากระบบ" มุมขวาบนของเมนูได้เลยค่ะ ถ้าใช้เครื่องร่วมกับคนอื่น ควรออกจากระบบทุกครั้ง', p:null },
+ { r:'*', t:'GECC คืออะไร', k:['gecc คืออะไร','gecc คือ','ศูนย์ราชการสะดวก','เกณฑ์ gecc','มาตรฐาน gecc'], a:'GECC คือมาตรฐานศูนย์ราชการสะดวก ระบบนี้ใช้ให้สถานีประเมินตนเอง แนบหลักฐาน แล้วให้เจ้าหน้าที่ตรวจ คะแนนเต็ม 300 แบ่งเป็น ๑ ด้านกายภาพ (ต้องผ่านครบ 15 ข้อ), ๒.๑ แบบประเมินคุณภาพการบริการ, ๒.๒ การเขียนบรรยายผลงาน และ ๓ ผลลัพธ์', p:'gecc-audit.html' },
+ { r:'*', t:'คะแนนผ่านเกณฑ์เท่าไร', k:['ผ่านเกณฑ์','คะแนนผ่าน','เต็ม 300','ระดับเป็นเลิศ','ก้าวหน้า','พื้นฐาน','กี่คะแนน'], a:'คะแนนรวมเต็ม 300 โดยต้องผ่านเกณฑ์ที่ ๑ ด้านกายภาพครบก่อน ระดับที่ระบบแสดง: เป็นเลิศ 280–300, ก้าวหน้า 260–279, พื้นฐาน 240–259 คะแนน', p:'gecc-audit.html' },
+ { r:'*', t:'ข้อมูลหายไหม / บันทึกอัตโนมัติ', k:['บันทึก','หาย','ข้อมูลหาย','save','บันทึกอัตโนมัติ','ซิงค์','ฐานข้อมูลกลาง','โหมดเครื่องนี้'], a:'ระบบบันทึกอัตโนมัติทุกครั้งที่ติ๊กหรืออัปโหลด\nถ้าแถบมุมซ้ายล่างเขียนว่า "โหมดเครื่องนี้ · ยังไม่ซิงค์ข้ามเครื่อง" แปลว่าข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์จะหาย ต้องให้ผู้ดูแลตั้งค่าฐานข้อมูลกลางเพื่อใช้ร่วมกันทุกเครื่อง', p:null },
+ { r:'*', t:'ติดต่อเจ้าหน้าที่ / แชท', k:['ติดต่อ','แชท','คุยกับ','ถามเจ้าหน้าที่','chat','ส่งข้อความ'], a:'กดปุ่มแชทสีม่วงมุมขวาล่าง เลือกเจ้าหน้าที่หรือสถานีที่ต้องการคุยได้เลยค่ะ นายสถานีติดต่อได้ทั้งเจ้าหน้าที่ส่วนกลางและเจ้าหน้าที่ที่ดูแลสายของตัวเอง', p:null },
+ { r:'*', t:'ค้นหาในระบบ', k:['ค้นหา','หาหน้า','ไปหน้า','search','ค้นหาสถานี'], a:'กดไอคอนแว่นขยายบนเมนูด้านบน แล้วพิมพ์ชื่อหน้าหรือชื่อสถานีได้เลย ระบบจะพาไปให้ค่ะ', p:null },
+ { r:'*', t:'โหมดมืด / ธีม', k:['โหมดมืด','dark','ธีม','สีหน้าจอ','ตัวอักษรเล็ก'], a:'ปุ่ม ก ที่มุมขวาบนใช้ปรับขนาดตัวอักษรได้ ส่วนโหมดมืด/สว่างจะตามการตั้งค่าของเครื่องค่ะ', p:null },
+ { r:'*', t:'แนบหลักฐาน / อัปโหลดรูป', k:['แนบหลักฐาน','อัปโหลด','รูปหลักฐาน','ไฟล์ใหญ่','แนบรูป','แนบไฟล์','หลักฐาน'], a:'ในหน้าตรวจประเมิน เลือกหมวดเกณฑ์ แล้วติ๊กข้อที่ทำแล้ว จากนั้นแนบรูป ลิงก์ หรือหมายเหตุในข้อนั้นได้ รูปแต่ละไฟล์ไม่ควรใหญ่เกิน 10 MB ค่ะ', p:'gecc-audit.html' },
+ { r:'*', t:'พิมพ์ / ส่งออก PDF', k:['พิมพ์','pdf','ส่งออก','ดาวน์โหลด','export','รายงาน pdf'], a:'ไปที่หน้ารายงาน เลือกสถานี ระบบสร้างรายงานให้เป็นหน้าพร้อมพิมพ์ แล้วกดพิมพ์เลือก "บันทึกเป็น PDF" ได้เลยค่ะ', p:'gecc-report.html' },
+ { r:'staff', t:'นายสถานีเห็นอะไรได้บ้าง', k:['เห็นอะไร','สิทธิ์','ทำอะไรได้','นายสถานี','เมนูจาง','เข้าไม่ได้บางหน้า'], a:'นายสถานีเห็นและแก้ได้เฉพาะสถานีของตัวเอง เมนูที่จางเป็นของเจ้าหน้าที่ส่วนกลาง ใช้ไม่ได้ ส่วนที่นายสถานีใช้ได้: รายสถานี, ตรวจประเมิน, ข้อร้องเรียน, ความพึงพอใจ, รายงาน, นวัตกรรม, แจ้งเตือน, ปฏิทิน, แผนงาน', p:'gecc-guide.html' },
+ { r:'auditor', t:'เจ้าหน้าที่เห็นสถานีไหนได้บ้าง', k:['เห็นสาย','เฉพาะสาย','ดูแลสาย','เจ้าหน้าที่สาย','สิทธิ์เจ้าหน้าที่','เห็นสถานีไหน','ขอบเขต'], a:'เจ้าหน้าที่ถูกกำหนดให้ดูแลทุกสายหรือเฉพาะบางสาย (เหนือ อีสาน ตะวันออก ใต้ แม่กลอง) จะเห็นและค้นหาได้เฉพาะสถานีในสายที่ดูแล ผู้ดูแลระบบตั้งค่านี้ได้ในหน้าผู้ใช้งาน', p:'gecc-users.html' },
+ { r:'staff', t:'ภาพรวมประเทศ / ผู้ใช้งาน / พยากรณ์ / ประวัติ (เฉพาะเจ้าหน้าที่)', k:['ภาพรวมประเทศ','ทั้งประเทศ','ทุกสถานี','แดชบอร์ด','พยากรณ์','ประวัติการใช้งาน','เห็นสถานีอื่น','สถานีอื่น','ผู้ใช้งาน'], a:'หน้าภาพรวมประเทศ พยากรณ์ ประวัติการใช้งาน และผู้ใช้งาน เป็นของเจ้าหน้าที่ส่วนกลาง นายสถานีใช้ไม่ได้ (เมนูจะจางอยู่) และนายสถานีเห็นข้อมูลได้เฉพาะสถานีของตัวเองเท่านั้นค่ะ ถ้าต้องการข้อมูลส่วนนี้ ให้ติดต่อเจ้าหน้าที่ผ่านปุ่มแชท', p:null },
+ { r:'auditor', t:'สร้างรหัสเจ้าหน้าที่', k:['สร้างรหัส','เพิ่มผู้ใช้','เพิ่มเจ้าหน้าที่','สร้างบัญชี','เลือกสาย','ผู้ใช้งาน'], a:'ไปหน้า "ผู้ใช้งาน" แล้วสร้างบัญชีใหม่ เลือกบทบาท และเลือกว่าจะให้ดูแลทุกสายหรือเฉพาะสายไหน (ต้องมีฐานข้อมูลกลางจึงใช้งานจริงข้ามเครื่องได้)', p:'gecc-users.html' }
+];
+
+var KB = FAQ.slice(), kbLoaded = false;
+function loadKB(){
+  if(kbLoaded) return; kbLoaded = true;
+  try{ fetch('ai-kb.json').then(function(r){ return r.ok ? r.json() : []; }).then(function(a){ if(a && a.length) KB = KB.concat(a); }).catch(function(){}); }catch(e){}
+}
+
+/* ---------- ตัวค้นหาคำตอบ (ภาษาไทยไม่มีเว้นวรรค → จับคู่คำย่อย + bigram) ---------- */
+function norm(s){ return String(s || '').toLowerCase().replace(/[\s​.,!?()"'“”‘’:;\/\\\-_—–]+/g, ''); }
+function bigrams(s){ var o = {}, n = 0; for(var i = 0; i < s.length - 1; i++){ o[s.substr(i, 2)] = 1; n++; } return { m:o, n:n }; }
+var STOP = ['ยังไง','อย่างไร','ทำไง','คืออะไร','หน่อย','ได้ไหม','ได้มั้ย','ครับ','ค่ะ','คะ','อยาก','ต้องการ','ช่วย','วิธี','ที่ไหน','อะไร','ใช้','ทำ','ยัง','เป็น','ไม่'];
+function score(q, e){
+  var nq = norm(q), s = 0, kk = e.k || [];
+  for(var i = 0; i < kk.length; i++){ var k = norm(kk[i]); if(k.length >= 2 && nq.indexOf(k) >= 0) s += 6 + Math.min(k.length, 12); else if(k.length >= 4 && k.indexOf(nq) >= 0 && nq.length >= 3) s += 5; }
+  var nt = norm(e.t); if(nt.length >= 2 && nq.indexOf(nt) >= 0) s += 12;
+  var bq = bigrams(nq), bk = bigrams(norm((e.t || '') + (kk.join(''))));
+  var hit = 0; for(var g in bq.m){ if(bk.m[g]) hit++; }
+  s += bq.n ? (hit / bq.n) * 14 : 0;
+  var nas = norm(e.a || ''); var ha = 0; for(var g2 in bq.m){ if(nas.indexOf(g2) >= 0) ha++; } s += bq.n ? (ha / bq.n) * 4 : 0;
+  if(e.r && e.r !== '*' && e.r !== ROLE) s *= 0.55;
+  if(e.p && e.p === PAGE) s += 2;
+  return s;
+}
+function ask(q){
+  var list = KB.map(function(e){ return { e:e, s:score(q, e) }; }).sort(function(a, b){ return b.s - a.s; });
+  var best = list[0];
+  var related = list.slice(1, 4).filter(function(x){ return x.s > 6; }).map(function(x){ return x.e; });
+  return { best: best && best.s >= 9 ? best.e : null, related: related, top: list.slice(0, 3).map(function(x){ return x.e; }) };
+}
+
+/* ---------- UI ---------- */
+var css = document.createElement('style');
+css.textContent =
+'.ai-char{position:fixed;right:0;bottom:86px;width:92px;z-index:455;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform:translateX(56%) rotate(-4deg);transform-origin:90% 100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);animation:ai-sway 4.5s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));}' +
+'.ai-char img{display:block;width:100%;height:auto;pointer-events:none;}' +
+'.ai-char.pop{transform:translateX(20%) rotate(2deg);animation:none;}' +
+'.ai-char:hover{transform:translateX(10%) rotate(0deg);animation:none;}' +
+'.ai-char.open{transform:translateX(-4px) rotate(0deg);animation:ai-bob 3s ease-in-out infinite;width:104px;}' +
+'@keyframes ai-sway{0%,100%{transform:translateX(56%) rotate(-4deg);}50%{transform:translateX(52%) rotate(1deg) translateY(-3px);}}' +
+'@keyframes ai-bob{0%,100%{transform:translateX(-4px) translateY(0);}50%{transform:translateX(-4px) translateY(-4px);}}' +
+'.ai-hint{position:fixed;right:70px;bottom:150px;z-index:456;background:#fff;color:#1b1530;border:1.5px solid #cfd3ea;border-radius:14px;padding:8px 12px;font:600 13px/1.4 var(--font-th,"Noto Sans Thai",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;max-width:190px;}' +
+'.ai-hint.show{opacity:1;transform:none;}' +
+'.ai-hint::after{content:"";position:absolute;right:14px;top:100%;border:7px solid transparent;border-top-color:#cfd3ea;}' +
+'.ai-panel{position:fixed;right:112px;bottom:92px;width:340px;max-width:calc(100vw - 130px);height:430px;max-height:calc(100vh - 120px);z-index:460;display:none;flex-direction:column;background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:1px solid var(--input-border,#d8dbea);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.32);overflow:hidden;font-family:var(--font-th,"Noto Sans Thai",sans-serif);}' +
+'.ai-panel.on{display:flex;animation:ai-in .25s ease;}' +
+'@keyframes ai-in{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}' +
+'.ai-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#111327,#13233D);color:#fff;}' +
+'.ai-h b{font-size:14px;flex:1;} .ai-h small{display:block;font-weight:400;font-size:11px;color:#B9BDD6;}' +
+'.ai-h button{background:rgba(255,255,255,.14);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;}' +
+'.ai-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--bg,#F4F3FA);}' +
+'.ai-m{max-width:88%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.65;word-wrap:break-word;white-space:pre-wrap;}' +
+'.ai-m.bot{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--input-border,#d8dbea);border-top-left-radius:4px;}' +
+'.ai-m.me{align-self:flex-end;background:#2563EB;color:#fff;border-top-right-radius:4px;}' +
+'.ai-go{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#2563EB;text-decoration:none;}' +
+'.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;}' +
+'.ai-chips button{border:1px solid var(--input-border,#d8dbea);background:var(--surface,#fff);color:inherit;border-radius:999px;font:600 12px var(--font-th,"Noto Sans Thai",sans-serif);padding:5px 10px;cursor:pointer;}' +
+'.ai-chips button:hover{border-color:#2563EB;color:#2563EB;}' +
+'.ai-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--input-border,#d8dbea);background:var(--surface,#fff);}' +
+'.ai-f input{flex:1;min-width:0;border:1px solid var(--input-border,#d8dbea);background:var(--bg,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:14px var(--font-th,"Noto Sans Thai",sans-serif);outline:none;}' +
+'.ai-f input:focus{border-color:#2563EB;}' +
+'.ai-f button{border:none;background:#2563EB;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer;}' +
+'.ai-foot{font-size:11px;color:var(--text-dim,#777);text-align:center;padding:0 10px 8px;background:var(--surface,#fff);} .ai-foot a{color:inherit;}' +
+'@media (max-width:700px){.ai-char{width:70px;bottom:84px;} .ai-char.open{width:78px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:56px;bottom:140px;}}' +
+'@media print{.ai-char,.ai-hint,.ai-panel{display:none!important;}}' +
+'@media (prefers-reduced-motion:reduce){.ai-char{animation:none!important;}}';
+document.head.appendChild(css);
+
+var IMG = { happy:'ai-a-happy.webp', joy:'ai-a-joy.webp', wink:'ai-a-wink.webp', surprised:'ai-a-surprised.webp' };
+var ch = document.createElement('div'); ch.className = 'ai-char'; ch.setAttribute('role', 'button'); ch.setAttribute('aria-label', 'ผู้ช่วย AI ถามตอบ'); ch.title = 'ถามผู้ช่วยได้เลย';
+ch.innerHTML = '<img src="' + IMG.happy + '" alt="">';
+var img = ch.firstChild;
+var hint = document.createElement('div'); hint.className = 'ai-hint'; hint.textContent = 'ถามฉันได้นะคะ 👋';
+var panel = document.createElement('div'); panel.className = 'ai-panel';
+panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำระบบ<small>ถาม-ตอบวิธีใช้งาน Smart Rail GECC</small></b><button type="button" data-a="hide" title="ซ่อนผู้ช่วย" aria-label="ซ่อนผู้ช่วย">🙈</button><button type="button" data-a="close" title="ปิด" aria-label="ปิด">✕</button></div>' +
+  '<div class="ai-body" id="ai-body"></div>' +
+  '<form class="ai-f" id="ai-form"><input id="ai-in" type="text" placeholder="พิมพ์คำถาม เช่น แนบหลักฐานยังไง" autocomplete="off" maxlength="200"><button type="submit">ส่ง</button></form>' +
+  '<div class="ai-foot">คำตอบอ้างอิงจากคู่มือของระบบ · <a href="gecc-guide.html">เปิดคู่มือเต็ม</a></div>';
+document.body.appendChild(ch); document.body.appendChild(hint); document.body.appendChild(panel);
+var body = panel.querySelector('#ai-body'), form = panel.querySelector('#ai-form'), inp = panel.querySelector('#ai-in');
+
+function setFace(n){ if(img.getAttribute('data-f') === n) return; img.setAttribute('data-f', n); img.src = IMG[n] || IMG.happy; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function add(cls, html){ var d = document.createElement('div'); d.className = 'ai-m ' + cls; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
+function chips(items){
+  var d = document.createElement('div'); d.className = 'ai-chips';
+  items.forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function(){ send(t); }; d.appendChild(b); });
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+}
+var SUG = ROLE === 'auditor' ? ['ดูภาพรวมประเทศยังไง', 'ตรวจหลักฐานของสถานี', 'สร้างรหัสเจ้าหน้าที่', 'ออกรายงาน PDF'] : ['แนบหลักฐานยังไง', 'คะแนนผ่านเกณฑ์เท่าไร', 'ส่งข้อร้องเรียน/ติดตามเรื่อง', 'ลืมรหัสผ่าน'];
+function greet(){
+  add('bot', 'สวัสดีค่ะ ฉันเป็นผู้ช่วยประจำระบบ ถามวิธีใช้งานได้เลยนะคะ เช่น ' + (ROLE === 'auditor' ? 'วิธีตรวจประเมินหรือดูรายงาน' : 'วิธีแนบหลักฐานหรือดูคะแนน'));
+  chips(SUG);
+}
+var greeted = false;
+function open(){
+  if(!greeted){ greeted = true; loadKB(); greet(); }
+  panel.classList.add('on'); ch.classList.add('open'); ch.classList.remove('pop'); setFace('joy'); hint.classList.remove('show');
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 120);
+}
+function close(){ panel.classList.remove('on'); ch.classList.remove('open'); setFace('happy'); }
+ch.addEventListener('click', function(){ panel.classList.contains('on') ? close() : open(); });
+panel.addEventListener('click', function(e){
+  var a = e.target.getAttribute && e.target.getAttribute('data-a');
+  if(a === 'close') close();
+  if(a === 'hide'){ try{ localStorage.setItem(HIDE_KEY, '1'); }catch(e2){} panel.remove(); ch.remove(); hint.remove(); window.geccAIShow = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e3){} location.reload(); }; }
+});
+form.addEventListener('submit', function(e){ e.preventDefault(); var v = inp.value.trim(); if(v) send(v); });
+
+function answerHTML(e){
+  var h = esc(e.a);
+  if(e.p && e.p !== PAGE) h += '<br><a class="ai-go" href="' + esc(e.p) + '">ไปที่หน้านี้ →</a>';
+  return h;
+}
+function send(q){
+  inp.value = ''; add('me', esc(q)); setFace('surprised'); setTimeout(function(){ setFace('joy'); }, 600);
+  var typing = add('bot', '…');
+  loadKB();
+  var res = ask(q);
+  function finish(html, rel){
+    typing.innerHTML = html; setFace('happy');
+    if(rel && rel.length) chips(rel.map(function(x){ return x.t; }));
+    body.scrollTop = body.scrollHeight;
+  }
+  function local(){
+    if(res.best) finish(answerHTML(res.best), res.related);
+    else finish('ขอโทษค่ะ ฉันยังไม่แน่ใจว่าคำถามนี้หมายถึงอะไร ลองพิมพ์ให้สั้นลง หรือเลือกหัวข้อด้านล่างได้เลย หรือถามเจ้าหน้าที่ผ่านปุ่มแชทมุมขวาล่างก็ได้ค่ะ<br><a class="ai-go" href="gecc-guide.html">เปิดคู่มือการใช้งาน →</a>', null); chips(SUG);
+  }
+  if(ENDPOINT){
+    var ctx = res.top.map(function(x){ return x.t + ': ' + x.a; });
+    var ctl = ('AbortController' in window) ? new AbortController() : null, to = setTimeout(function(){ if(ctl) ctl.abort(); }, 15000);
+    fetch(ENDPOINT, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ question:q, role:ROLE, page:PAGE, context:ctx }), signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(j){ clearTimeout(to); if(j && j.answer) finish(esc(j.answer).replace(/\n/g, '<br>') + (res.best && res.best.p && res.best.p !== PAGE ? '<br><a class="ai-go" href="' + esc(res.best.p) + '">ไปที่หน้านี้ →</a>' : ''), res.related); else local(); })
+      .catch(function(){ clearTimeout(to); local(); });
+  } else setTimeout(local, 350);
+}
+
+/* ---------- ท่าทางตอนไม่ได้ใช้งาน: โผล่ๆ หลบๆ ที่ขอบจอ ---------- */
+var timers = [];
+function idleLoop(){
+  if(panel.classList.contains('on')) return;
+  ch.classList.add('pop'); setFace('wink');
+  setTimeout(function(){ if(!panel.classList.contains('on')){ setFace('happy'); } }, 700);
+  setTimeout(function(){ ch.classList.remove('pop'); }, 1900);
+}
+setInterval(idleLoop, 11000);
+setTimeout(function(){
+  var seen = false; try{ seen = sessionStorage.getItem(HINT_KEY) === '1'; sessionStorage.setItem(HINT_KEY, '1'); }catch(e){}
+  if(!seen && !panel.classList.contains('on')){ hint.classList.add('show'); ch.classList.add('pop'); setTimeout(function(){ hint.classList.remove('show'); ch.classList.remove('pop'); }, 4500); }
+}, 2500);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && panel.classList.contains('on')) close(); });
+window.geccAI = { open:open, close:close, ask:ask };
+})();
+</script>
+<!--GECC_AI_END-->
+
+
 </body>
 </html>
