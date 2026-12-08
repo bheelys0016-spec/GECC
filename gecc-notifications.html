@@ -634,6 +634,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <a class="nav-tab" href="gecc-forecast.html">พยากรณ์</a>
     <a class="nav-tab" href="gecc-activity-log.html">ประวัติ</a>
     <a class="nav-tab" href="gecc-calendar.html">ปฏิทิน</a>
+    <a class="nav-tab" href="gecc-plan.html">แผนงาน</a>
   </div>
   <div class="user-chip">
     <button class="search-trigger" onclick="openSearch()" title="ค้นหา (Ctrl+K)">🔍</button>
@@ -708,6 +709,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       <a class="qn-link" href="gecc-forecast.html">🔮 พยากรณ์</a>
       <a class="qn-link" href="gecc-activity-log.html">🕒 ประวัติ</a>
       <a class="qn-link" href="gecc-calendar.html">📅 ปฏิทิน</a>
+      <a class="qn-link" href="gecc-plan.html">🗂️ แผนงาน</a>
       <div class="qn-divider"></div>
       <a class="qn-link qn-logout" href="index.html">⏻ ออกจากระบบ</a>
   </div>
@@ -836,6 +838,7 @@ const SEARCH_PAGES = [
   { label:'พยากรณ์', sub:'วิเคราะห์เชิงคาดการณ์', href:'gecc-forecast.html', icon:'🔮', restricted:true },
   { label:'ประวัติ', sub:'บันทึกการใช้งานระบบ', href:'gecc-activity-log.html', icon:'🕒', restricted:true },
   { label:'ปฏิทิน', sub:'ตารางตรวจประเมิน', href:'gecc-calendar.html', icon:'📅', restricted:true },
+  { label:'แผนงาน', sub:'แผนภูมิแกนต์ แผนงานของสถานีและเจ้าหน้าที่', href:'gecc-plan.html', icon:'🗂️', restricted:false },
 ];
 
 const SEARCH_STATIONS = [

@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<script>(function(){try{var t=localStorage.getItem('gecc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แผนงาน — Smart Rail GECC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111327; --panel:#1B1F3B; --panel-line:#2E3358;
+    --cream:#F4F3FA; --amber:#FFB020; --amber-dim:#E08E00;
+    --signal:#EF4444; --good:#10B981; --teal-grey:#94A3B8;
+    --font-th:'Noto Sans Thai', sans-serif; --font-mono:'JetBrains Mono', monospace;
+    --page-bg:#F0F1F7;
+    --surface:#FFFFFF;
+    --surface-alt:#F6F7FC;
+    --border:#E3E5F0;
+    --divider:#EAECF5;
+    --input-border:#D7D9EA;
+    --text-strong:#111327;
+    --text-dim:#676B85;
+    --text-faint:#9497AD;
+  }
+  html[data-theme="dark"]{
+    --page-bg:#0A0B16;
+    --surface:#181A30;
+    --surface-alt:#1E2038;
+    --border:#2B2E4F;
+    --divider:#252843;
+    --input-border:#34375C;
+    --text-strong:#F4F3FA;
+    --text-dim:#A5A8C2;
+    --text-faint:#797C9B;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:var(--font-th); background:var(--page-bg); color:var(--text-strong); min-height:100vh; }
+
+  .topbar{ background:var(--ink); color:var(--cream); padding:16px 40px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--panel-line); }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-dot{ width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px 1px rgba(227,168,87,0.6); }
+  .brand-label{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.12em; color:var(--teal-grey); }
+  .nav-tabs{ display:flex; gap:26px; }
+  .nav-tab{ font-size:13.5px; color:var(--teal-grey); text-decoration:none; padding-bottom:4px; }
+  .nav-tab.active{ color:var(--cream); border-bottom:2px solid var(--amber); }
+  .user-chip{ display:flex; align-items:center; gap:12px; }
+  .avatar{ width:32px; height:32px; border-radius:50%; background:var(--panel); border:1px solid var(--panel-line); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:12px; color:var(--amber); }
+  .logout-link{ font-size:12.5px; color:var(--teal-grey); text-decoration:none; border-left:1px solid var(--panel-line); padding-left:14px; }
+
+  .page{ max-width:1180px; margin:0 auto; padding:32px 40px 60px; }
+  .page-head h1{ font-size:24px; margin:0 0 5px; }
+  .page-head p{ margin:0 0 26px; font-size:13px; color:var(--text-dim); }
+
+  .section-title{ display:flex; align-items:baseline; gap:10px; margin:0 0 4px; }
+  .section-title h2{ font-size:16px; margin:0; }
+  .section-title .tag{ font-family:var(--font-mono); font-size:10px; padding:2px 8px; border-radius:20px; background:rgba(92,138,102,0.14); color:var(--good); }
+  .section-title .tag.concept{ background:rgba(227,168,87,0.16); color:var(--amber-dim); }
+  .section-sub{ font-size:12.5px; color:var(--text-dim); margin:0 0 18px; }
+
+  /* translation kiosk block */
+  .kpi-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px; }
+  .kpi-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+  .kpi-card .label{ font-size:12px; color:var(--text-dim); margin-bottom:8px; }
+  .kpi-card .value{ font-family:var(--font-mono); font-size:24px; }
+  .kpi-card .value small{ font-size:12px; color:var(--text-faint); margin-left:4px; }
+
+  .chart-block{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 24px; margin-bottom:40px; }
+  .chart-block h3{ font-size:13.5px; margin:0 0 18px; color:var(--text-dim); }
+  .bars{ display:flex; align-items:flex-end; gap:14px; height:140px; margin-bottom:8px; }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .bar-col .bar{ width:100%; max-width:40px; background:linear-gradient(180deg, var(--amber), var(--amber-dim)); border-radius:14px 3px 0 0; }
+  .bar-col .bar-val{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-bottom:4px; }
+  .bar-col .bar-label{ font-size:11.5px; color:var(--text-dim); margin-top:8px; }
+
+  .lang-list{ display:flex; gap:24px; padding-top:14px; border-top:1px dashed var(--border); flex-wrap:wrap; }
+  .lang-item{ font-size:12.5px; color:var(--text-dim); display:flex; align-items:center; gap:8px; }
+  .lang-item b{ font-family:var(--font-mono); color:var(--text-strong); }
+  .flag-dot{ width:8px; height:8px; border-radius:50%; background:var(--amber); }
+
+  /* AR concept block */
+  .ar-layout{ display:grid; grid-template-columns:260px 1fr; gap:30px; align-items:center; background:var(--ink); border:1px solid var(--panel-line); border-radius:10px; padding:32px 34px; color:var(--cream); }
+  .phone{ width:220px; height:420px; background:#0A1524; border:6px solid #223350; border-radius:28px; position:relative; overflow:hidden; margin:0 auto; }
+  .phone .cam-view{ position:absolute; inset:0; background:linear-gradient(180deg,#1B2B45,#111327); }
+  .phone .path-line{ position:absolute; left:50%; bottom:20px; width:6px; height:260px; background:repeating-linear-gradient(var(--amber),var(--amber) 14px, transparent 14px, transparent 24px); transform:translateX(-50%) perspective(200px) rotateX(35deg); opacity:0.85; }
+  .phone .arrow{ position:absolute; left:50%; top:120px; transform:translateX(-50%); font-size:26px; color:var(--amber); }
+  .phone .ar-tag{ position:absolute; top:56px; left:50%; transform:translateX(-50%); background:rgba(227,168,87,0.16); border:1px solid var(--amber-dim); color:var(--amber); font-family:var(--font-mono); font-size:9.5px; padding:4px 9px; border-radius:20px; white-space:nowrap; }
+  .phone .ar-tag2{ position:absolute; top:230px; left:20px; background:rgba(227,168,87,0.16); border:1px solid var(--amber-dim); color:var(--amber); font-family:var(--font-mono); font-size:9.5px; padding:4px 9px; border-radius:20px; white-space:nowrap; }
+
+  .ar-text h2{ font-size:17px; margin:0 0 10px; }
+  .ar-text p{ font-size:13px; color:var(--teal-grey); line-height:1.75; margin:0 0 16px; max-width:34em; }
+  .ar-points{ display:flex; flex-direction:column; gap:9px; }
+  .ar-point{ font-size:12.5px; color:var(--cream-dim, #C7C7DD); padding-left:16px; position:relative; }
+  .ar-point::before{ content:'—'; position:absolute; left:0; color:var(--amber); }
+
+  /* ===== Edit mode ===== */
+  .edit-toggle-btn{ display:inline-flex; align-items:center; gap:7px; font-family:var(--font-th); font-size:12.5px; font-weight:600; padding:9px 16px; border-radius:20px; border:1.5px solid var(--input-border); background:var(--surface); color:var(--text-dim); cursor:pointer; white-space:nowrap; }
+  .edit-toggle-btn:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .edit-toggle-btn.on{ background:linear-gradient(135deg, var(--ink), #2E3358); color:var(--cream); border-color:var(--ink); }
+  .edit-toolbar{ display:flex; justify-content:flex-end; gap:10px; margin-bottom:14px; }
+  .reset-btn{ font-family:var(--font-th); font-size:12px; padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--signal); cursor:pointer; display:none; }
+  body.edit-mode .reset-btn{ display:inline-block; }
+  body.edit-mode [data-ekey]{ outline:1.5px dashed var(--amber-dim); outline-offset:3px; border-radius:6px; cursor:text; }
+  body.edit-mode [data-ekey]:focus{ outline:2px solid var(--amber); background:rgba(255,176,32,0.06); }
+  .edit-hint{ display:none; font-size:11px; color:var(--amber-dim); margin:-8px 0 18px; }
+  body.edit-mode .edit-hint{ display:block; }
+
+  .remove-mini{ position:absolute; top:6px; right:6px; width:20px; height:20px; border-radius:50%; background:rgba(17,19,39,0.75); color:#fff; border:none; font-size:12px; line-height:1; cursor:pointer; display:none; align-items:center; justify-content:center; }
+  body.edit-mode .remove-mini{ display:flex; }
+  .kpi-card{ position:relative; }
+  .bar-col{ position:relative; padding-top:14px; }
+  .add-card-btn{ font-family:var(--font-th); font-size:12.5px; font-weight:600; border:1.5px dashed var(--input-border); border-radius:14px; background:var(--surface); color:var(--text-dim); cursor:pointer; }
+  .add-card-btn:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .kpi-add-card{ display:none; align-items:center; justify-content:center; min-height:78px; }
+  body.edit-mode .kpi-add-card{ display:flex; }
+  .bar-add-col{ display:none; align-items:flex-end; justify-content:center; }
+  body.edit-mode .bar-add-col{ display:flex; }
+  .bar-add-col button{ margin-bottom:8px; padding:8px 10px; }
+
+  /* ===== Photo gallery ===== */
+  .gallery-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:12px; margin-top:14px; }
+  .gallery-item{ position:relative; height:110px; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  .gallery-item img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-add-tile{ display:none; height:110px; border-radius:12px; border:1.5px dashed var(--input-border); background:var(--surface); color:var(--text-dim); align-items:center; justify-content:center; flex-direction:column; gap:6px; font-size:11.5px; cursor:pointer; text-align:center; padding:8px; }
+  body.edit-mode .gallery-add-tile{ display:flex; }
+  .gallery-add-tile:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .gallery-add-tile input{ display:none; }
+  .gallery-empty{ font-size:12px; color:var(--text-faint); padding:10px 0; }
+
+  @media (max-width: 900px){
+    .kpi-row{ grid-template-columns:1fr 1fr; }
+    .ar-layout{ grid-template-columns:1fr; }
+    .nav-tabs{ display:none; }
+    .page{ padding:24px 18px 44px; }
+  }
+
+  /* ===== Quick nav (bottom-left) ===== */
+  .quick-nav{ position:fixed; left:20px; bottom:20px; z-index:300; display:flex; flex-direction:column; align-items:flex-start; gap:12px; font-family:var(--font-th); }
+  .qn-fab{ order:2; width:50px; height:50px; border-radius:50%; background:var(--ink); color:var(--cream); border:1px solid var(--panel-line); font-size:19px; cursor:pointer; box-shadow:0 12px 26px -8px rgba(0,0,0,0.45); }
+  .qn-fab:hover{ background:#1E3252; }
+  .qn-panel{ order:1; display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; width:220px; box-shadow:0 20px 40px -14px rgba(0,0,0,0.35); }
+  .qn-panel.open{ display:block; }
+  .qn-theme-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 10px; font-size:12.5px; color:var(--text-dim); }
+  .dn-toggle{ position:relative; width:50px; height:26px; border-radius:20px; border:none; padding:0; cursor:pointer; overflow:hidden; flex:none; background:linear-gradient(180deg,#8ecbf2 0%, #5da6dd 100%); box-shadow:inset 0 1px 4px rgba(0,0,0,.18); transition:background .5s ease; }
+  html[data-theme="dark"] .dn-toggle{ background:linear-gradient(180deg,#0c1730 0%, #16244a 100%); }
+  .dn-cloud{ position:absolute; top:6px; right:7px; width:11px; height:5px; background:#fff; border-radius:10px; box-shadow:3px -2px 0 -0.5px #fff, -3px -1px 0 -1px #fff; opacity:1; transition:opacity .3s ease; }
+  html[data-theme="dark"] .dn-cloud{ opacity:0; }
+  .dn-star{ position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; opacity:0; transition:opacity .4s ease .1s; }
+  html[data-theme="dark"] .dn-star{ opacity:1; animation:dn-twinkle 2.2s ease-in-out infinite; }
+  .dn-star-1{ top:5px; left:7px; animation-delay:.1s; }
+  .dn-star-2{ top:15px; left:13px; width:1.5px; height:1.5px; animation-delay:.6s; }
+  .dn-star-3{ top:9px; left:18px; animation-delay:1.1s; }
+  @keyframes dn-twinkle{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .dn-thumb{ position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #fff6c9, #ffd451); box-shadow:0 0 8px 2px rgba(255,196,64,.7); transition:left .4s cubic-bezier(.65,-0.4,.35,1.4), background .4s ease, box-shadow .4s ease; }
+  html[data-theme="dark"] .dn-thumb{ left:27px; background:radial-gradient(circle at 35% 30%, #f5f6fa, #cfd3dd); box-shadow:0 0 6px 1px rgba(255,255,255,.35); }
+  .dn-thumb::before,.dn-thumb::after{ content:''; position:absolute; border-radius:50%; background:rgba(140,145,160,.55); opacity:0; transition:opacity .3s ease .15s; }
+  .dn-thumb::before{ width:5px; height:5px; top:4px; left:3px; }
+  .dn-thumb::after{ width:3px; height:3px; bottom:3px; right:4px; }
+  html[data-theme="dark"] .dn-thumb::before, html[data-theme="dark"] .dn-thumb::after{ opacity:1; }
+  .qn-divider{ height:1px; background:var(--divider); margin:6px 4px; }
+  .qn-link{ display:block; padding:9px 10px; font-size:13px; color:var(--text-strong); text-decoration:none; border-radius:10px; }
+  .qn-link:hover{ background:var(--divider); }
+  .qn-link.active{ background:var(--amber); color:var(--ink); font-weight:600; }
+  .qn-logout{ color:var(--signal); }
+
+
+  /* ===== Visual polish: shadows + smooth theme transitions ===== */
+  body, .topbar, .quick-nav *, .kpi-card, .table-block, .chart-block, .form-block,
+  .profile, .directory, .category, .csat-strip, .public-card, .issue-block,
+  .demo-box, .panel, .role-tab, .item, select, input, .status-pill, .badge,
+  .dir-item, .toc, .preview{
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .kpi-card, .table-block, .chart-block, .form-block, .profile, .directory,
+  .category, .csat-strip, .public-card, .issue-block, .preview{
+    box-shadow:0 2px 8px -2px rgba(20,20,50,0.06), 0 16px 40px -20px rgba(20,20,60,0.18);
+  }
+  .kpi-card:hover, .dir-item:hover{
+    box-shadow:0 4px 14px -6px rgba(0,0,0,0.14);
+  }
+
+  .notif-badge{ display:none; align-items:center; justify-content:center; min-width:15px; height:15px; padding:0 4px; margin-left:5px; border-radius:20px; background:var(--signal); color:#fff; font-family:var(--font-mono); font-size:9.5px; font-weight:600; vertical-align:middle; }
+  .nav-restricted{ opacity:0.35; pointer-events:none; cursor:not-allowed; }
+  .search-trigger{ width:32px; height:32px; border-radius:50%; background:var(--panel); border:1px solid var(--panel-line); color:var(--teal-grey); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .search-trigger:hover{ color:var(--amber); border-color:var(--amber-dim); }
+  .search-overlay{ display:none; position:fixed; inset:0; background:rgba(10,16,26,0.55); z-index:500; align-items:flex-start; justify-content:center; padding-top:12vh; }
+  .search-overlay.open{ display:flex; }
+  .search-modal{ width:92%; max-width:560px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 30px 70px -20px rgba(0,0,0,0.5); overflow:hidden; }
+  .search-input-row{ display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--divider); }
+  .search-icon{ font-size:15px; flex:none; }
+  .search-input-row input{ flex:1; border:none; outline:none; background:transparent; font-family:var(--font-th); font-size:15px; color:var(--text-strong); }
+  .search-esc{ font-family:var(--font-mono); font-size:10px; color:var(--text-faint); border:1px solid var(--border); border-radius:10px; padding:2px 6px; flex:none; }
+  .search-results{ max-height:360px; overflow-y:auto; padding:8px; }
+  .search-group-label{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); padding:8px 10px 4px; }
+  .search-item{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; cursor:pointer; text-decoration:none; color:var(--text-strong); }
+  .search-item:hover{ background:var(--divider); }
+  .search-item-icon{ font-size:16px; flex:none; width:22px; text-align:center; }
+  .search-item-text .main{ font-size:13.5px; }
+  .search-item-text .sub{ font-size:11.5px; color:var(--text-faint); }
+  .search-empty{ text-align:center; padding:30px 10px; color:var(--text-faint); font-size:12.5px; }
+
+  /* ===== Modern glass finish ===== */
+  .topbar{
+    background: linear-gradient(135deg, rgba(17,19,39,0.94), rgba(27,31,59,0.94));
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .qn-panel{
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+  html[data-theme="dark"] .qn-panel{
+    background: rgba(24,26,48,0.78);
+  }
+  .search-modal{
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+  html[data-theme="dark"] .search-modal{
+    background: rgba(24,26,48,0.82);
+  }
+  .search-overlay{
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .qn-fab, .search-trigger{
+    box-shadow: 0 10px 26px -8px rgba(0,0,0,0.35);
+  }
+  a, button{ transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease, opacity .2s ease; }
+  .nav-tab.active{ text-shadow: 0 0 14px rgba(255,176,32,0.45); }
+
+  /* ===== Modern gradient primary buttons ===== */
+  .btn-primary, .issue-submit, .gen-btn, .add-user-btn, .rerun-btn, .add-toggle-btn{
+    background: linear-gradient(135deg, var(--ink), #2E3358) !important;
+    box-shadow: 0 10px 24px -10px rgba(17,19,39,0.55);
+  }
+  .btn-primary:hover, .issue-submit:hover, .gen-btn:hover, .add-user-btn:hover, .rerun-btn:hover, .add-toggle-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
+  }
+
+
+  .layout{ display:grid; grid-template-columns:320px 1fr; gap:20px; align-items:start; }
+  .directory{ background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .search-box{ padding:14px 14px 10px; border-bottom:1px solid var(--divider); }
+  .search-box input{ width:100%; font-family:var(--font-th); font-size:13px; padding:9px 11px; border:1px solid var(--input-border); border-radius:14px; background:var(--surface-alt); outline:none; }
+  .dir-list{ }
+  .dir-item{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--divider); cursor:pointer; }
+  .dir-item:hover{ background:#F3EEDD; }
+  .dir-item.active{ background:#EFE6CB; }
+  .dir-item .name{ font-size:13.5px; font-weight:500; }
+  .dir-item .line{ font-size:11px; color:var(--text-faint); font-family:var(--font-mono); }
+  .dir-item .line2{ font-size:11px; color:var(--text-dim); margin-top:1px; }
+  .own-tag{ font-size:10px; font-weight:600; color:#3B82C4; border:1px solid #3B82C4; border-radius:8px; padding:0 6px; margin-left:6px; vertical-align:middle; }
+  .dir-item .cls{ font-size:10px; font-weight:600; color:var(--amber-dim); border:1px solid var(--amber-dim); border-radius:8px; padding:0 6px; margin-left:6px; vertical-align:middle; }
+  .dot.none{ background:var(--input-border); }
+  .status-pill.none{ background:var(--divider); color:var(--text-dim); }
+  .line-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:10px 14px; border-bottom:1px solid var(--divider); }
+  .chip{ font-family:var(--font-th); font-size:11.5px; padding:4px 10px; border-radius:20px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-dim); cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .chip.active{ background:var(--ink); color:var(--cream); border-color:var(--ink); }
+  .chip .n{ opacity:.65; margin-left:4px; font-family:var(--font-mono); font-size:10px; }
+  .dir-count{ padding:8px 16px; font-size:11.5px; color:var(--text-dim); border-bottom:1px solid var(--divider); background:var(--surface-alt); }
+  .dir-empty{ padding:26px 16px; text-align:center; font-size:13px; color:var(--text-faint); line-height:1.7; }
+  .dir-pager{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-top:1px solid var(--divider); background:var(--surface-alt); }
+  .dir-pager button{ font-family:var(--font-th); font-size:12.5px; font-weight:600; padding:7px 12px; border-radius:20px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-strong); cursor:pointer; }
+  .dir-pager button:hover:not(:disabled){ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .dir-pager button:disabled{ opacity:.4; cursor:default; }
+  .dir-pager .pg-info{ font-size:11.5px; color:var(--text-dim); text-align:center; line-height:1.4; }
+  .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .dot.good{ background:var(--good); } .dot.amber{ background:var(--amber); } .dot.bad{ background:var(--signal); }
+  .profile{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 28px; }
+  .profile-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; }
+  .profile-head h2{ font-size:20px; margin:0 0 4px; }
+  .profile-head .meta{ font-size:12.5px; color:var(--text-dim); }
+  .status-pill{ font-size:11.5px; padding:4px 12px; border-radius:20px; font-weight:600; white-space:nowrap; }
+  .status-pill.good{ background:rgba(92,138,102,0.14); color:var(--good); }
+  .status-pill.amber{ background:rgba(227,168,87,0.16); color:var(--amber-dim); }
+  .status-pill.bad{ background:rgba(193,68,60,0.12); color:var(--signal); }
+  .info-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .info-item .label{ font-size:11.5px; color:var(--text-faint); margin-bottom:4px; }
+  .info-item .val{ font-size:14px; font-family:var(--font-mono); }
+  .src-note{ font-size:12.5px; }
+  /* ===== Plan (Gantt) page ===== */
+  .cs-ov{ position:fixed; inset:0; z-index:700; background:rgba(10,12,24,.6); display:flex; align-items:flex-start; justify-content:center; padding:5vh 16px; overflow:auto; }
+  .cs-modal{ width:100%; background:var(--surface); border-radius:18px; padding:26px 28px; box-shadow:0 30px 70px -20px rgba(0,0,0,.5); }
+  .cs-modal h2{ margin:0 0 4px; font-size:18px; }
+  .cs-modal .sub{ margin:0 0 18px; font-size:12.5px; color:var(--text-dim); }
+  .cs-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+  .cs-grid .full{ grid-column:1 / -1; }
+  .cs-grid label{ display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin-bottom:4px; }
+  .cs-grid input, .cs-grid select{ width:100%; box-sizing:border-box; font-family:var(--font-th); font-size:13.5px; padding:9px 12px; border:1px solid var(--input-border); border-radius:10px; background:var(--surface); color:var(--text-strong); }
+  .cs-err{ color:#C0504D; font-size:12.5px; min-height:18px; margin-top:12px; }
+  .cs-act{ display:flex; justify-content:flex-end; gap:10px; margin-top:12px; }
+  .cs-act button{ font-family:var(--font-th); font-size:13.5px; font-weight:600; padding:10px 22px; border-radius:12px; border:1px solid var(--input-border); background:var(--surface); cursor:pointer; color:var(--text-strong); }
+  .cs-act button.pri{ background:var(--amber); border-color:var(--amber); color:#1b1b2f; }
+  .hq-box{ padding:14px 16px; border-bottom:1px solid var(--divider); background:rgba(255,176,32,.10); cursor:pointer; }
+  .hq-box.active{ background:#EFE6CB; }
+  .hq-box .hq-t{ font-size:13.5px; font-weight:700; } .hq-box .hq-s{ font-size:11.5px; color:var(--text-dim); margin-top:2px; }
+  .plan-n{ font-family:var(--font-mono); font-size:10.5px; color:#fff; background:var(--amber-dim); border-radius:10px; padding:1px 8px; flex:none; }
+  .pl-tabs{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 16px; }
+  .pl-tab{ font-family:var(--font-th); font-size:13px; padding:7px 14px; border-radius:20px; border:1.5px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; }
+  .pl-tab.on{ border-color:var(--amber-dim); background:rgba(255,176,32,.14); color:var(--text-strong); font-weight:600; }
+  .pl-tab.new{ border-style:dashed; }
+  .pl-tools{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; align-items:center; }
+  .pl-tools button, .pl-tools select{ font-family:var(--font-th); font-size:12.5px; font-weight:600; padding:8px 14px; border-radius:12px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-strong); cursor:pointer; }
+  .pl-tools button:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .pl-tools button.pri{ background:var(--amber); border-color:var(--amber); color:#1b1b2f; }
+  .pl-tools button.danger:hover{ border-color:#C0504D; color:#C0504D; }
+  .pl-tools .sp{ flex:1; }
+  .pl-title{ font-size:20px; font-weight:700; margin:0 0 4px; }
+  .pl-title input{ font-family:var(--font-th); font-size:20px; font-weight:700; width:100%; padding:6px 10px; border:1.5px dashed var(--amber-dim); border-radius:10px; background:var(--surface); color:var(--text-strong); }
+  .pl-meta{ font-size:12px; color:var(--text-faint); margin-bottom:16px; }
+  .pl-set{ display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; padding:12px 14px; margin-bottom:14px; border:1.5px dashed var(--input-border); border-radius:14px; }
+  .pl-set label{ font-size:11.5px; font-weight:600; color:var(--text-dim); display:block; margin-bottom:3px; }
+  .pl-set input, .pl-set select{ font-family:var(--font-th); font-size:13px; padding:7px 10px; border:1px solid var(--input-border); border-radius:10px; background:var(--surface); color:var(--text-strong); }
+  .pl-set input[type=number]{ width:84px; }
+  .pl-kpis{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
+  .pl-kpi{ border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface); }
+  .pl-kpi .k{ font-size:11px; color:var(--text-dim); } .pl-kpi .v{ font-family:var(--font-mono); font-size:20px; font-weight:600; }
+  .pl-kpi.bad .v{ color:#C0504D; }
+  .g-scroll{ overflow-x:auto; border:1px solid var(--text-strong); border-radius:4px; background:#fff; color:#111; }
+  .gantt{ --cols:38px 230px 150px; min-width:calc(420px + var(--n) * 26px); font-size:12.5px; }
+  body.pl-edit .gantt{ --cols:38px 330px 168px; min-width:calc(540px + var(--n) * 26px); }
+  .g-row{ display:grid; grid-template-columns:var(--cols) minmax(calc(var(--n) * 26px), 1fr); border-bottom:1px solid #9a9a9a; align-items:stretch; }
+  .g-row > div{ border-right:1px solid #9a9a9a; padding:5px 8px; display:flex; align-items:center; min-width:0; }
+  .g-row > div:last-child{ border-right:none; padding:0; }
+  .g-head{ background:#FFE600; font-weight:700; color:#111; text-align:center; }
+  .g-head > div{ justify-content:center; } .g-head > div:last-child{ align-items:stretch; }
+  .layout > *{ min-width:0; } .profile{ min-width:0; }
+  .g-yrs, .g-mos{ display:grid; width:100%; grid-template-columns:repeat(var(--n), 1fr); }
+  .g-yrs{ flex:1; } .g-yrs > div{ border-right:1px solid #9a9a9a; display:flex; align-items:center; justify-content:center; padding:5px 2px; font-size:12px; white-space:nowrap; overflow:hidden; }
+  .g-mos > div{ border-right:1px solid #9a9a9a; border-top:1px solid #9a9a9a; text-align:center; font-size:11px; padding:3px 0; background:#fff; font-weight:500; }
+  .g-yrs > div:last-child, .g-mos > div:last-child{ border-right:none; }
+  .g-headcell{ flex-direction:column; align-items:stretch !important; padding:0 !important; }
+  .g-headcell .top{ padding:5px 4px; text-align:center; border-bottom:1px solid #9a9a9a; }
+  .g-headcell .bot{ padding:5px 4px; text-align:center; }
+  .g-no{ justify-content:center; font-family:var(--font-mono); font-size:12px; }
+  .g-name{ flex-direction:column; align-items:flex-start !important; justify-content:center; gap:3px; font-weight:500; }
+  .g-name small{ font-weight:400; color:#555; font-size:11px; }
+  .g-date{ font-family:var(--font-mono); font-size:11px; color:#222; white-space:nowrap; }
+  .g-bars{ position:relative; min-height:30px; background:linear-gradient(to right, #b9b9b9 1px, transparent 1px) 0 0 / calc(100% / var(--n)) 100%; }
+  .g-bar{ position:absolute; top:7px; bottom:7px; border-radius:1px; background:var(--c, #1b1b2f); }
+  .g-bar .rest{ position:absolute; top:0; bottom:0; right:0; background:repeating-linear-gradient(135deg, rgba(255,255,255,.62) 0 3px, rgba(255,255,255,.18) 3px 6px); }
+  .g-ms{ position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; transform:rotate(45deg); background:var(--c, #C0504D); border:1.5px solid #fff; box-shadow:0 0 0 1px var(--c, #C0504D); }
+  .g-grp{ position:absolute; top:12px; height:7px; background:#444; clip-path:polygon(0 0,100% 0,100% 100%,calc(100% - 5px) 55%,5px 55%,0 100%); }
+  .g-today{ position:absolute; top:0; bottom:0; width:0; border-left:2px dashed #D32F2F; z-index:2; }
+  .g-late{ color:#C0504D; font-weight:700; }
+  .g-row.grp{ background:#F0F0F0; font-weight:700; }
+  .g-row.grp .g-name{ flex-direction:row !important; align-items:center !important; }
+  .g-out{ font-size:10.5px; color:#C0504D; }
+  .gantt input, .gantt select{ font-family:var(--font-th); font-size:12px; padding:4px 6px; border:1px solid #bbb; border-radius:6px; background:#fff; color:#111; min-width:0; }
+  .g-edit-name{ display:flex; flex-direction:column; gap:4px; width:100%; }
+  .g-edit-name .l1{ display:flex; gap:4px; } .g-edit-name .l1 input{ flex:1; font-weight:600; }
+  .g-edit-name .l2{ display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+  .g-edit-name .l2 input[type=text]{ flex:1; min-width:70px; }
+  .g-edit-name .l2 input[type=number]{ width:54px; }
+  .g-btn{ border:1px solid #bbb; background:#fff; border-radius:6px; font-size:11px; padding:2px 6px; cursor:pointer; color:#333; }
+  .g-btn:hover{ border-color:#E08E00; color:#E08E00; } .g-btn.x:hover{ border-color:#C0504D; color:#C0504D; }
+  .g-edit-date{ display:flex; flex-direction:column; gap:4px; width:100%; }
+  .g-edit-date input{ width:100%; }
+  .pl-add{ margin-top:14px; padding:12px 14px; border:1.5px dashed var(--input-border); border-radius:14px; }
+  .pl-add h4{ margin:0 0 8px; font-size:12.5px; color:var(--text-dim); }
+  .pl-notes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:18px; }
+  .pl-note{ border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--surface); position:relative; }
+  .pl-note .nt{ font-size:13px; font-weight:700; margin-bottom:4px; }
+  .pl-note .nx{ font-size:12.5px; color:var(--text-dim); white-space:pre-wrap; line-height:1.7; }
+  .pl-note input, .pl-note textarea{ width:100%; box-sizing:border-box; font-family:var(--font-th); font-size:12.5px; padding:6px 9px; border:1px solid var(--input-border); border-radius:8px; background:var(--surface); color:var(--text-strong); margin-bottom:6px; }
+  .pl-note textarea{ min-height:70px; resize:vertical; }
+  .pl-empty{ padding:30px; text-align:center; font-size:13px; color:var(--text-faint); border:1px dashed var(--border); border-radius:14px; }
+  .pl-legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--text-dim); margin-top:10px; align-items:center; }
+  .pl-legend i{ display:inline-block; width:22px; height:9px; vertical-align:middle; margin-right:5px; }
+  @media(max-width:900px){ .pl-kpis{ grid-template-columns:repeat(2,1fr); } .layout{ grid-template-columns:1fr; } }
+  @media print{
+    .topbar, .quick-nav, #directory, .search-overlay, #gc-root, .no-print, .page-head, .pl-tabs{ display:none !important; }
+    body{ background:#fff !important; } .layout{ display:block !important; } .page{ padding:0 !important; max-width:none !important; }
+    .profile{ border:none !important; box-shadow:none !important; padding:0 !important; }
+    .g-scroll{ overflow:visible; } .gantt{ min-width:0; } @page{ size:A4 landscape; margin:10mm; }
+  }
+</style>
+<!--GECC_BACKEND_START-->
+<script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
+<script>
+/* ===================== GECC central database (Supabase) =====================
+   Inactive until gecc-config.js contains the Supabase URL + anon key.
+   Without it every page keeps working in local (browser-only) mode.            */
+(function(){
+'use strict';
+if(window.GeccDB) return;
+
+var cfg = window.GECC_CONFIG || {};
+var enabled = !!(cfg.supabaseUrl && cfg.supabaseKey && /^https?:\/\//.test(cfg.supabaseUrl) && window.supabase && window.supabase.createClient);
+var BUCKET = 'gecc-files';
+var sb = null;
+if(enabled){
+  try{ sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth:{ persistSession:true, autoRefreshToken:true } }); }
+  catch(e){ enabled = false; sb = null; }
+}
+
+if(cfg.supabaseUrl && cfg.supabaseKey && !enabled){
+  document.addEventListener('DOMContentLoaded', function(){
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b42318;color:#fff;padding:8px 14px;font:13px sans-serif;text-align:center';
+    d.textContent = '⚠ เชื่อมต่อฐานข้อมูลกลางไม่ได้: โหลดไลบรารี Supabase ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต) — ตอนนี้ข้อมูลจะถูกเก็บในเครื่องนี้เท่านั้น';
+    document.body.appendChild(d);
+  });
+}
+
+var GeccDB = { enabled:enabled, me:null, BUCKET:BUCKET, client:sb };
+window.GeccDB = GeccDB;
+
+/* username -> pseudo e-mail used by Supabase Auth (accounts are created by the admin) */
+function emailOf(u){ return String(u || '').trim().toLowerCase().replace(/\s+/g, '') + '@gecc.app'; }
+GeccDB.emailOf = emailOf;
+
+var LEGACY_OF = { '1001':'BKK-004', '1031':'AYA-011', '1118':'PLK-018', '2114':'NMA-022', '2290':'UBN-030', '4101':'PBI-014', '4239':'SRT-027', '4347':'HDY-033' };
+GeccDB.syncLocal = function(m){
+  try{
+    localStorage.setItem('gecc-role', m.role === 'officer' ? 'auditor' : 'staff');
+    if(m.role === 'staff'){ localStorage.setItem('gecc-station-code', LEGACY_OF[m.station] || m.station); }
+    else{ localStorage.removeItem('gecc-station-code'); }
+  }catch(e){}
+};
+
+function uuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for(var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.prototype.map.call(b, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+GeccDB.uuid = uuid;
+
+/* ---------- auth ---------- */
+GeccDB.loadMe = async function(){
+  if(!enabled) return null;
+  var r = await sb.auth.getSession();
+  var s = r && r.data && r.data.session;
+  if(!s){ GeccDB.me = null; return null; }
+  var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
+  if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '' };
+  return GeccDB.me;
+};
+
+GeccDB.signIn = async function(username, password, expectRole){
+  if(!enabled) return { ok:false, error:'disabled' };
+  var r = await sb.auth.signInWithPassword({ email: emailOf(username), password: password });
+  if(r.error) return { ok:false, error:'invalid' };
+  var m = await GeccDB.loadMe();
+  if(!m || m.noProfile){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'noprofile' }; }
+  if(expectRole && m.role !== expectRole){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'role' }; }
+  GeccDB.syncLocal(m);
+  try{ await sb.rpc('log_login', { p_agent:String(navigator.userAgent || '').slice(0, 300) }); }catch(e){}
+  return { ok:true, me:m };
+};
+
+GeccDB.signOut = async function(){
+  try{ if(enabled) await sb.auth.signOut(); }catch(e){}
+  try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); }catch(e){}
+  GeccDB.me = null;
+};
+
+/* ready: resolves after the session check; content pages bounce to the login page when not signed in */
+GeccDB.ready = (async function(){
+  if(!enabled) return null;
+  var m = null;
+  try{ m = await GeccDB.loadMe(); }catch(e){ m = null; }
+  if(!m || m.noProfile){
+    try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); }catch(e){}
+    if(!window.__geccNoGuard) location.replace('index.html');
+    return null;
+  }
+  var before = '', after = '';
+  try{ before = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || ''); }catch(e){}
+  GeccDB.syncLocal(m);
+  try{ after = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || ''); }catch(e){}
+  try{
+    if(before !== after && !sessionStorage.getItem('gecc-rl')){ sessionStorage.setItem('gecc-rl', '1'); location.reload(); }
+    else if(before === after){ sessionStorage.removeItem('gecc-rl'); }
+  }catch(e){}
+  return m;
+})();
+
+document.addEventListener('click', function(ev){
+  if(!enabled) return;
+  var a = ev.target.closest && ev.target.closest('a[href="index.html"]');
+  if(a && /ออกจากระบบ/.test(a.textContent)){
+    ev.preventDefault();
+    GeccDB.signOut().then(function(){ location.href = 'index.html'; });
+  }
+});
+
+/* ---------- images / storage ---------- */
+GeccDB.toBlob = function(file, maxSide, quality){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function(){
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function(b){ if(b) resolve(b); else reject(new Error('toBlob failed')); }, 'image/jpeg', quality || 0.78);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
+GeccDB.uploadImage = async function(blob, folder, name){
+  var safe = String(name || 'photo').replace(/[^\w.\-]+/g, '_').slice(-40);
+  var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + safe;
+  var up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert:false });
+  if(up.error) throw up.error;
+  var pub = sb.storage.from(BUCKET).getPublicUrl(path);
+  return { path:path, url:pub.data.publicUrl };
+};
+GeccDB.removeFiles = async function(paths){
+  if(!paths || !paths.length) return;
+  await sb.storage.from(BUCKET).remove(paths);
+};
+
+/* ---------- station photos ---------- */
+GeccDB.listStationPhotos = async function(code){
+  var r = await sb.from('station_photos').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.addStationPhoto = async function(code, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'stations/' + code, name);
+  var r = await sb.from('station_photos').insert({ station_code:code, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteStationPhoto = async function(row){
+  var r = await sb.from('station_photos').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- audit (self-assessment) ---------- */
+GeccDB.loadAudit = async function(code){
+  var a = await sb.from('audit_items').select('*').eq('station_code', code);
+  var b = await sb.from('audit_images').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  var c = await sb.from('audit_meta').select('*').eq('station_code', code).maybeSingle();
+  if(a.error) throw a.error; if(b.error) throw b.error; if(c.error) throw c.error;
+  return { items:a.data || [], images:b.data || [], meta:c.data || null };
+};
+GeccDB.saveAuditItem = async function(code, crit, no, f){
+  var row = { station_code:code, crit:crit, item_no:no, checked:!!f.checked, auto_checked:!!f.autoChecked,
+    note:f.note || '', drive_link:f.driveLink || '', evidence_time:f.evidenceTime || '', sub_checks:f.subChecks || {}, updated_at:new Date().toISOString() };
+  var r = await sb.from('audit_items').upsert(row, { onConflict:'station_code,crit,item_no' });
+  if(r.error) throw r.error;
+};
+GeccDB.saveAuditMeta = async function(code, agencyIdx){
+  var r = await sb.from('audit_meta').upsert({ station_code:code, agency_idx:agencyIdx, updated_at:new Date().toISOString() }, { onConflict:'station_code' });
+  if(r.error) throw r.error;
+};
+GeccDB.addAuditImage = async function(code, crit, no, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'audit/' + code, crit + '_' + no + '_' + name);
+  var r = await sb.from('audit_images').insert({ station_code:code, crit:crit, item_no:no, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteAuditImage = async function(row){
+  var r = await sb.from('audit_images').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- chat ---------- */
+GeccDB.chatLoad = async function(){
+  var m = await sb.from('chat_messages').select('*').order('created_at', { ascending:false }).limit(1000);
+  var r = await sb.from('chat_reads').select('*');
+  if(m.error) throw m.error; if(r.error) throw r.error;
+  return { messages:(m.data || []).slice().reverse(), reads:r.data || [] };
+};
+GeccDB.chatSend = async function(msg){
+  var r = await sb.from('chat_messages').insert({ id:msg.id, station_code:msg.station_code, sender_role:msg.sender_role, text:msg.text });
+  if(r.error) throw r.error;
+};
+GeccDB.chatRead = async function(code, side, iso){
+  var r = await sb.from('chat_reads').upsert({ station_code:code, side:side, read_at:iso }, { onConflict:'station_code,side' });
+  if(r.error) throw r.error;
+};
+GeccDB.chatSubscribe = function(onMsg, onRead){
+  var ch = sb.channel('gecc-chat');
+  ch.on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, function(p){ if(p && p.new) onMsg(p.new); });
+  ch.on('postgres_changes', { event:'*', schema:'public', table:'chat_reads' }, function(p){ if(p && p.new) onRead(p.new); });
+  ch.subscribe();
+  return ch;
+};
+
+
+/* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
+GeccDB.listAccounts = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code').order('username', { ascending:true }).limit(3000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.createAccounts = async function(items){
+  var r = await sb.rpc('admin_create_accounts', { items:items });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.resetPassword = async function(id, password){
+  var r = await sb.rpc('admin_reset_password', { p_user:id, p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.deleteAccount = async function(id){
+  var r = await sb.rpc('admin_delete_account', { p_user:id });
+  if(r.error) throw r.error;
+};
+GeccDB.changeMyPassword = async function(password){
+  var r = await sb.rpc('change_my_password', { p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.listPasswords = async function(){
+  var r = await sb.from('account_passwords').select('user_id,password,updated_by,updated_at').limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.clearPasswords = async function(){
+  var r = await sb.rpc('admin_clear_passwords');
+  if(r.error) throw r.error;
+};
+/* all audit items of all stations (officers only) — pages through the 1000-row limit of the API */
+/* number of evidence photos per station (officers only) */
+GeccDB.loadAuditImageCounts = async function(){
+  var counts = {}, from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    d.forEach(function(x){ counts[x.station_code] = (counts[x.station_code] || 0) + 1; });
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return counts;
+};
+/* login history, newest first (officers see everyone, a station user only sees their own) */
+GeccDB.loadLogins = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('login_events').select('*').order('logged_in_at', { ascending:false }).order('id', { ascending:false }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 5000) break;
+    from += size;
+  }
+  return out;
+};
+/* stations with no criteria update for N days (officers: all stations, station users: their own) */
+GeccDB.staleStations = async function(days){
+  var r = await sb.rpc('stale_stations', { p_days:days || 30 });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+/* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
+GeccDB.loadAllAuditHistory = async function(withCheckedAt){
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 200000) break;
+    from += size;
+  }
+  return out;
+};
+/* calendar appointments (officers write, station users only read their own) */
+GeccDB.listAppointments = async function(){
+  var r = await sb.from('appointments').select('*').order('start_date', { ascending:true }).limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.saveAppointment = async function(a){
+  var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
+    location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  var r;
+  if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
+  else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
+  if(r.error) throw r.error;
+  return r.data;
+};
+GeccDB.deleteAppointment = async function(id){
+  var r = await sb.from('appointments').delete().eq('id', id);
+  if(r.error) throw r.error;
+};
+GeccDB.loadAllAudit = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return out;
+};
+
+/* ---------- bell badge on every page: +1 while a "no update for 1 month" alert is unread ---------- */
+if(enabled){
+  GeccDB.ready.then(async function(m){
+    if(!m || m.noProfile || window.__geccOwnsBadge) return;
+    try{
+      var rows = await GeccDB.staleStations(30);
+      GeccDB.stale = rows;
+      if(!rows.length) return;
+      var id = m.role === 'officer' ? 'stale-sum:' + rows.length : 'stale:' + rows[0].station_code + ':' + (rows[0].last_update || rows[0].baseline);
+      var read = []; try{ read = JSON.parse(localStorage.getItem('gecc-notif-read') || '[]'); }catch(e){}
+      if(read.indexOf(id) > -1) return;
+      document.querySelectorAll('.notif-badge').forEach(function(b){ var n = parseInt(b.textContent, 10) || 0; b.textContent = n + 1; b.style.display = 'inline-flex'; });
+    }catch(e){}
+  });
+}
+
+/* ---------- connection chip (bottom-left) + account popover ---------- */
+function mountChip(){
+  if(document.getElementById('gecc-db-chip')) return;
+  var css = document.createElement('style');
+  css.textContent = '#gecc-db-wrap{position:fixed;left:84px;bottom:24px;z-index:440;font-family:"Noto Sans Thai",Sarabun,sans-serif}' +
+    '#gecc-db-chip{display:inline-block;padding:5px 12px;border-radius:16px;font:600 11.5px/1.3 "Noto Sans Thai",Sarabun,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap;color:#fff;max-width:60vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:none}' +
+    '#gecc-db-pop{display:none;position:absolute;left:0;bottom:36px;width:290px;background:#fff;color:#111327;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:12px 14px;font-size:12.5px;line-height:1.55}' +
+    '#gecc-db-pop.open{display:block}#gecc-db-pop .gp-h{font-weight:700;font-size:13px}#gecc-db-pop .gp-u{color:#676B85;margin:2px 0 8px}' +
+    '#gecc-db-pop input{width:100%;font:inherit;padding:7px 10px;border:1px solid #D7D9EA;border-radius:8px;margin:3px 0}' +
+    '#gecc-db-pop button,#gecc-db-pop a.gp-b{display:block;width:100%;text-align:center;font:600 12.5px "Noto Sans Thai",Sarabun,sans-serif;padding:7px 10px;border-radius:16px;border:1px solid #D7D9EA;background:#fff;color:#111327;cursor:pointer;margin-top:6px;text-decoration:none}' +
+    '#gecc-db-pop button.gp-pri{background:#111327;color:#fff;border-color:#111327}#gecc-db-pop .gp-msg{margin-top:5px;font-size:12px}';
+  document.head.appendChild(css);
+  var wrap = document.createElement('div'); wrap.id = 'gecc-db-wrap';
+  var chip = document.createElement('button'); chip.id = 'gecc-db-chip'; chip.type = 'button'; chip.title = 'สถานะการเชื่อมต่อฐานข้อมูลกลาง';
+  var pop = document.createElement('div'); pop.id = 'gecc-db-pop';
+  wrap.appendChild(pop); wrap.appendChild(chip); document.body.appendChild(wrap);
+  function paint(){
+    if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
+    else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลกลางไม่ทำงาน (คลิกดูสาเหตุ)'; chip.style.background = '#b42318'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้ · ยังไม่ซิงค์ข้ามเครื่อง'; chip.style.background = '#E08E00'; }
+  }
+  function draw(){
+    var m = GeccDB.me, h = '';
+    if(enabled && m){
+      h += '<div class="gp-h">☁ เชื่อมต่อฐานข้อมูลกลางแล้ว</div><div class="gp-u">' + (m.name || m.username || '') + ' · ' + (m.role === 'officer' ? 'เจ้าหน้าที่' : 'นายสถานี ' + (m.station || '')) + '</div>' +
+        '<div style="font-weight:600;margin-top:4px">เปลี่ยนรหัสผ่านของฉัน</div>' +
+        '<div style="font-size:11.5px;color:#8a5a00;background:#FFF6E5;border-radius:8px;padding:5px 8px;margin:4px 0">หมายเหตุ: เจ้าหน้าที่ผู้ดูแลระบบสามารถดูรหัสผ่านของบัญชีนี้ได้ (เพื่อจัดทำทะเบียนบัญชี) จึงไม่ควรใช้รหัสผ่านเดียวกับบริการอื่น</div>' +
+        '<input id="gp-pw1" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><input id="gp-pw2" type="password" placeholder="พิมพ์ซ้ำอีกครั้ง" autocomplete="new-password">' +
+        '<button class="gp-pri" id="gp-save" type="button">บันทึกรหัสผ่านใหม่</button><div class="gp-msg" id="gp-msg"></div>' +
+        '<a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a><button id="gp-out" type="button">ออกจากระบบ</button>';
+    }else if(cfg.supabaseUrl){
+      h += '<div class="gp-h">⚠ ฐานข้อมูลกลางไม่ทำงาน</div><div class="gp-u">ใส่ค่าใน gecc-config.js แล้ว แต่เชื่อมต่อไม่สำเร็จ</div><a class="gp-b" href="gecc-check.html">เปิดหน้าตรวจสอบการเชื่อมต่อ</a>';
+    }else{
+      h += '<div class="gp-h">💾 โหมดเครื่องนี้</div><div class="gp-u">ยังไม่ได้ใส่ค่าใน gecc-config.js ข้อมูลจึงเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ซิงค์ข้ามเครื่อง</div><a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a>';
+    }
+    pop.innerHTML = h;
+    var save = document.getElementById('gp-save'), out = document.getElementById('gp-out');
+    if(save) save.onclick = async function(){
+      var p1 = document.getElementById('gp-pw1').value, p2 = document.getElementById('gp-pw2').value, msg = document.getElementById('gp-msg');
+      if(p1.length < 6){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร'; return; }
+      if(p1 !== p2){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+      save.disabled = true; msg.style.color = '#676B85'; msg.textContent = 'กำลังบันทึก...';
+      try{ await GeccDB.changeMyPassword(p1); msg.style.color = '#0b6b4a'; msg.textContent = '✓ เปลี่ยนรหัสผ่านแล้ว ใช้รหัสใหม่ในการล็อกอินครั้งถัดไป'; document.getElementById('gp-pw1').value = ''; document.getElementById('gp-pw2').value = ''; }
+      catch(e){ msg.style.color = '#b42318'; msg.textContent = 'เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (e && e.message || e); }
+      save.disabled = false;
+    };
+    if(out) out.onclick = function(){ GeccDB.signOut().then(function(){ location.href = 'index.html'; }); };
+  }
+  chip.onclick = function(ev){ ev.stopPropagation(); if(!pop.classList.contains('open')) draw(); pop.classList.toggle('open'); };
+  document.addEventListener('click', function(ev){ if(!wrap.contains(ev.target)) pop.classList.remove('open'); });
+  paint();
+  GeccDB.ready.then(paint, paint);
+}
+if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded', mountChip);
+
+})();
+
+</script>
+<!--GECC_BACKEND_END-->
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="brand-dot"></span><span class="brand-label">SMART RAIL · GECC PLATFORM</span></div>
+  <div class="nav-tabs">
+    <a class="nav-tab" href="gecc-dashboard.html">ภาพรวมประเทศ</a>
+    <a class="nav-tab" href="gecc-station.html">รายสถานี</a>
+    <a class="nav-tab" href="gecc-audit.html">ตรวจประเมิน</a>
+    <a class="nav-tab" href="gecc-feedback.html">ข้อร้องเรียน</a>
+    <a class="nav-tab" href="gecc-satisfaction.html">ความพึงพอใจ</a>
+    <a class="nav-tab" href="gecc-report.html">รายงาน</a>
+    <a class="nav-tab" href="gecc-innovation.html">นวัตกรรม</a>
+    <a class="nav-tab" href="gecc-notifications.html">แจ้งเตือน<span class="notif-badge"></span></a>
+    <a class="nav-tab" href="gecc-users.html">ผู้ใช้งาน</a>
+    <a class="nav-tab" href="gecc-forecast.html">พยากรณ์</a>
+    <a class="nav-tab" href="gecc-activity-log.html">ประวัติ</a>
+    <a class="nav-tab" href="gecc-calendar.html">ปฏิทิน</a>
+    <a class="nav-tab active" href="gecc-plan.html">แผนงาน</a>
+  </div>
+  <div class="user-chip">
+    <button class="search-trigger" onclick="openSearch()" title="ค้นหา (Ctrl+K)">🔍</button>
+    <div class="avatar">ก</div>
+    <a class="logout-link" href="index.html">ออกจากระบบ</a>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-head">
+    <h1>แผนงาน</h1>
+    <p>แผนงานรูปแบบแผนภูมิแกนต์ (Gantt) — งาน · ช่วงวันที่ · แถบเวลาตามเดือน/ปี พร้อมความคืบหน้าและเหตุการณ์สำคัญ</p>
+    <p class="src-note" id="plan-scope"></p>
+  </div>
+  <div class="layout" id="layout">
+    <div class="directory" id="directory">
+      <div class="hq-box" id="hq-box" onclick="selectOwner('HQ')"><div class="hq-t">📌 แผนของเจ้าหน้าที่ (ส่วนกลาง)</div><div class="hq-s" id="hq-sub"></div></div>
+      <div class="search-box"><input type="text" id="dir-search" placeholder="ค้นหาชื่อ / รหัส / ชื่อย่อสถานี..." oninput="filterList(this.value)" autocomplete="off"></div>
+      <div class="line-chips" id="line-chips"></div>
+      <div class="dir-count" id="dir-count"></div>
+      <div class="dir-list" id="dir-list"></div>
+      <div class="dir-pager">
+        <button id="pg-prev" onclick="pageMove(-1)">‹ ก่อนหน้า</button>
+        <div class="pg-info" id="pg-info"></div>
+        <button id="pg-next" onclick="pageMove(1)">ถัดไป 10 ›</button>
+      </div>
+    </div>
+    <div class="profile" id="profile"></div>
+  </div>
+</div>
+<div class="cs-ov" id="pl-ov" style="display:none" onclick="if(event.target===this) closeNew()">
+  <div class="cs-modal" style="max-width:520px">
+    <h2>สร้างแผนงานใหม่</h2>
+    <p class="sub" id="pl-new-for"></p>
+    <div class="cs-grid">
+      <div class="full"><label>ชื่อแผนงาน *</label><input id="pl-new-title" placeholder="เช่น แผนปรับปรุงสถานีตามเกณฑ์ GECC ปี 2570"></div>
+      <div class="full"><label>เริ่มต้นจาก</label>
+        <select id="pl-new-tpl">
+          <option value="gecc">ตัวอย่างแผนปรับปรุงสถานี GECC (มีงานตัวอย่าง)</option>
+          <option value="image">ตัวอย่างตามภาพ (งานก่อสร้าง 30 เดือน)</option>
+          <option value="blank">แผนเปล่า</option>
+        </select></div>
+    </div>
+    <div class="cs-err" id="pl-new-err"></div>
+    <div class="cs-act"><button onclick="closeNew()">ยกเลิก</button><button class="pri" id="pl-new-ok" onclick="createPlanFromForm()">สร้างแผน</button></div>
+  </div>
+</div>
+
+
+<div class="search-overlay" id="search-overlay" onclick="if(event.target===this) closeSearch()">
+  <div class="search-modal">
+    <div class="search-input-row">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="ค้นหาสถานี, ผู้ใช้งาน, หรือหน้าเมนู..." oninput="runSearch(this.value)">
+      <span class="search-esc">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<div class="quick-nav" id="quick-nav">
+  <div class="qn-panel" id="qn-panel">
+    <div class="qn-theme-row">
+      <span>โหมดกลางคืน</span>
+      <button class="dn-toggle" id="qn-switch" onclick="toggleTheme()" aria-label="สลับโหมดกลางวัน/กลางคืน">
+        <span class="dn-star dn-star-1"></span>
+        <span class="dn-star dn-star-2"></span>
+        <span class="dn-star dn-star-3"></span>
+        <span class="dn-cloud"></span>
+        <span class="dn-thumb"></span>
+      </button>
+    </div>
+    <div class="qn-divider"></div>
+      <a class="qn-link" href="index.html">🔑 เข้าสู่ระบบ</a>
+      <a class="qn-link" href="gecc-dashboard.html">📊 ภาพรวมประเทศ</a>
+      <a class="qn-link" href="gecc-station.html">🚉 รายสถานี</a>
+      <a class="qn-link" href="gecc-audit.html">📋 ตรวจประเมิน</a>
+      <a class="qn-link" href="gecc-feedback.html">💬 ข้อร้องเรียน</a>
+      <a class="qn-link" href="gecc-satisfaction.html">⭐ ความพึงพอใจ</a>
+      <a class="qn-link" href="gecc-report.html">🧾 รายงาน</a>
+      <a class="qn-link" href="gecc-innovation.html">✨ นวัตกรรม</a>
+      <a class="qn-link" href="gecc-notifications.html">🔔 แจ้งเตือน<span class="notif-badge"></span></a>
+      <a class="qn-link" href="gecc-users.html">👤 ผู้ใช้งาน</a>
+      <a class="qn-link" href="gecc-forecast.html">🔮 พยากรณ์</a>
+      <a class="qn-link" href="gecc-activity-log.html">🕒 ประวัติ</a>
+      <a class="qn-link" href="gecc-calendar.html">📅 ปฏิทิน</a>
+      <a class="qn-link active" href="gecc-plan.html">🗂️ แผนงาน</a>
+      <div class="qn-divider"></div>
+      <a class="qn-link qn-logout" href="index.html">⏻ ออกจากระบบ</a>
+  </div>
+  <button class="qn-fab" id="qn-fab" onclick="toggleQuickNav()" title="เมนู">☰</button>
+</div>
+
+<script>
+function toggleQuickNav(){ document.getElementById('qn-panel').classList.toggle('open'); }
+function toggleTheme(){
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  try{ localStorage.setItem('gecc-theme', isDark ? 'light' : 'dark'); }catch(e){}
+}
+document.addEventListener('click', function(e){
+  const nav = document.getElementById('quick-nav');
+  if(nav && !nav.contains(e.target)){ document.getElementById('qn-panel').classList.remove('open'); }
+});
+</script>
+
+<script>
+(function(){
+  var GECC_NOTIF_IDS = ['n1','n2','n3','n4','n5','n6'];
+  var read = [];
+  try{ read = JSON.parse(localStorage.getItem('gecc-notif-read') || '[]'); }catch(e){}
+  var unread = GECC_NOTIF_IDS.filter(function(id){ return read.indexOf(id) === -1; }).length;
+  document.querySelectorAll('.notif-badge').forEach(function(b){
+    if(unread > 0){ b.textContent = unread; b.style.display = 'inline-flex'; }
+    else{ b.style.display = 'none'; }
+  });
+})();
+</script>
+<script>
+(function(){
+  var role = null;
+  try{ role = localStorage.getItem('gecc-role'); }catch(e){}
+  if(role === 'staff'){
+    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"]').forEach(function(a){
+      a.classList.add('nav-restricted');
+      a.setAttribute('title', 'ต้องใช้สิทธิ์คณะกรรมการ/ผู้บริหาร');
+    });
+  }
+})();
+</script>
+<script>
+const SEARCH_PAGES = [
+  { label:'ภาพรวมประเทศ', sub:'แดชบอร์ดสรุประดับประเทศ', href:'gecc-dashboard.html', icon:'📊', restricted:true },
+  { label:'รายสถานี', sub:'ค้นหาและดูโปรไฟล์สถานี', href:'gecc-station.html', icon:'🚉', restricted:false },
+  { label:'ตรวจประเมิน', sub:'เช็กลิสต์และหลักฐาน GECC', href:'gecc-audit.html', icon:'📋', restricted:false },
+  { label:'ข้อร้องเรียน', sub:'รับเรื่องและติดตามสถานะ', href:'gecc-feedback.html', icon:'💬', restricted:false },
+  { label:'ความพึงพอใจ', sub:'คะแนนประเมินและ QR Code ประจำสถานี', href:'gecc-satisfaction.html', icon:'⭐', restricted:false },
+  { label:'รายงาน', sub:'สร้างรายงาน PDF อัตโนมัติ', href:'gecc-report.html', icon:'🧾', restricted:false },
+  { label:'นวัตกรรม', sub:'ตู้แปลภาษาและ AR', href:'gecc-innovation.html', icon:'✨', restricted:false },
+  { label:'แจ้งเตือน', sub:'ศูนย์รวมการแจ้งเตือน', href:'gecc-notifications.html', icon:'🔔', restricted:false },
+  { label:'ผู้ใช้งาน', sub:'จัดการบัญชีและสิทธิ์', href:'gecc-users.html', icon:'👤', restricted:true },
+  { label:'พยากรณ์', sub:'วิเคราะห์เชิงคาดการณ์', href:'gecc-forecast.html', icon:'🔮', restricted:true },
+  { label:'ประวัติ', sub:'บันทึกการใช้งานระบบ', href:'gecc-activity-log.html', icon:'🕒', restricted:true },
+  { label:'ปฏิทิน', sub:'ตารางตรวจประเมิน', href:'gecc-calendar.html', icon:'📅', restricted:true },
+  { label:'แผนงาน', sub:'แผนภูมิแกนต์ แผนงานของสถานีและเจ้าหน้าที่', href:'gecc-plan.html', icon:'🗂️', restricted:false },
+];
+
+const SEARCH_STATIONS = [
+  { label:'สถานีกรุงเทพ (หัวลำโพง)', sub:'BKK-004 · ศูนย์กลาง', id:'BKK-004' },
+  { label:'สถานีอยุธยา', sub:'AYA-011 · สายเหนือ', id:'AYA-011' },
+  { label:'สถานีพิษณุโลก', sub:'PLK-018 · สายเหนือ', id:'PLK-018' },
+  { label:'สถานีนครราชสีมา', sub:'NMA-022 · สายอีสาน', id:'NMA-022' },
+  { label:'สถานีอุบลราชธานี', sub:'UBN-030 · สายอีสาน', id:'UBN-030' },
+  { label:'สถานีเพชรบุรี', sub:'PBI-014 · สายใต้', id:'PBI-014' },
+  { label:'สถานีสุราษฎร์ธานี', sub:'SRT-027 · สายใต้', id:'SRT-027' },
+  { label:'สถานีหาดใหญ่', sub:'HDY-033 · สายใต้', id:'HDY-033' },
+];
+
+const SEARCH_USERS = [
+  { label:'สมชาย ใจดี', sub:'เจ้าหน้าที่สถานี · BKK-004' },
+  { label:'กรรณิการ์ ตรวจสอบดี', sub:'คณะกรรมการ/ผู้บริหาร' },
+  { label:'วิภา สถานีใต้', sub:'เจ้าหน้าที่สถานี · HDY-033' },
+  { label:'ประยุทธ อีสานรุ่ง', sub:'เจ้าหน้าที่สถานี · NMA-022 (ถูกระงับ)' },
+  { label:'อรุณี ผู้บริหารเขต', sub:'คณะกรรมการ/ผู้บริหาร' },
+  { label:'ธนกร อยุธยาเก่า', sub:'เจ้าหน้าที่สถานี · AYA-011' },
+  { label:'มานพ เพชรใต้', sub:'เจ้าหน้าที่สถานี · PBI-014 (ถูกระงับ)' },
+];
+
+function getGeccRole(){ try{ return localStorage.getItem('gecc-role'); }catch(e){ return null; } }
+function getGeccStationCode(){ try{ return localStorage.getItem('gecc-station-code'); }catch(e){ return null; } }
+
+function openSearch(){
+  const overlay = document.getElementById('search-overlay');
+  overlay.classList.add('open');
+  const input = document.getElementById('search-input');
+  input.value = '';
+  runSearch('');
+  setTimeout(() => input.focus(), 30);
+}
+function closeSearch(){
+  document.getElementById('search-overlay').classList.remove('open');
+}
+
+function runSearch(query){
+  const q = query.trim().toLowerCase();
+  const role = getGeccRole();
+  const stationCode = getGeccStationCode();
+  const resultsEl = document.getElementById('search-results');
+
+  let pages = SEARCH_PAGES.filter(p => !(role === 'staff' && p.restricted));
+  let stations = SEARCH_STATIONS.filter(s => role !== 'staff' || s.id === stationCode);
+  let users = role === 'staff' ? [] : SEARCH_USERS;
+
+  if(q){
+    pages = pages.filter(p => p.label.toLowerCase().includes(q));
+    stations = stations.filter(s => s.label.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+    users = users.filter(u => u.label.toLowerCase().includes(q));
+  }
+
+  let html = '';
+  if(pages.length){
+    html += '<div class="search-group-label">หน้าเมนู</div>';
+    html += pages.map(p => '<a class="search-item" href="' + p.href + '"><span class="search-item-icon">' + p.icon + '</span><span class="search-item-text"><div class="main">' + p.label + '</div><div class="sub">' + p.sub + '</div></span></a>').join('');
+  }
+  if(stations.length){
+    html += '<div class="search-group-label">สถานี</div>';
+    html += stations.map(s => '<a class="search-item" href="gecc-station.html?id=' + s.id + '"><span class="search-item-icon">🚉</span><span class="search-item-text"><div class="main">' + s.label + '</div><div class="sub">' + s.sub + '</div></span></a>').join('');
+  }
+  if(users.length){
+    html += '<div class="search-group-label">ผู้ใช้งาน</div>';
+    html += users.map(u => '<a class="search-item" href="gecc-users.html"><span class="search-item-icon">👤</span><span class="search-item-text"><div class="main">' + u.label + '</div><div class="sub">' + u.sub + '</div></span></a>').join('');
+  }
+  if(!html){
+    html = '<div class="search-empty">ไม่พบผลลัพธ์ที่ตรงกับ "' + query + '"</div>';
+  }
+  resultsEl.innerHTML = html;
+}
+
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+    e.preventDefault();
+    openSearch();
+  } else if(e.key === 'Escape'){
+    closeSearch();
+  }
+});
+</script>
+
+<script>
+// ===================== Plan (Gantt) page =====================
+const STATION_DATA = [
+["1001","กรุงเทพ","Bangkok","กท.","BKK",1,0.0,"กท.",[0,2],""],
+["1004","สามเสน","Sam Sen","สส.","SAM",3,4.8,"กท.",[0],""],
+["1007","ชุมทางบางซื่อ","Bang Sue Junction","บซ.","BSJ",1,7.83,"กท.",[0,3],""],
+["1000","สถานีกลางกรุงเทพอภิวัฒน์","Krung Thep Aphiwat Central Terminal","กภ.","KTW",0,7.82,"กท.",[0],""],
+["1011","บางเขน","Bang Khen","บข.","BKH",4,13.0,"กท.",[0],""],
+["1015","หลักสี่","Lak Si","ลส.","LKS",4,17.57,"กท.",[0],""],
+["1017","ดอนเมือง","Don Mueang","ดม.","DMU",1,22.21,"กท.",[0],""],
+["1021","รังสิต","Rangsit","รต.","RSI",1,29.75,"กท.",[0],""],
+["1022","เชียงราก","Chiang Rak","ชร.","CHR",3,37.47,"กท.",[0],""],
+["1024","เชียงรากน้อย","Chiang Rak Noi","ชน.","CRN",3,46.01,"กท.",[0],""],
+["1026","คลองพุทรา","Khlong Phutsa","พซ.","KPS",4,51.88,"กท.",[0],""],
+["1028","บางปะอิน","Bang Pa-in","บอ.","BPI",2,58.0,"กท.",[0],""],
+["1029","บ้านโพ","Ban Pho","บพ.","BPH",4,62.75,"กท.",[0],""],
+["1031","อยุธยา","Ayutthaya","อย.","AYY",1,71.07,"กท.",[0],""],
+["1032","บ้านม้า","Ban Ma","มา.","BAA",4,74.69,"กท.",[0],""],
+["1033","มาบพระจันทร์","Map Phra Chan","บจ.","MPC",4,78.98,"กท.",[0],""],
+["1035","พระแก้ว","Phra Kaeo","พก.","PHK",4,85.44,"กท.",[0],""],
+["1036","ชุมทางบ้านภาชี","Ban Phachi Junction","ภช.","BPJ",1,89.95,"กท.",[0,1],""],
+["1037","หนองวิวัฒน์","Nong Wiwat","วิ.","NGW",4,96.44,"กท.",[0],""],
+["1039","ท่าเรือ","Tha Ruea","ทร.","THR",2,102.73,"กท.",[0],""],
+["1041","บ้านหมอ","Ban Mo","มอ.","BMO",2,108.78,"กท.",[0],""],
+["1045","หนองโดน","Nong Don","โด.","NDO",3,116.56,"กท.",[0],""],
+["1047","บ้านกลับ","Ban Klap","บก.","BKP",4,121.72,"กท.",[0],""],
+["1048","บ้านป่าหวาย","Ban Pa Wai","ปว.","BPW",4,127.44,"กท.",[0],""],
+["1050","ลพบุรี","Lop Buri","ลบ.","LBR",1,132.81,"กท.",[0],""],
+["1051","ท่าแค","Tha Khae","ทแ.","THK",4,137.51,"กท.",[0],""],
+["1053","โคกกะเทียม","Khok Kathiam","คท.","KKT",4,144.38,"กท.",[0],""],
+["1055","หนองเต่า","Nong Tao","นต.","NGT",4,150.08,"กท.",[0],""],
+["1056","หนองทรายขาว","Nong Sai Khao","ซข.","NSK",4,154.93,"กท.",[0],""],
+["1058","บ้านหมี่","Ban Mi","บม.","BAM",2,161.22,"กท.",[0],""],
+["1061","จันเสน","Chan Sen","จส.","CHS",3,173.86,"กท.",[0],""],
+["1063","ช่องแค","Chong Khae","ชค.","CHK",3,180.2,"กท.",[0],""],
+["1066","โพนทอง","Phon Thong","โพ.","POT",3,188.65,"กท.",[0],""],
+["1067","บ้านตาคลี","Ban Takhli","ตล.","BTK",2,193.01,"กท.",[0],""],
+["1069","ดงมะกุ","Dong Maku","ดง.","DMK",4,198.8,"กท.",[0],""],
+["1070","หัวหวาย","Hua Wai","หว.","HUW",4,204.06,"กท.",[0],""],
+["1072","หนองโพ","Nong Pho","นพ.","NGP",3,211.44,"กท.",[0],""],
+["1074","หัวงิ้ว","Hua Ngio","หง.","HNG",4,217.22,"กท.",[0],""],
+["1076","เนินมะกอก","Noen Makok","มก.","NMA",3,224.81,"กท.",[0],""],
+["1079","เขาทอง","Khao Thong","ขท.","KTH",4,235.49,"กท.",[0],""],
+["1082","นครสวรรค์","Nakhon Sawan","นว.","NKS",1,245.78,"กท.",[0],""],
+["1083","ปากน้ำโพ","Pak Nam Pho","ปพ.","PNP",2,250.56,"กท.",[0],""],
+["1226","บึงบอระเพ็ด","Bueng Boraphet","เพ.","BBP",4,257.15,"กท.",[0],""],
+["1084","ทับกฤช","Thap Krit","ทก.","TKT",3,263.68,"กท.",[0],""],
+["1086","คลองปลากด","Khlong Pla Kot","ปก.","KPK",3,270.87,"กท.",[0],""],
+["1088","ชุมแสง","Chum Saeng","ชส.","CMS",2,280.29,"กท.",[0],""],
+["1091","วังกร่าง","Wang Krang","กา.","WAK",4,290.24,"กท.",[0],""],
+["1093","บางมูลนาก","Bang Mun Nak","นา.","BMN",2,297.03,"กท.",[0],""],
+["1095","หอไกร","Ho Krai","ไก.","HOK",4,303.5,"กท.",[0],""],
+["1097","ดงตะขบ","Dong Takhop","ดข.","DTK",4,309.87,"กท.",[0],""],
+["1099","ตะพานหิน","Taphan Hin","ตห.","TPH",2,319.0,"กท.",[0],""],
+["1101","ห้วยเกตุ","Huai Ket","ยต.","HKE",4,324.91,"กท.",[0],""],
+["1103","หัวดง","Hua Dong","หด.","HUD",3,332.6,"กท.",[0],""],
+["1105","วังกรด","Wang Krot","วร.","WKT",3,339.36,"กท.",[0],""],
+["1107","พิจิตร","Phichit","พจ.","PIC",1,346.79,"กท.",[0],""],
+["1109","ท่าฬ่อ","Tha Lo","ทฬ.","THL",3,354.26,"กท.",[0],""],
+["1111","บางกระทุ่ม","Bang Krathum","ทม.","BKT",2,362.25,"กท.",[0],""],
+["1112","แม่เทียบ","Mae Thiap","แท.","MAT",4,366.21,"กท.",[0],""],
+["1114","บ้านใหม่","Ban Mai","บห.","BMA",3,375.31,"กท.",[0],""],
+["1116","บึงพระ","Bueng Phra","บะ.","BUP",2,381.87,"กท.",[0],""],
+["1118","พิษณุโลก","Phitsanulok","พล.","PSL",1,389.28,"กท.",[0],""],
+["1119","บ้านเต็งหนาม","Ban Teng Nam","เห.","BTN",3,393.75,"กท.",[0],""],
+["1121","บ้านตูม","Ban Tum","ตม.","BTU",4,400.05,"กท.",[0],""],
+["1122","แควน้อย","Khwae Noi","คน.","KWN",4,405.31,"กท.",[0],""],
+["1125","พรหมพิราม","Phrom Phiram","พห.","PPR",3,414.5,"กท.",[0],""],
+["1127","หนองตม","Nong Tom","หต.","NOO",3,423.2,"กท.",[0],""],
+["1130","บ้านบุ่ง","Ban Bung","บง.","BBU",4,432.75,"กท.",[0],""],
+["1131","บ้านโคน","Ban Khon","บค.","BKN",4,437.41,"กท.",[0],""],
+["1134","พิชัย","Phichai","พย.","PCH",3,447.55,"กท.",[0],""],
+["1136","ไร่อ้อย","Rai Oi","รอ.","ROI",4,453.98,"กท.",[0],""],
+["1137","ชุมทางบ้านดารา","Ban Dara Junction","ดร.","BDJ",3,458.31,"กท.",[0],""],
+["1144","ท่าสัก","Tha Sak","าส.","THS",3,461.8,"กท.",[0],""],
+["1146","ตรอน","Tron","ตอ.","TON",3,469.86,"กท.",[0],""],
+["1148","วังกะพี้","Wang Kaphi","วก.","WKP",4,476.82,"กท.",[0],""],
+["1150","อุตรดิตถ์","Uttaradit","อด.","UTD",1,485.17,"กท.",[0],""],
+["1151","ศิลาอาสน์","Sila At","ศล.","SLA",1,487.52,"กท.",[0],""],
+["1154","บ้านด่าน","Ban Dan","บด.","BDA",4,497.56,"กท.",[0],""],
+["1157","ปางต้นผึ้ง","Pang Ton Phueng","ปต.","PTP",4,509.36,"กท.",[0],""],
+["1160","ห้วยไร่","Huai Rai","หา.","HUR",4,521.48,"กท.",[0],""],
+["1164","เด่นชัย","Den Chai","ดช.","DCH",1,533.94,"กท.",[0],""],
+["1165","ปากปาน","Pak Pan","ปา.","PPA",4,538.43,"กท.",[0],""],
+["1167","แก่งหลวง","Kaeng Luang","กล.","KAL",3,546.94,"กท.",[0],""],
+["1172","บ้านปิน","Ban Pin","บป.","BAP",2,563.86,"กท.",[0],""],
+["1176","ผาคัน","Pha Khan","ผน.","PKN",4,578.46,"กท.",[0],""],
+["1180","ปางป๋วย","Pang Puai","ปย.","PPU",4,591.07,"กท.",[0],""],
+["1182","แม่จาง","Mae Chang","มจ.","MCH",4,600.33,"กท.",[0],""],
+["1184","แม่เมาะ","Mae Mo","มม.","MAM",3,609.16,"กท.",[0],""],
+["1187","ศาลาผาลาด","Sala Pha Lat","ผล.","SPL",4,622.2,"กท.",[0],""],
+["1189","แม่ทะ","Mae Tha","มท.","MTH",3,628.45,"กท.",[0],""],
+["1192","หนองวัวเฒ่า","Nong Wua Thao","วถ.","NOW",3,637.14,"กท.",[0],""],
+["1193","นครลำปาง","Nakhon Lampang","ลป.","NKL",1,642.29,"กท.",[0],""],
+["1196","ห้างฉัตร","Hang Chat","หฉ.","HGC",3,654.85,"กท.",[0],""],
+["1198","ปางม่วง","Pang Muang","ปม.","PAM",4,660.98,"กท.",[0],""],
+["1201","แม่ตานน้อย","Mae Tan Noi","มต.","MTN",3,671.08,"กท.",[0],""],
+["1204","ขุนตาน","Khun Tan","ขน.","KHT",3,683.14,"กท.",[0],""],
+["1206","ทาชมภู","Tha Chomphu","าช.","TCP",3,691.89,"กท.",[0],""],
+["1208","ศาลาแม่ทา","Sala Mae Tha","ลท.","SMT",3,700.68,"กท.",[0],""],
+["1212","หนองหล่ม","Nong Lom","งล.","NOL",3,713.01,"กท.",[0],""],
+["1216","ลำพูน","Lamphun","ลพ.","LMP",2,729.21,"กท.",[0],""],
+["1218","ป่าเส้า","Pa Sao","ปส.","PSO",4,734.64,"กท.",[0],""],
+["1220","สารภี","Saraphi","ภี.","SRP",3,742.78,"กท.",[0],""],
+["1222","เชียงใหม่","Chiang Mai","ชม.","CGM",1,751.42,"กท.",[0],""],
+["1139","คลองมะพลับ","Khlong Maphlap","มป.","KML",4,470.27,"กท.",[0],"ชุมทางบ้านดารา–สวรรคโลก"],
+["1143","สวรรคโลก","Sawankhalok","สว.","SWL",4,487.14,"กท.",[0],"ชุมทางบ้านดารา–สวรรคโลก"],
+["2001","หนองกวย","Nong Kuai","นก.","NKU",4,94.62,"กท.",[1],""],
+["2002","หนองแซง","Nong Saeng","นซ.","NSE",3,98.14,"กท.",[1],""],
+["2004","หนองสีดา","Nong Sida","นด.","NOA",4,103.29,"กท.",[1],""],
+["2005","บ้านป๊อกแป๊ก","Ban Pokpaek","ปป.","BPP",3,107.65,"กท.",[1],""],
+["2007","สระบุรี","Saraburi","ะร.","SRR",1,113.26,"กท.",[1],""],
+["2009","ชุมทางหนองบัว","Nong Bua","นบ.","NBU",3,119.24,"กท.",[1],""],
+["2011","ชุมทางแก่งคอย","Kaeng Khoi Junction","กค.","KKJ",1,125.1,"กท.",[1,2],""],
+["2082","มาบกะเบา","Map Kabao","มบ.","MKB",3,134.3,"กท.",[1],""],
+["2083","ผาเสด็จ","Pha Sadet","ผด.","PSD",3,138.95,"กท.",[1],""],
+["2084","หินลับ","Hin Lap","หล.","HIL",2,144.29,"กท.",[1],""],
+["2086","มวกเหล็ก","Muak Lek","มล.","MUL",2,152.17,"กท.",[1],""],
+["2088","กลางดง","Klang Dong","าง.","KDO",3,160.03,"กท.",[1],""],
+["2089","ปางอโศก","Pang Asok","โศ.","PAS",3,165.19,"กท.",[1],""],
+["2091","บันไดม้า","Bandai Ma","ได.","BDM",3,173.64,"กท.",[1],""],
+["2093","ปากช่อง","Pak Chong","ปช.","PAC",1,179.98,"กท.",[1],""],
+["2095","ซับม่วง","Sap Muang","ซม.","SMU",3,187.93,"กท.",[1],""],
+["2096","จันทึก","Chanthuek","จท.","CNT",4,195.58,"กท.",[1],""],
+["2097","คลองขนานจิตร","Khlong Khanan Chit","ขจ.","KKC",4,202.2,"กท.",[1],""],
+["2100","คลองไผ่","Khlong Phai","คผ.","KPH",3,206.22,"กท.",[1],""],
+["2101","ลาดบัวขาว","Lat Bua Khao","ลข.","LBK",4,209.41,"กท.",[1],""],
+["2102","บ้านใหม่สำโรง","Ban Mai Samrong","สำ.","BMS",4,214.9,"กท.",[1],""],
+["2103","หนองน้ำขุ่น","Nong Nam Khun","นข.","NGK",4,218.27,"กท.",[1],""],
+["2105","สีคิ้ว","Sikhio","สค.","SKI",2,223.79,"กท.",[1],""],
+["2107","สูงเนิน","Sung Noen","สน.","SNN",3,233.87,"กท.",[1],""],
+["2109","กุดจิก","Kut Chik","กจ.","KCK",3,241.15,"กท.",[1],""],
+["2111","โคกกรวด","Khok Kruat","คก.","KKU",4,249.94,"กท.",[1],""],
+["2113","ภูเขาลาด","Phukhao Lat","ขล.","PKL",4,257.44,"กท.",[1],""],
+["2114","นครราชสีมา","Nakhon Ratchasima","รส.","NRS",1,263.65,"กท.",[1],""],
+["2115","ชุมทางถนนจิระ","Thanon Chira Junction","จร.","TNJ",1,266.28,"กท.",[1],""],
+["2211","บ้านพะเนา","Ban Phanao","พเ.","BPN",3,276.35,"กท.",[1],""],
+["2213","ท่าช้าง","Tha Chang","ชา.","TCH",3,285.4,"กท.",[1],""],
+["2215","หนองมโนรมย์","Nong Manorom","มโ.","NOM",4,293.26,"กท.",[1],""],
+["2217","จักราช","Chakkarat","จช.","CKR",2,300.15,"กท.",[1],""],
+["2220","บ้านหินโคน","Ban Hin Khon","หโ.","BHK",4,309.75,"กท.",[1],""],
+["2222","หินดาษ","Hin Dat","ดา.","HID",3,316.9,"กท.",[1],""],
+["2224","ห้วยแถลง","Huai Thalaeng","ถล.","HTL",2,325.65,"กท.",[1],""],
+["2227","หนองกระทิง","Nong Krathing","ทง.","NKT",4,337.5,"กท.",[1],""],
+["2229","ลำปลายมาศ","Lam Plai Mat","ลำ.","LPM",2,345.7,"กท.",[1],""],
+["2231","ทะเมนชัย","Thamenchai","มช.","TMC",3,354.85,"กท.",[1],""],
+["2233","บ้านแสลงพัน","Ban Salaengphan","งพ.","BSP",4,363.3,"กท.",[1],""],
+["2234","บ้านหนองตาด","Ban Nong Tat","ตา.","BNT",4,366.5,"กท.",[1],""],
+["2236","บุรีรัมย์","Buri Ram","รย.","BRR",1,376.02,"กท.",[1],""],
+["2239","ห้วยราช","Huai Rat","หร.","HRA",2,385.51,"กท.",[1],""],
+["2243","กระสัง","Krasang","ะส.","KSG",2,398.65,"กท.",[1],""],
+["2244","หนองเต็ง","Nong Teng","เต.","NOE",4,405.5,"กท.",[1],""],
+["2246","ลำชี","Lam Chi","ลช.","LCH",3,412.0,"กท.",[1],""],
+["2248","สุรินทร์","Surin","สร.","SUR",1,419.75,"กท.",[1],""],
+["2250","บุฤาษี","Bu Ruesi","บุ.","BRU",4,428.6,"กท.",[1],""],
+["2252","เมืองที","Mueang Thi","อท.","MUT",4,437.16,"กท.",[1],""],
+["2254","กะโดนค้อ","Kadon Kho","ดค.","KDK",4,445.5,"กท.",[1],""],
+["2256","ศีขรภูมิ","Sikhoraphum","รภ.","SKP",2,452.39,"กท.",[1],""],
+["2258","บ้านกะลัน","Ban Kalan","ลน.","BKL",4,460.25,"กท.",[1],""],
+["2261","สำโรงทาบ","Samrong Thap","สบ.","STP",2,471.0,"กท.",[1],""],
+["2264","ห้วยทับทัน","Huai Thapthan","ทท.","HTT",3,481.5,"กท.",[1],""],
+["2267","อุทุมพรพิสัย","Uthumphon Phisai","อุ.","UTP",2,494.45,"กท.",[1],""],
+["2270","บ้านเนียม","Ban Niam","บเ.","BNI",4,504.0,"กท.",[1],""],
+["2273","ศรีสะเกษ","Si Sa Ket","เก.","SSK",1,515.09,"กท.",[1],""],
+["2277","หนองแวง","Nong Waeng","อว.","NNW",4,527.19,"กท.",[1],""],
+["2279","บ้านคล้อ","Ban Khlo","าค.","BNK",4,534.2,"กท.",[1],""],
+["2281","กันทรารมย์","Kanthararom","าร.","KTR",2,542.18,"กท.",[1],""],
+["2285","ห้วยขยุง","Huai Khayung","ขย.","HKY",3,553.99,"กท.",[1],""],
+["2288","บุ่งหวาย","Bung Wai","งห.","BWI",4,566.2,"กท.",[1],""],
+["2290","อุบลราชธานี","Ubon Ratchathani","อน.","UBR",1,575.1,"กท.",[1],""],
+["2117","บ้านเกาะ","Ban Ko","กะ.","BAK",4,272.43,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2120","บ้านกระโดน","Ban Kradon","กโ.","BKD",4,284.7,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2121","หนองแมว","Nong Maeo","นง.","NNM",4,289.8,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2122","โนนสูง","Non Sung","นโ.","NSU",3,295.08,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2124","บ้านดงพลอง","Ban Dong Phlong","ดพ.","BDP",4,302.04,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2126","บ้านมะค่า","Ban Makha","มค.","BMK",4,308.21,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2128","พลสงคราม","Phon Songkhram","พค.","PSK",4,315.65,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2129","บ้านดอนใหญ่","Ban Don Yai","ดญ.","BDY",4,320.36,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2131","เมืองคง","Mueang Khong","งค.","MUK",3,326.81,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2133","โนนทองหลาง","Non Thonglang","นท.","NTL",4,335.71,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2136","ชุมทางบัวใหญ่","Bua Yai Junction","วญ.","BYJ",1,345.72,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2139","หนองบัวลาย","Nong Bua Lai","งบ.","NNB",3,357.36,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2142","หนองมะเขือ","Nong Makhuea","งอ.","NMK",4,370.04,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2144","เมืองพล","Mueang Phon","อล.","MUP",2,377.84,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2149","บ้านหัน","Ban Han","าห.","BHN",4,396.82,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2152","บ้านไผ่","Ban Phai","บผ.","PHI",2,407.72,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2156","บ้านแฮด","Ban Haet","ฮด.","BHT",4,423.6,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2160","ท่าพระ","Tha Phra","พะ.","TAP",3,439.77,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2163","ขอนแก่น","Khon Kaen","ขอ.","KHK",1,449.75,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2166","สำราญ","Samran","าญ.","SAR",4,460.71,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2170","โนนพะยอม","Non Phayom","พอ.","NPY",3,474.93,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2172","น้ำพอง","Nam Phong","อง.","NPO",2,484.21,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2174","ห้วยเสียว","Huai Siao","ยว.","HUS",4,489.95,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2177","เขาสวนกวาง","Khao Suan Kwang","สง.","KSK",3,500.51,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2181","โนนสะอาด","Non Sa-at","โอ.","NSA",3,514.45,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2183","ห้วยเกิ้ง","Huai Koeng","ยก.","HKG",3,523.4,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2186","กุมภวาปี","Kumphawapi","วป.","KWP",2,532.5,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2188","ห้วยสามพาด","Huai Sam Phat","หพ.","HSP",4,542.75,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2190","หนองตะไก้","Nong Takai","งต.","NNT",3,550.65,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2194","หนองขอนกว้าง","Nong Khon Kwang","ออ.","NKK",3,565.4,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2195","อุดรธานี","Udon Thani","รด.","UTN",1,568.84,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2201","นาพู่","Na Phu","พู.","NPU",4,593.07,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2207","นาทา","Na Tha","ยน.","NAA",4,617.84,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2209","หนองคาย","Nong Khai","นค.","NKI",1,621.1,"กท.",[1],"ชุมทางถนนจิระ–หนองคาย"],
+["2012","บ้านช่องใต้","Ban Chong Tai","ชต.","BCT",3,128.8,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2017","หินซ้อน","Hin Son","หซ.","HIS",4,147.9,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2020","แก่งเสือเต้น","Kaeng Suea Ten","แส.","KST",4,159.65,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2024","โคกสลุง","Khok Salung","คุ.","KSL",4,176.55,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2026","สุรนารายณ์","Suranarai","ะน.","SNR",4,185.8,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2033","ลำนารายณ์","Lam Narai","ลา.","LNR",3,208.8,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2038","แผ่นดินทอง","Phaendin Thong","แง.","PDT",4,226.45,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2042","โคกคลี","Khok Khli","คี.","KKI",3,240.87,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2045","ช่องสำราญ","Chong Samran","อช.","CSR",3,250.64,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2049","บ้านวะตะแบก (เทพสถิต)","Ban Watabaek (Thep Sathit)","แบ.","BWT",3,263.14,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2052","ห้วยยายจิ๋ว","Huai Yai Chio","จย.","HYC",3,273.15,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2057","บำเหน็จณรงค์","Bamnet Narong","าจ.","BNN",2,290.53,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2062","จัตุรัส","Chatturat","จต.","CTR",2,310.19,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2066","หนองฉิม","Nong Chim","ฉม.","NOC",4,322.85,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2072","บ้านเหลื่อม","Ban Luam","นเ.","BLM",3,341.18,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["2076","หนองพลวง","Nong Phluang","งว.","NNP",4,355.19,"กท.",[1],"ชุมทางแก่งคอย–ชุมทางบัวใหญ่"],
+["3001","มักกะสัน","Makkasan","มส.","MKS",2,5.17,"กท.",[2],""],
+["3009","คลองตัน","Khlong Tan","คต.","KOT",2,9.85,"กท.",[2],""],
+["3010","หัวหมาก","Hua Mak","หม.","HUM",2,15.31,"กท.",[2],""],
+["3012","บ้านทับช้าง","Ban Thap Chang","ทช.","BTC",3,20.65,"กท.",[2],""],
+["3014","ลาดกระบัง","Lat Krabang","ะบ.","LKB",3,27.17,"กท.",[2],""],
+["3015","หัวตะเข้","Hua Takhe","หข.","HTK",2,30.87,"กท.",[2],""],
+["3017","คลองหลวงแพ่ง","Khlong Luang Phaeng","คพ.","KLP",4,39.61,"กท.",[2],""],
+["3019","คลองเปรง","Khlong Preng","คป.","PRE",3,46.36,"กท.",[2],""],
+["3021","คลองบางพระ","Khlong Bang Phra","คบ.","KBP",4,53.6,"กท.",[2],""],
+["3023","ชุมทางฉะเชิงเทรา","Chachoengsao Junction","ฉท.","CHJ",1,61.0,"กท.",[2],""],
+["3055","บางน้ำเปรี้ยว","Bang Nam Priao","บย.","BGP",3,79.13,"กท.",[2],""],
+["3057","ชุมทางคลองสิบเก้า","Khlong Sip Kao Junction","สเ.","KSI",3,85.6,"กท.",[2],""],
+["3059","โยทะกา","Yothaka","ยท.","YTK",4,93.73,"กท.",[2],""],
+["3061","บ้านสร้าง","Ban Sang","สา.","BSA",2,101.51,"กท.",[2],""],
+["3064","บ้านปากพลี","Ban Pak Phli","าป.","BPA",4,115.28,"กท.",[2],""],
+["3066","ปราจีนบุรี","Prachin Buri","ปจ.","PCB",1,121.78,"กท.",[2],""],
+["3068","โคกมะกอก","Khok Makok","กอ.","KMK",4,131.0,"กท.",[2],""],
+["3070","ประจันตคาม","Prachantakham","จค.","PTK",3,137.65,"กท.",[2],""],
+["3072","บ้านดงบัง","Ban Dong Bang","ดบ.","BDB",4,146.73,"กท.",[2],""],
+["3075","กบินทร์บุรี","Kabin Buri","กบ.","KBB",2,161.26,"กท.",[2],""],
+["3078","หนองสัง","Nong Sang","อส.","NNS",4,172.71,"กท.",[2],""],
+["3083","บ้านแก้ง","Ban Kaeng","นแ.","BKE",4,190.06,"กท.",[2],""],
+["3087","สระแก้ว","Sa Kaeo","ะก.","SKA",3,205.25,"กท.",[2],""],
+["3094","วัฒนานคร","Watthana Nakhon","วค.","WTN",3,233.86,"กท.",[2],""],
+["3100","อรัญประเทศ","Aranyaprathet","อร.","ARP",2,254.5,"กท.",[2],""],
+["3130","ด่านพรมแดนบ้านคลองลึก","Ban Klong Luk Border","ลง.","BLK",4,260.23,"กท.",[2],""],
+["3118","องครักษ์","Ongkharak","อษ.","OKA",4,115.0,"กท.",[2],"ชุมทางคลองสิบเก้า–ชุมทางแก่งคอย"],
+["3120","วิหารแดง","Wihan Daeng","วแ.","WHD",4,138.4,"กท.",[2],"ชุมทางคลองสิบเก้า–ชุมทางแก่งคอย"],
+["3121","บุใหญ่","Bu Yai","ให.","BUY",4,149.0,"กท.",[2],"ชุมทางคลองสิบเก้า–ชุมทางแก่งคอย"],
+["3122","ชุมทางบ้านไผ่นาบุญ","Ban Phai Na Bun Junction","บญ.","BPB",4,162.81,"กท.",[2],"ชุมทางคลองสิบเก้า–ชุมทางแก่งคอย"],
+["3026","ดอนสีนนท์","Don Si Non","ดอ.","DSN",4,75.97,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3029","พานทอง","Phan Thong","งท.","PHT",3,91.53,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3032","ชลบุรี","Chon Buri","ชบ.","COB",1,107.79,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3034","บางพระ","Bang Phra","ระ.","PRA",4,121.31,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3036","ชุมทางศรีราชา","Si Racha Junction","ศช.","SRC",2,130.6,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3039","บางละมุง","Bang Lamung","มุ.","BGL",2,144.09,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3041","พัทยา","Pattaya","พา.","PTY",2,155.14,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3043","บ้านห้วยขวาง","Ban Huai Khwang","ยข.","BHW",3,168.34,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3045","ชุมทางเขาชีจรรย์","Khao Chi Chan Junction","ชจ.","KCC",4,180.0,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3047","บ้านพลูตาหลวง","Ban Phlu Ta Luang","พต.","PTG",4,184.03,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3048","อู่ตะเภา","Utaphao","อภ.","UTA",4,188.94,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3049","จุกเสม็ด","Chuk Samet","จเ.","CAM",4,195.6,"กท.",[2],"ชุมทางฉะเชิงเทรา–บ้านพลูตาหลวง"],
+["3110","บ้านฉาง","Ban Chang","บฉ.","BNC",4,192.25,"กท.",[2],"ชุมทางเขาชีจรรย์–มาบตาพุด"],
+["3115","มาบตาพุด","Map Ta Phut","าพ.","MTP",3,200.48,"กท.",[2],"ชุมทางเขาชีจรรย์–มาบตาพุด"],
+["3002","แม่น้ำ","Mae Nam","มน.","MAN",3,9.87,"กท.",[2],"มักกะสัน–แม่น้ำ"],
+["4005","บางบำหรุ","Bang Bamru","บำ.","BGB",4,17.96,"กท.",[3],""],
+["4004","ชุมทางตลิ่งชัน","Taling Chan Junction","ตช.","TCJ",2,22.31,"กท.",[3],""],
+["4002","ธนบุรี","Thon Buri","ธบ.","TBR",1,0.87,"ธบ.",[3],""],
+["4008","ศาลาธรรมสพน์","Sala Thammasop","ทพ.","STS",3,14.05,"ธบ.",[3],""],
+["4009","ศาลายา","Salaya","ลย.","SLY",2,19.06,"ธบ.",[3],""],
+["4010","วัดสุวรรณ","Wat Suwan","สุ.","WSW",3,23.46,"ธบ.",[3],""],
+["4012","วัดงิ้วราย","Wat Ngio Rai","งร.","WRI",3,30.8,"ธบ.",[3],""],
+["4013","นครชัยศรี","Nakhon Chai Si","รช.","NCS",3,35.13,"ธบ.",[3],""],
+["4014","ท่าแฉลบ","Tha Chalaep","ฉล.","TCL",3,40.02,"ธบ.",[3],""],
+["4015","ต้นสำโรง","Ton Samrong","โร.","TSR",3,44.68,"ธบ.",[3],""],
+["4016","นครปฐม","Nakhon Pathom","คฐ.","NPT",1,48.12,"ธบ.",[3],""],
+["4018","โพรงมะเดื่อ","Phrong Maduea","พด.","PMD",3,55.36,"ธบ.",[3],""],
+["4019","คลองบางตาล","Khlong Bang Tan","บา.","KBT",3,59.03,"ธบ.",[3],""],
+["4020","ชุมทางหนองปลาดุก","Nong Pla Duk Junction","ปด.","NPJ",2,64.19,"ธบ.",[3],""],
+["4079","บ้านโป่ง","Ban Pong","โป.","BAG",2,68.22,"ธบ.",[3],""],
+["4081","นครชุมน์","Nakhon Chum","นช.","NCH",4,73.69,"ธบ.",[3],""],
+["4082","คลองตาคด","Khlong Ta Khot","ตค.","KTK",4,77.22,"ธบ.",[3],""],
+["4083","โพธาราม","Photharam","พร.","PTR",2,81.8,"ธบ.",[3],""],
+["4085","เจ็ดเสมียน","Chet Samian","จม.","CSM",3,89.13,"ธบ.",[3],""],
+["4087","บ้านกล้วย","Ban Kluai","าก.","BKI",4,94.64,"ธบ.",[3],""],
+["4089","ราชบุรี","Ratchaburi","รร.","RBR",1,101.31,"ธบ.",[3],""],
+["4090","บ้านคูบัว","Ban Khu Bua","บบ.","BKB",4,105.46,"ธบ.",[3],""],
+["4091","บ่อตะคร้อ","Bo Takhro","บร.","BOT",4,111.24,"ธบ.",[3],""],
+["4093","ปากท่อ","Pak Tho","ปท.","PTO",3,118.62,"ธบ.",[3],""],
+["4095","บางเค็ม","Bang Khem","งเ.","BGK",4,127.18,"ธบ.",[3],""],
+["4097","เขาย้อย","Khao Yoi","เข.","KYO",3,133.69,"ธบ.",[3],""],
+["4098","หนองปลาไหล","Nong Pla Lai","ปล.","NPL",4,139.49,"ธบ.",[3],""],
+["4099","บางจาก","Bang Chak","จก.","BGC",4,143.9,"ธบ.",[3],""],
+["4101","เพชรบุรี","Phetchaburi","พบ.","PBR",1,150.6,"ธบ.",[3],""],
+["4104","เขาทโมน","Khao Thamon","โม.","KTM",4,160.34,"ธบ.",[3],""],
+["4105","หนองไม้เหลือง","Nong Mai Lueang","นม.","NML",4,164.21,"ธบ.",[3],""],
+["4107","หนองจอก","Nong Chok","หจ.","NNC",3,169.9,"ธบ.",[3],""],
+["4108","หนองศาลา","Nong Sala","งา.","NOS",4,175.36,"ธบ.",[3],""],
+["4111","ชะอำ","Cha-am","ชอ.","CHA",2,187.06,"ธบ.",[3],""],
+["4114","ห้วยทรายเหนือ","Huai Sai Nuea","ซน.","HSN",4,197.86,"ธบ.",[3],""],
+["4115","ห้วยทรายใต้","Huai Sai Tai","ซใ.","HST",3,201.64,"ธบ.",[3],""],
+["4118","หัวหิน","Hua Hin","หห.","HHI",1,212.99,"ธบ.",[3],""],
+["4119","หนองแก","Nong Kae","นอ.","NKA",4,216.96,"ธบ.",[3],""],
+["4120","สวนสนประดิพัทธ์","Suan Son Pradiphat","สป.","SSP",4,220.81,"ธบ.",[3],""],
+["4121","เขาเต่า","Khao Tao","ขต.","KTO",3,225.34,"ธบ.",[3],""],
+["4123","วังก์พง","Wang Phong","วพ.","WPO",3,233.08,"ธบ.",[3],""],
+["4124","ปราณบุรี","Pran Buri","ปน.","PAB",3,235.86,"ธบ.",[3],""],
+["4126","หนองคาง","Nong Khang","อค.","NKH",4,246.93,"ธบ.",[3],""],
+["4128","สามร้อยยอด","Sam Roi Yot","สย.","SRY",3,254.97,"ธบ.",[3],""],
+["4130","สามกระทาย","Sam Krathai","สท.","SKT",4,260.91,"ธบ.",[3],""],
+["4133","กุยบุรี","Kui Buri","กย.","KBR",3,271.27,"ธบ.",[3],""],
+["4135","บ่อนอก","Bo Nok","บน.","BON",4,278.85,"ธบ.",[3],""],
+["4138","ทุ่งมะเม่า","Thung Mamao","มเ.","TMM",4,288.88,"ธบ.",[3],""],
+["4140","คั่นกระได","Khan Kradai","กด.","KKD",4,294.76,"ธบ.",[3],""],
+["4142","ประจวบคีรีขันธ์","Prachuap Khiri Khan","จข.","PKK",1,302.33,"ธบ.",[3],""],
+["4146","วังด้วน","Wang Duan","วด.","WDN",4,318.22,"ธบ.",[3],""],
+["4149","ห้วยยาง","Huai Yang","หย.","HUY",3,329.07,"ธบ.",[3],""],
+["4153","ทับสะแก","Thap Sakae","สก.","TSK",2,342.06,"ธบ.",[3],""],
+["4158","บ้านกรูด","Ban Krut","กร.","BUT",3,360.53,"ธบ.",[3],""],
+["4161","นาผักขวง","Na Phak Khuang","ผข.","NPK",4,371.04,"ธบ.",[3],""],
+["4163","บางสะพานใหญ่","Bang Saphan Yai","พญ.","BSY",2,376.52,"ธบ.",[3],""],
+["4165","ชะม่วง","Chamuang","ชว.","CMU",4,385.92,"ธบ.",[3],""],
+["4167","บางสะพานน้อย","Bang Saphan Noi","พน.","BSN",2,392.66,"ธบ.",[3],""],
+["4169","ห้วยสัก","Huai Sak","ยส.","HAS",3,399.92,"ธบ.",[3],""],
+["4172","เขาไชยราช","Khao Chairat","ขช.","KCR",3,409.65,"ธบ.",[3],""],
+["4175","มาบอำมฤต","Map Ammarit","มร.","MMR",3,420.59,"ธบ.",[3],""],
+["4178","คลองวังช้าง","Khlong Wang Chang","คช.","KWC",4,434.29,"ธบ.",[3],""],
+["4179","ปะทิว","Pathio","ะท.","PTI",2,439.34,"ธบ.",[3],""],
+["4181","บ้านคอกม้า","Ban Khok Ma","คา.","BKM",4,447.46,"ธบ.",[3],""],
+["4182","สะพลี","Saphli","สี.","SPI",3,453.8,"ธบ.",[3],""],
+["4184","นาชะอัง","Na Cha-ang","ชง.","NCA",4,463.2,"ธบ.",[3],""],
+["4186","ชุมพร","Chumphon","ชพ.","CUP",1,468.53,"ธบ.",[3],""],
+["4187","แสงแดด","Saeng Daet","สด.","SDA",4,472.54,"ธบ.",[3],""],
+["4189","ทุ่งคา","Thung Kha","ทค.","TKA",4,480.91,"ธบ.",[3],""],
+["4191","วิสัย","Wisai","ไส.","WSI",4,489.97,"ธบ.",[3],""],
+["4194","สวี","Sawi","ะว.","SWI",2,500.76,"ธบ.",[3],""],
+["4196","เขาสวนทุเรียน","Khao Suan Thurian","ขร.","KSU",3,508.51,"ธบ.",[3],""],
+["4199","ปากตะโก","Pak Tako","ตก.","PAT",3,516.81,"ธบ.",[3],""],
+["4201","ควนหินมุ้ย","Khuan Hin Mui","มย.","KHM",4,526.08,"ธบ.",[3],""],
+["4203","หลังสวน","Lang Suan","งส.","LSU",2,533.3,"ธบ.",[3],""],
+["4205","คลองขนาน","Khlong Khanan","คข.","KKN",4,541.03,"ธบ.",[3],""],
+["4208","ละแม","Lamae","แม.","LMA",3,553.7,"ธบ.",[3],""],
+["4210","บ้านดวด","Ban Duat","ดว.","BDU",4,560.14,"ธบ.",[3],""],
+["4212","คันธุลี","Khan Thuli","คล.","KTL",3,566.37,"ธบ.",[3],""],
+["4213","ดอนธูป","Don Thup","ดธ.","DOT",4,570.05,"ธบ.",[3],""],
+["4215","ท่าชนะ","Tha Chana","นะ.","TCN",2,577.78,"ธบ.",[3],""],
+["4218","เขาพนมแบก","Khao Phanom Baek","ขบ.","KPN",4,588.4,"ธบ.",[3],""],
+["4221","ไชยา","Chaiya","ชย.","CIY",2,597.71,"ธบ.",[3],""],
+["4224","ท่าฉาง","Tha Chang","ทฉ.","TAC",3,610.53,"ธบ.",[3],""],
+["4226","คลองไทร","Khlong Sai","คไ.","KLS",4,618.87,"ธบ.",[3],""],
+["4227","มะลวน","Maluan","ลว.","MLU",3,623.92,"ธบ.",[3],""],
+["4229","ชุมทางบ้านทุ่งโพธิ์","Ban Thung Pho Junction","ทโ.","TPJ",3,631.0,"ธบ.",[3],""],
+["4239","สุราษฎร์ธานี","Surat Thani","รท.","SRN",1,635.02,"ธบ.",[3],""],
+["4241","เขาหัวควาย","Khao Hua Khwai","ขค.","KOH",3,641.51,"ธบ.",[3],""],
+["4245","เขาพลู","Khao Phlu","ขพ.","KOP",4,652.46,"ธบ.",[3],""],
+["4247","บ้านนา","Ban Na","นน.","BNA",2,662.34,"ธบ.",[3],""],
+["4249","ห้วยมุด","Huai Mut","มด.","HMU",4,669.68,"ธบ.",[3],""],
+["4250","นาสาร","Na San","นส.","NSN",2,673.7,"ธบ.",[3],""],
+["4253","พรุพี","Phru Phi","พพ.","PUP",4,684.03,"ธบ.",[3],""],
+["4255","บ้านส้อง","Ban Song","สอ.","BAS",2,692.73,"ธบ.",[3],""],
+["4257","บ้านพรุกระแชง","Ban Phru Krachaeng","แช.","BKC",4,699.78,"ธบ.",[3],""],
+["4258","ห้วยปริก","Huai Prik","หป.","HUP",4,704.61,"ธบ.",[3],""],
+["4259","กระเบียด","Krabiat","เบ.","KBI",4,709.87,"ธบ.",[3],""],
+["4261","ทานพอ","Than Pho","ทา.","TPO",3,716.66,"ธบ.",[3],""],
+["4262","ฉวาง","Chawang","ฉว.","CAW",3,722.41,"ธบ.",[3],""],
+["4264","คลองจันดี","Khlong Chandi","จด.","KCD",3,727.95,"ธบ.",[3],""],
+["4266","หลักช้าง","Lak Chang","หช.","LAC",4,734.71,"ธบ.",[3],""],
+["4268","นาบอน","Na Bon","าอ.","NAB",3,743.01,"ธบ.",[3],""],
+["4269","คลองจัง","Khlong Chang","คจ.","KOC",4,747.03,"ธบ.",[3],""],
+["4270","ชุมทางทุ่งสง","Thung Song Junction","ทส.","TSJ",1,757.08,"ธบ.",[3],""],
+["4295","ใสใหญ่","Sai Yai","สใ.","SYI",4,762.0,"ธบ.",[3],""],
+["4297","ช่องเขา","Chong Khao","ชข.","CKH",3,767.78,"ธบ.",[3],""],
+["4299","ร่อนพิบูลย์","Ron Phibun","รบ.","ROP",3,776.33,"ธบ.",[3],""],
+["4300","ชุมทางเขาชุมทอง","Khao Chum Thong Junction","ชท.","KCJ",3,781.01,"ธบ.",[3],""],
+["4310","ควนหนองคว้า","Khuan Nong Khwa","คว.","KNK",4,789.38,"ธบ.",[3],""],
+["4312","บ้านตูล","Ban Tun","ตน.","BAT",4,794.94,"ธบ.",[3],""],
+["4315","ชะอวด","Cha-uat","ชด.","CHU",2,806.06,"ธบ.",[3],""],
+["4317","บ้านนางหลง","Ban Nang Long","นล.","BNL",4,813.47,"ธบ.",[3],""],
+["4318","บ้านขอนหาด","Ban Khon Hat","ขห.","BHH",4,818.95,"ธบ.",[3],""],
+["4319","แหลมโตนด","Laem Tanot","โน.","LTN",4,824.06,"ธบ.",[3],""],
+["4321","ปากคลอง","Pak Khlong","ปค.","PKH",3,833.11,"ธบ.",[3],""],
+["4325","พัทลุง","Phatthalung","พท.","PTL",2,846.01,"ธบ.",[3],""],
+["4328","บ้านต้นโดน","Ban Ton Don","บโ.","BTD",4,856.28,"ธบ.",[3],""],
+["4330","เขาชัยสน","Khao Chaison","เช.","KCS",3,865.01,"ธบ.",[3],""],
+["4331","บางแก้ว","Bang Kaeo","แก.","BAE",3,870.17,"ธบ.",[3],""],
+["4334","ควนเคี่ยม","Khuan Khiam","คเ.","KUK",4,881.15,"ธบ.",[3],""],
+["4336","หารเทา","Han Thao","หท.","HAT",3,888.68,"ธบ.",[3],""],
+["4338","โคกทราย","Khok Sai","โท.","KKS",4,896.24,"ธบ.",[3],""],
+["4340","ควนเนียง","Khuan Niang","เน.","KNN",3,902.97,"ธบ.",[3],""],
+["4342","บ้านเกาะใหญ่","Ban Ko Yai","กใ.","BYI",4,909.5,"ธบ.",[3],""],
+["4344","บางกล่ำ","Bang Klam","บล.","BGM",3,917.02,"ธบ.",[3],""],
+["4345","บ้านดินลาน","Ban Din Lan","ดล.","BDL",4,921.84,"ธบ.",[3],""],
+["4347","ชุมทางหาดใหญ่","Hat Yai Junction","หใ.","HYJ",1,928.58,"ธบ.",[3],""],
+["4377","นาม่วง","Na Muang","มง.","NMU",3,940.26,"ธบ.",[3],""],
+["4381","วัดควนมีด","Wat Khuan Mit","วม.","WKM",4,953.75,"ธบ.",[3],""],
+["4384","จะนะ","Chana","จน.","CAN",2,964.5,"ธบ.",[3],""],
+["4386","ท่าแมงลัก","Tha Maenglak","งก.","TML",4,972.1,"ธบ.",[3],""],
+["4388","เกาะสะบ้า","Ko Saba","กส.","KSB",4,980.79,"ธบ.",[3],""],
+["4391","เทพา","Thepha","เท.","TPA",2,991.99,"ธบ.",[3],""],
+["4393","ตาแปด","Ta Paet","ตป.","TPE",4,999.91,"ธบ.",[3],""],
+["4395","ปัตตานี","Pattani","นี.","PTN",1,1009.21,"ธบ.",[3],""],
+["4397","นาประดู่","Na Pradu","าด.","NPD",3,1016.73,"ธบ.",[3],""],
+["4437","วัดช้างให้","Wat Chang Hai","ชห.","WCH",4,1020.09,"ธบ.",[3],""],
+["4399","คลองทราย","Khlong Sai","คซ.","KOI",4,1026.07,"ธบ.",[3],""],
+["4400","ตาเซะ","Tase","ตซ.","TAS",4,1031.59,"ธบ.",[3],""],
+["4402","ยะลา","Yala","ยล.","YLA",1,1038.74,"ธบ.",[3],""],
+["4405","ไม้แก่น","Mai Kaen","ไม.","MIK",4,1048.8,"ธบ.",[3],""],
+["4408","รามัน","Raman","รั.","RMA",2,1056.82,"ธบ.",[3],""],
+["4409","บาลอ","Balo","าล.","BAL",4,1061.7,"ธบ.",[3],""],
+["4411","รือเสาะ","Rueso","สะ.","RUS",2,1071.19,"ธบ.",[3],""],
+["4414","ลาโละ","Lalo","ลล.","LLO",4,1081.77,"ธบ.",[3],""],
+["4416","มะรือโบ","Maruebo","โบ.","MRB",3,1089.46,"ธบ.",[3],""],
+["4419","ตันหยงมัส","Tanyong Mat","ยม.","TYM",2,1099.5,"ธบ.",[3],""],
+["4421","ป่าไผ่","Pa Phai","ปผ.","PAP",4,1105.45,"ธบ.",[3],""],
+["4423","เจาะไอร้อง","Cho-airong","จอ.","CIR",3,1111.15,"ธบ.",[3],""],
+["4424","บูกิต","Bukit","บู.","BUK",4,1115.83,"ธบ.",[3],""],
+["4427","โต๊ะเด็ง","To Deng","ตด.","TOD",4,1125.65,"ธบ.",[3],""],
+["4428","สุไหงปาดี","Su-ngai Padi","งด.","SGP",2,1130.1,"ธบ.",[3],""],
+["4432","สุไหงโก-ลก","Su-ngai Kolok","โล.","SGK",1,1142.99,"ธบ.",[3],""],
+["4368","คลองแงะ","Khlong Ngae","คง.","KNG",3,952.64,"ธบ.",[3],"ชุมทางหาดใหญ่–ปาดังเบซาร์"],
+["4373","ปาดังเบซาร์ (ไทย)","Padang Besar (Thai)","ปซ.๒","PBT",4,972.94,"ธบ.",[3],"ชุมทางหาดใหญ่–ปาดังเบซาร์"],
+["4374","ปาดังเบซาร์","Padang Besar","ปซ.","PBS",2,973.84,"ธบ.",[3],"ชุมทางหาดใหญ่–ปาดังเบซาร์"],
+["4042","สุพรรณบุรี","Suphan Buri","สพ.","SPB",3,141.6,"ธบ.",[3],"ชุมทางหนองปลาดุก–สุพรรณบุรี"],
+["4044","สระโกสินารายณ์","Sa Kosinarai","สโ.","SKS",4,73.65,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4045","ลูกแก","Luk Kae","ลแ.","LUK",4,77.43,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4048","ท่าเรือน้อย","Tha Ruea Noi","ทน.","TRN",3,89.77,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4051","ท่าม่วง","Tha Muang","าม.","TMG",4,100.34,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4057","กาญจนบุรี","Kanchanaburi","กญ.","KCB",2,117.04,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4063","วังเย็น","Wang Yen","วย.","WYN",4,140.15,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4069","ท่ากิเลน","Tha Kilen","กน.","TKL",4,161.95,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4073","วังโพ","Wang Pho","วง.","WAP",4,178.1,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4077","น้ำตก","Nam Tok","าต.","NAT",3,194.24,"ธบ.",[3],"ชุมทางหนองปลาดุก–น้ำตก"],
+["4238","คีรีรัฐนิคม","Khiri Rat Nikhom","รค.","KRR",4,662.0,"ธบ.",[3],"ชุมทางบ้านทุ่งโพธิ์–คีรีรัฐนิคม"],
+["4272","ที่วัง","Thi Wang","ทว.","TWG",4,765.57,"ธบ.",[3],"ชุมทางทุ่งสง–กันตัง"],
+["4281","ห้วยยอด","Huai Yot","ยอ.","HYO",2,800.82,"ธบ.",[3],"ชุมทางทุ่งสง–กันตัง"],
+["4289","ตรัง","Trang","ตร.","TRG",2,829.28,"ธบ.",[3],"ชุมทางทุ่งสง–กันตัง"],
+["4294","กันตัง","Kantang","กต.","KAT",3,850.08,"ธบ.",[3],"ชุมทางทุ่งสง–กันตัง"],
+["4302","บ้านทุ่งหล่อ","Ban Thung Lo","ลอ.","BLO",4,790.59,"ธบ.",[3],"ชุมทางเขาชุมทอง–นครศรีธรรมราช"],
+["4303","โคกคราม","Khok Khram","คค.","KKA",4,794.67,"ธบ.",[3],"ชุมทางเขาชุมทอง–นครศรีธรรมราช"],
+["4308","นครศรีธรรมราช","Nakhon Si Thammarat","ธำ.","NST",2,816.02,"ธบ.",[3],"ชุมทางเขาชุมทอง–นครศรีธรรมราช"],
+["5001","วงเวียนใหญ่","Wongwian Yai","งญ.","WWY",2,2.02,"งญ.",[4],"วงเวียนใหญ่–มหาชัย"],
+["5003","ตลาดพลู","Talat Phlu","ลู.","TLP",3,3.58,"งญ.",[4],"วงเวียนใหญ่–มหาชัย"],
+["5008","วัดสิงห์","Wat Sing","สิ.","WTS",3,9.01,"งญ.",[4],"วงเวียนใหญ่–มหาชัย"],
+["5012","รางโพธิ์","Rang Pho","รโ.","RPO",4,16.28,"งญ.",[4],"วงเวียนใหญ่–มหาชัย"],
+["5018","มหาชัย","Maha Chai","ชั.","MHC",1,33.15,"งญ.",[4],"วงเวียนใหญ่–มหาชัย"],
+["5019","บ้านแหลม","Ban Laem","แห.","BLA",4,0.18,"แห.",[4],"บ้านแหลม–แม่กลอง"],
+["5032","แม่กลอง","Mae Klong","แอ.","MKO",3,33.72,"แห.",[4],"บ้านแหลม–แม่กลอง"]
+];
+const LINE_NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+const LEGACY_STATION = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+const COLORS = { dark:['#1b1b2f','ดำ'], amber:['#E08E00','ส้ม'], blue:['#3B82C4','น้ำเงิน'], green:['#3E8E5A','เขียว'], red:['#C0504D','แดง'], purple:['#8E6BBF','ม่วง'] };
+const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const PAGE_SIZE = 10, LS_PLANS = 'gecc-plans', LS_CUSTOM = 'gecc-custom-stations';
+const DBON = () => !!(window.GeccDB && window.GeccDB.enabled && window.GeccDB.client);
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function normKey(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()\/]/g, ''); }
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const uid = () => 'r' + Math.random().toString(36).slice(2, 9);
+function isStaff(){
+  if(DBON() && window.GeccDB.me) return window.GeccDB.me.role === 'staff';
+  try{ return localStorage.getItem('gecc-role') === 'staff'; }catch(e){ return false; }
+}
+function ownCode(){
+  if(DBON() && window.GeccDB.me && window.GeccDB.me.station) return window.GeccDB.me.station;
+  let c = 'BKK-004';
+  try{ c = (localStorage.getItem('gecc-station-code') || 'BKK-004').toUpperCase(); }catch(e){}
+  return LEGACY_STATION[c] || c;
+}
+function meName(){ return (DBON() && window.GeccDB.me && window.GeccDB.me.name) || (isStaff() ? 'นายสถานี' : 'เจ้าหน้าที่ GECC'); }
+// station plans: only that station's staff can edit; the officers' own plan ("HQ"): only officers can edit
+function canEditOwner(o){ return isStaff() ? o === ownCode() : o === 'HQ'; }
+
+// ---------- stations ----------
+function buildStation(r, custom){
+  const o = { id:r[0], name:r[1], en:r[2], abbr:r[3], abbrEn:r[4], cls:r[5], lines:r[8], custom:!!custom };
+  o.keys = [normKey(o.name), normKey('สถานี' + o.name), normKey(o.en), normKey('station' + o.en), o.id, normKey(o.abbr), normKey(o.abbrEn)];
+  o.nName = normKey(o.name); o.nEn = normKey(o.en); o.nAb = normKey(o.abbr); o.nAe = normKey(o.abbrEn);
+  return o;
+}
+const STATIONS = STATION_DATA.map(r => buildStation(r));
+function stationById(id){ return STATIONS.find(s => s.id === id); }
+function displayName(s){ return s.name.indexOf('สถานี') === 0 ? s.name : 'สถานี' + s.name; }
+function ownerName(o){ if(o === 'HQ') return 'แผนของเจ้าหน้าที่ (ส่วนกลาง)'; const s = stationById(o); return s ? displayName(s) : 'สถานีรหัส ' + o; }
+
+let activeOwner = 'HQ', activePlanId = null, PLAN = null, PLANS = [], editMode = false, saveTimer = null, loadTok = 0, errMsg = '', saveMsg = '';
+let lineFilter = 'all', queryText = '', pageNo = 0;
+function planCount(o){ return PLANS.filter(p => p.owner === o).length; }
+
+function matchesQuery(s, q){ return !q || s.keys.some(k => k.indexOf(q) > -1); }
+function rankOf(s, q){
+  if(s.id === q || s.nAb === q || s.nAe === q || s.nName === q || s.nEn === q) return 0;
+  if(s.nName.indexOf(q) === 0 || s.nEn.indexOf(q) === 0) return 1;
+  return 2;
+}
+function filteredStations(){
+  const q = normKey(queryText);
+  const list = STATIONS.filter(s => (lineFilter === 'all' || (lineFilter === 'plan' ? planCount(s.id) > 0 : s.lines.indexOf(lineFilter) > -1)) && matchesQuery(s, q));
+  if(!q) return list;
+  return list.map((s, i) => ({ s:s, i:i, r:rankOf(s, q) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.s);
+}
+function renderChips(){
+  const q = normKey(queryText);
+  const base = STATIONS.filter(s => matchesQuery(s, q));
+  const items = [{ k:'all', name:'ทั้งหมด', n:base.length }, { k:'plan', name:'มีแผนแล้ว', n:base.filter(s => planCount(s.id) > 0).length }]
+    .concat(LINE_NAMES.map((nm, i) => ({ k:i, name:nm, n:base.filter(s => s.lines.indexOf(i) > -1).length })));
+  document.getElementById('line-chips').innerHTML = items.map(it =>
+    '<button class="chip' + (lineFilter === it.k ? ' active' : '') + '" onclick="setLine(' + (typeof it.k === 'string' ? "'" + it.k + "'" : it.k) + ')">' + it.name + '<span class="n">' + it.n + '</span></button>').join('');
+}
+function renderList(){
+  if(isStaff()) return;
+  document.getElementById('hq-box').classList.toggle('active', activeOwner === 'HQ');
+  document.getElementById('hq-sub').textContent = planCount('HQ') ? planCount('HQ') + ' แผน · เจ้าหน้าที่สร้างและแก้ไขได้' : 'ยังไม่มีแผน · กดเพื่อสร้างแผนของเจ้าหน้าที่';
+  const list = filteredStations();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  pageNo = Math.min(Math.max(0, pageNo), pages - 1);
+  const from = pageNo * PAGE_SIZE, slice = list.slice(from, from + PAGE_SIZE);
+  renderChips();
+  const el = document.getElementById('dir-list');
+  el.innerHTML = '';
+  if(!slice.length) el.innerHTML = '<div class="dir-empty">ไม่พบสถานีที่ตรงกับเงื่อนไข<br>ลองพิมพ์ชื่อสถานี รหัส หรือชื่อย่อ</div>';
+  slice.forEach(s => {
+    const n = planCount(s.id), div = document.createElement('div');
+    div.className = 'dir-item' + (s.id === activeOwner ? ' active' : '');
+    div.onclick = () => selectOwner(s.id);
+    div.innerHTML = '<div><div class="name">' + esc(s.name) + (s.cls ? '<span class="cls">ชั้น ' + s.cls + '</span>' : '') + (s.custom ? '<span class="own-tag">เพิ่มเอง</span>' : '') + '</div>' +
+      '<div class="line">รหัส ' + s.id + ' · ' + esc(s.abbr) + ' · ' + esc(s.abbrEn) + '</div>' +
+      '<div class="line2">' + s.lines.map(i => LINE_NAMES[i]).join(' · ') + '</div></div>' + (n ? '<span class="plan-n">' + n + ' แผน</span>' : '');
+    el.appendChild(div);
+  });
+  document.getElementById('dir-count').textContent = list.length ? 'แสดง ' + (from + 1) + '–' + (from + slice.length) + ' จาก ' + list.length + ' สถานี' : 'ไม่พบสถานี';
+  document.getElementById('pg-info').textContent = 'หน้า ' + (pageNo + 1) + ' / ' + pages;
+  document.getElementById('pg-prev').disabled = pageNo <= 0;
+  document.getElementById('pg-next').disabled = pageNo >= pages - 1;
+  const nxt = Math.min(PAGE_SIZE, list.length - (from + PAGE_SIZE));
+  document.getElementById('pg-next').textContent = nxt > 0 ? 'ถัดไป ' + nxt + ' ›' : 'ถัดไป ›';
+}
+function pageMove(d){ pageNo += d; renderList(); }
+function setLine(k){ lineFilter = k; pageNo = 0; renderList(); }
+function filterList(v){ queryText = v; pageNo = 0; renderList(); }
+
+// ---------- dates ----------
+const pad = n => (n < 10 ? '0' : '') + n;
+function isoOf(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function parseISO(s){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null; }
+function dmy(s){ const p = parseISO(s); return p ? pad(p[2]) + '/' + pad(p[1]) + '/' + String((p[0] + 543) % 100).padStart(2, '0') : '–'; }
+function dim(y, m){ return new Date(y, m, 0).getDate(); }
+function monthPos(s, incl){
+  const p = parseISO(s), st = PLAN.start.split('-').map(Number);
+  return (p[0] - st[0]) * 12 + (p[1] - st[1]) + ((p[2] - 1) + (incl ? 1 : 0)) / dim(p[0], p[1]);
+}
+function addMonths(y, m, k){ const t = y * 12 + (m - 1) + k; return [Math.floor(t / 12), t % 12 + 1]; }
+function lastDay(y, m){ return y + '-' + pad(m) + '-' + pad(dim(y, m)); }
+
+// ---------- templates ----------
+function templateDoc(kind){
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
+  const R = (type, name, s, e, c, extra) => Object.assign({ id:uid(), type:type, name:name, start:s, end:e, progress:0, color:c || 'dark', resp:'', note:'' }, extra || {});
+  if(kind === 'image'){
+    return { v:1, start:'2017-01', months:30, showToday:true, notes:[], rows:[
+      R('task', 'Piling', '2017-02-01', '2017-07-31'), R('task', 'Pilecap', '2017-03-01', '2017-10-31'), R('task', 'Column', '2017-03-01', '2017-12-31'),
+      R('task', 'Pier Head', '2017-05-01', '2018-03-31'), R('task', 'Balance Cantilever', '2017-08-01', '2018-09-30'), R('task', 'Launching Girder', '2018-03-01', '2018-08-31') ] };
+  }
+  if(kind === 'gecc'){
+    const at = (k, last) => { const a = addMonths(y, m, k); return last ? lastDay(a[0], a[1]) : a[0] + '-' + pad(a[1]) + '-01'; };
+    return { v:1, start:y + '-' + pad(m), months:12, showToday:true, rows:[
+      R('group', 'ด้านกายภาพ', '', ''),
+      R('task', 'ปรับปรุงห้องน้ำและทางลาด', at(0), at(2, 1), 'dark', { resp:'ฝ่ายอาคารสถานที่' }),
+      R('task', 'ติดตั้งป้ายสองภาษา', at(1), at(3, 1), 'blue'),
+      R('group', 'ด้านคุณภาพการให้บริการ', '', ''),
+      R('task', 'อบรมพนักงานบริการ', at(2), at(4, 1), 'green'),
+      R('task', 'ทดสอบตู้แปลภาษาอัตโนมัติ', at(3), at(5, 1), 'amber'),
+      R('milestone', 'ตรวจประเมิน GECC', at(7), at(7), 'red') ],
+      notes:[ { id:uid(), title:'หมายเหตุ', text:'แผนตัวอย่าง — แก้ไขชื่องาน วันที่ และสีได้ในโหมดแก้ไข' } ] };
+  }
+  return { v:1, start:y + '-' + pad(m), months:12, showToday:true, rows:[], notes:[] };
+}
+function normalizeDoc(d){
+  d = (d && typeof d === 'object') ? d : templateDoc('blank');
+  if(!/^\d{4}-\d{2}$/.test(d.start || '')) d.start = templateDoc('blank').start;
+  d.months = Math.max(3, Math.min(72, Math.round(num(d.months)) || 12));
+  d.showToday = d.showToday !== false;
+  d.rows = (Array.isArray(d.rows) ? d.rows : []).filter(r => r && ['task', 'group', 'milestone'].indexOf(r.type) > -1).map(r => ({ id:r.id || uid(), type:r.type, name:String(r.name || ''), start:r.start || '', end:r.end || r.start || '', progress:Math.max(0, Math.min(100, Math.round(num(r.progress)))), color:COLORS[r.color] ? r.color : 'dark', resp:String(r.resp || ''), note:String(r.note || '') }));
+  d.notes = (Array.isArray(d.notes) ? d.notes : []).map(n => ({ id:n.id || uid(), title:String(n.title || ''), text:String(n.text || '') }));
+  return d;
+}
+
+// ---------- storage ----------
+function lsAll(){ try{ return JSON.parse(localStorage.getItem(LS_PLANS) || '[]') || []; }catch(e){ return []; } }
+function lsSave(a){ localStorage.setItem(LS_PLANS, JSON.stringify(a)); }
+async function listPlans(){
+  if(DBON()){
+    await window.GeccDB.ready;
+    const r = await window.GeccDB.client.from('plans').select('id,owner_code,title,updated_at,updated_by_name').order('created_at', { ascending:true });
+    if(r.error) throw r.error;
+    return (r.data || []).map(x => ({ id:x.id, owner:x.owner_code, title:x.title, updated_at:x.updated_at, by:x.updated_by_name }));
+  }
+  return lsAll().map(x => ({ id:x.id, owner:x.owner, title:x.title, updated_at:x.updated_at, by:x.by }));
+}
+async function fetchContent(id){
+  if(DBON()){
+    const r = await window.GeccDB.client.from('plans').select('content').eq('id', id).maybeSingle();
+    if(r.error) throw r.error;
+    return r.data ? r.data.content : null;
+  }
+  const x = lsAll().find(p => p.id === id); return x ? x.content : null;
+}
+async function insertPlan(owner, title, content){
+  if(DBON()){
+    const me = window.GeccDB.me || {};
+    const r = await window.GeccDB.client.from('plans').insert({ owner_code:owner, title:title, content:content, created_by:me.id || null, created_by_name:me.name || null, updated_by_name:me.name || null }).select('id,updated_at').single();
+    if(r.error) throw r.error;
+    return { id:r.data.id, updated_at:r.data.updated_at };
+  }
+  const a = lsAll(), p = { id:'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), owner:owner, title:title, content:content, updated_at:new Date().toISOString(), by:meName() };
+  a.push(p); lsSave(a); return { id:p.id, updated_at:p.updated_at };
+}
+async function persistPlan(id, title, content){
+  const now = new Date().toISOString();
+  if(DBON()){
+    const r = await window.GeccDB.client.from('plans').update({ title:title, content:content, updated_at:now, updated_by_name:meName() }).eq('id', id);
+    if(r.error) throw r.error;
+  }else{
+    const a = lsAll(), p = a.find(x => x.id === id); if(!p) throw new Error('ไม่พบแผน');
+    p.title = title; p.content = content; p.updated_at = now; p.by = meName(); lsSave(a);
+  }
+  return now;
+}
+async function removePlan(id){
+  if(DBON()){ const r = await window.GeccDB.client.from('plans').delete().eq('id', id); if(r.error) throw r.error; }
+  else lsSave(lsAll().filter(x => x.id !== id));
+}
+function dirty(){
+  saveMsg = 'กำลังบันทึก…'; paintSave();
+  clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 800);
+}
+function paintSave(){ const e = document.getElementById('pl-save'); if(e) e.textContent = saveMsg; }
+async function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); await doSave(); } }
+async function doSave(){
+  saveTimer = null;
+  if(!PLAN || !activePlanId || !canEditOwner(activeOwner)) return;
+  const meta = PLANS.find(p => p.id === activePlanId);
+  try{
+    const t = await persistPlan(activePlanId, meta.title, JSON.parse(JSON.stringify(PLAN)));
+    meta.updated_at = t; meta.by = meName();
+    saveMsg = 'บันทึกแล้ว ' + new Date(t).toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }catch(e){ saveMsg = 'บันทึกไม่สำเร็จ: ' + ((e && e.message) || e); }
+  paintSave();
+}
+
+// ---------- selection ----------
+async function selectOwner(o){
+  if(isStaff() && o !== ownCode()) return;
+  await flushSave();
+  activeOwner = o; editMode = false; document.body.classList.remove('pl-edit');
+  const first = PLANS.find(p => p.owner === o);
+  renderList();
+  await selectPlan(first ? first.id : null);
+}
+async function selectPlan(id){
+  await flushSave();
+  activePlanId = id; PLAN = null; errMsg = ''; saveMsg = '';
+  const tok = ++loadTok;
+  if(id){
+    renderProfile(true);
+    try{ const c = await fetchContent(id); if(tok !== loadTok) return; PLAN = normalizeDoc(c); }
+    catch(e){ if(tok !== loadTok) return; errMsg = (e && e.message) || String(e); }
+  }
+  renderProfile();
+}
+
+// ---------- gantt ----------
+function planStats(){
+  const t = todayISO(); let n = 0, done = 0, over = 0, prog = 0, w = 0, ongoing = 0;
+  PLAN.rows.filter(r => r.type === 'task').forEach(r => {
+    n++; const dur = Math.max(1, (new Date(r.end) - new Date(r.start)) / 86400000 + 1); w += dur; prog += dur * r.progress;
+    if(r.progress >= 100) done++; else if(r.end && r.end < t) over++; else if(r.progress > 0 || (r.start && r.start <= t)) ongoing++;
+  });
+  return { n:n, done:done, over:over, ongoing:ongoing, avg:w ? Math.round(prog / w) : 0 };
+}
+function barsHTML(rows, i){
+  const r = rows[i], N = PLAN.months;
+  let h = '';
+  if(r.type === 'group'){
+    let mn = null, mx = null;
+    for(let k = i + 1; k < rows.length && rows[k].type !== 'group'; k++){
+      const q = rows[k]; if(!parseISO(q.start)) continue;
+      if(mn === null || q.start < mn) mn = q.start; const e = parseISO(q.end) ? q.end : q.start; if(mx === null || e > mx) mx = e;
+    }
+    if(mn){ const l = Math.max(0, monthPos(mn, false)), rr = Math.min(N, monthPos(mx, true)); if(rr > l) h += '<div class="g-grp" style="left:' + l / N * 100 + '%;width:' + (rr - l) / N * 100 + '%"></div>'; }
+  }else if(r.type === 'milestone'){
+    if(parseISO(r.start)){ const x = (monthPos(r.start, false) + monthPos(r.start, true)) / 2; if(x >= 0 && x <= N) h += '<div class="g-ms" style="left:' + x / N * 100 + '%;--c:' + COLORS[r.color][0] + '" title="' + esc(r.name) + ' · ' + dmy(r.start) + '"></div>'; }
+  }else if(parseISO(r.start) && parseISO(r.end)){
+    const l0 = monthPos(r.start, false), r0 = monthPos(r.end, true);
+    if(r0 > 0 && l0 < N && r0 > l0){
+      const l = Math.max(0, l0), rr = Math.min(N, r0), wd = Math.max(0.5, (rr - l) / N * 100);
+      h += '<div class="g-bar" style="left:' + l / N * 100 + '%;width:' + wd + '%;--c:' + COLORS[r.color][0] + '" title="' + esc(r.name) + ' · ' + dmy(r.start) + ' – ' + dmy(r.end) + ' · ' + r.progress + '%">' + (r.progress < 100 ? '<span class="rest" style="width:' + (100 - r.progress) + '%"></span>' : '') + '</div>';
+    }
+  }
+  if(PLAN.showToday){ const p = monthPos(todayISO(), false); if(p >= 0 && p <= N) h += '<i class="g-today" style="left:' + p / N * 100 + '%"></i>'; }
+  return h;
+}
+function outOfRange(r){
+  if(r.type === 'group' || !parseISO(r.start)) return false;
+  const l = monthPos(r.start, false), rr = monthPos(r.end || r.start, true);
+  return rr <= 0 || l >= PLAN.months;
+}
+function ganttHTML(){
+  const N = PLAN.months, st = PLAN.start.split('-').map(Number), edit = editMode;
+  const yrs = []; for(let k = 0; k < N; k++){ const a = addMonths(st[0], st[1], k); if(!yrs.length || yrs[yrs.length - 1].y !== a[0]) yrs.push({ y:a[0], n:0 }); yrs[yrs.length - 1].n++; }
+  let mos = ''; for(let k = 0; k < N; k++){ mos += '<div>' + addMonths(st[0], st[1], k)[1] + '</div>'; }
+  let h = '<div class="g-scroll"><div class="gantt" style="--n:' + N + '">' +
+    '<div class="g-row g-head"><div class="g-no" style="grid-row:span 1">No</div><div>Works · งาน</div><div class="g-headcell"><div class="top">Year</div><div class="bot">Month · ช่วงวันที่</div></div>' +
+    '<div style="flex-direction:column;align-items:stretch"><div class="g-yrs" style="grid-template-columns:' + yrs.map(y => y.n + 'fr').join(' ') + '">' + yrs.map(y => '<div>' + (y.y + 543) + (y.n >= 3 ? ' (' + y.y + ')' : '') + '</div>').join('') + '</div><div class="g-mos">' + mos + '</div></div></div>';
+  let no = 0;
+  PLAN.rows.forEach((r, i) => {
+    const bars = '<div class="g-bars" data-bars="' + r.id + '">' + barsHTML(PLAN.rows, i) + '</div>';
+    if(!edit){
+      const late = r.type === 'task' && r.end && r.end < todayISO() && r.progress < 100;
+      const meta = [r.resp ? '👤 ' + esc(r.resp) : '', r.note ? esc(r.note) : ''].filter(Boolean).join(' · ');
+      if(r.type === 'group'){ h += '<div class="g-row grp"><div class="g-no"></div><div class="g-name">' + esc(r.name) + '</div><div class="g-date"></div>' + bars + '</div>'; return; }
+      if(r.type === 'task') no++;
+      h += '<div class="g-row"><div class="g-no">' + (r.type === 'task' ? no : '◆') + '</div><div class="g-name">' + esc(r.name) + (meta ? '<small>' + meta + '</small>' : '') + '</div><div class="g-date' + (late ? ' g-late' : '') + '">' +
+        (r.type === 'milestone' ? dmy(r.start) : dmy(r.start) + ' - ' + dmy(r.end)) + (outOfRange(r) ? '<br><span class="g-out">นอกช่วงที่แสดง</span>' : '') + '</div>' + bars + '</div>';
+    }else{
+      const ctl = '<button class="g-btn" onclick="mvRow(\'' + r.id + '\',-1)" title="ขึ้น">↑</button><button class="g-btn" onclick="mvRow(\'' + r.id + '\',1)" title="ลง">↓</button><button class="g-btn" onclick="dupRow(\'' + r.id + '\')" title="ทำสำเนา">⧉</button><button class="g-btn x" onclick="delRow(\'' + r.id + '\')" title="ลบ">✕</button>';
+      const nameIn = '<input type="text" data-rid="' + r.id + '" data-f="name" value="' + esc(r.name) + '" placeholder="' + (r.type === 'group' ? 'ชื่อหัวข้อกลุ่ม' : 'ชื่องาน') + '">';
+      if(r.type === 'group'){ h += '<div class="g-row grp"><div class="g-no">▤</div><div><div class="g-edit-name"><div class="l1">' + nameIn + ctl + '</div></div></div><div class="g-date"></div>' + bars + '</div>'; return; }
+      if(r.type === 'task') no++;
+      const colorSel = '<select data-rid="' + r.id + '" data-f="color">' + Object.keys(COLORS).map(k => '<option value="' + k + '"' + (r.color === k ? ' selected' : '') + '>' + COLORS[k][1] + '</option>').join('') + '</select>';
+      h += '<div class="g-row"><div class="g-no">' + (r.type === 'task' ? no : '◆') + '</div><div><div class="g-edit-name"><div class="l1">' + nameIn + ctl + '</div><div class="l2">' + colorSel +
+        (r.type === 'task' ? '<input type="number" min="0" max="100" data-rid="' + r.id + '" data-f="progress" value="' + r.progress + '" title="ความคืบหน้า %">%' : '') +
+        '<input type="text" data-rid="' + r.id + '" data-f="resp" value="' + esc(r.resp) + '" placeholder="ผู้รับผิดชอบ"><input type="text" data-rid="' + r.id + '" data-f="note" value="' + esc(r.note) + '" placeholder="หมายเหตุ"></div></div></div>' +
+        '<div><div class="g-edit-date"><input type="date" data-rid="' + r.id + '" data-f="start" value="' + esc(r.start) + '">' + (r.type === 'task' ? '<input type="date" data-rid="' + r.id + '" data-f="end" value="' + esc(r.end) + '">' : '') + '</div></div>' + bars + '</div>';
+    }
+  });
+  if(!PLAN.rows.length) h += '<div class="g-row"><div style="grid-column:1 / -1;justify-content:center;color:#777;padding:22px">ยังไม่มีงานในแผน — กด “แก้ไข” แล้วเพิ่มงาน หัวข้อกลุ่ม หรือเหตุการณ์สำคัญ</div></div>';
+  h += '</div></div>';
+  h += '<div class="pl-legend"><span><i style="background:#1b1b2f"></i>ช่วงเวลาดำเนินงาน</span><span><i style="background:repeating-linear-gradient(135deg,#1b1b2f 0 3px,#bbb 3px 6px)"></i>ส่วนที่ยังไม่แล้วเสร็จ</span><span>◆ เหตุการณ์สำคัญ</span>' + (PLAN.showToday ? '<span><i style="border-top:2px dashed #D32F2F;height:0"></i>วันนี้</span>' : '') + '</div>';
+  return h;
+}
+function refreshBars(){
+  document.querySelectorAll('.g-bars').forEach(el => { const i = PLAN.rows.findIndex(r => r.id === el.dataset.bars); if(i > -1) el.innerHTML = barsHTML(PLAN.rows, i); });
+}
+function kpiHTML(){
+  const s = planStats();
+  return '<div class="pl-kpis" id="pl-kpis"><div class="pl-kpi"><div class="k">งานทั้งหมด</div><div class="v">' + s.n + '</div></div><div class="pl-kpi"><div class="k">เสร็จแล้ว</div><div class="v">' + s.done + '</div></div><div class="pl-kpi"><div class="k">กำลังดำเนินการ</div><div class="v">' + s.ongoing + '</div></div><div class="pl-kpi' + (s.over ? ' bad' : '') + '"><div class="k">เลยกำหนด</div><div class="v">' + s.over + '</div></div><div class="pl-kpi"><div class="k">ความคืบหน้ารวม</div><div class="v">' + s.avg + '%</div></div></div>';
+}
+function refreshKpi(){ const e = document.getElementById('pl-kpis'); if(e) e.outerHTML = kpiHTML(); }
+
+// ---------- profile ----------
+function renderProfile(loading){
+  const el = document.getElementById('profile'), edit = canEditOwner(activeOwner), plans = PLANS.filter(p => p.owner === activeOwner);
+  document.body.classList.toggle('pl-edit', editMode);
+  let h = '<div class="profile-head"><div><h2>' + esc(ownerName(activeOwner)) + '</h2><div class="meta">' + (activeOwner === 'HQ' ? 'แผนงานส่วนกลางของเจ้าหน้าที่ GECC' : 'รหัสสถานี ' + esc(activeOwner)) + (edit ? '' : ' · ดูอย่างเดียว') + '</div></div></div>';
+  h += '<div class="pl-tabs no-print">' + plans.map(p => '<button class="pl-tab' + (p.id === activePlanId ? ' on' : '') + '" onclick="selectPlan(\'' + p.id + '\')">' + esc(p.title) + '</button>').join('') + (edit ? '<button class="pl-tab new" onclick="openNew()">＋ สร้างแผนใหม่</button>' : '') + '</div>';
+  if(errMsg){ el.innerHTML = h + '<div class="pl-empty" style="color:#C0504D">โหลดแผนไม่สำเร็จ: ' + esc(errMsg) + '<br>(ตรวจว่ารัน supabase-setup.sql ส่วน plans แล้ว)</div>'; return; }
+  if(!activePlanId){ el.innerHTML = h + '<div class="pl-empty">' + (edit ? 'ยังไม่มีแผนงาน — กด “＋ สร้างแผนใหม่” เพื่อเริ่มต้น' : 'ยังไม่มีแผนงานของสถานีนี้') + '</div>'; paintSave(); return; }
+  if(loading || !PLAN){ el.innerHTML = h + '<div class="pl-empty">กำลังโหลดแผน…</div>'; return; }
+  const meta = PLANS.find(p => p.id === activePlanId) || {};
+  h += '<div class="pl-tools no-print">' + (edit ? '<button class="' + (editMode ? 'pri' : '') + '" onclick="toggleEdit()">' + (editMode ? '✓ เสร็จสิ้นการแก้ไข' : '✏️ แก้ไขแผน') + '</button>' : '') +
+    '<button onclick="window.print()">🖨 พิมพ์แผน</button><span class="sp"></span><span id="pl-save" style="font-size:12px;color:var(--text-faint)">' + esc(saveMsg) + '</span>' + (edit && editMode ? '<button class="danger" onclick="deletePlan()">🗑 ลบแผนนี้</button>' : '') + '</div>';
+  h += '<div class="pl-title">' + (editMode ? '<input data-pf="title" value="' + esc(meta.title) + '">' : esc(meta.title)) + '</div>';
+  h += '<div class="pl-meta">' + (meta.updated_at ? 'แก้ไขล่าสุด ' + new Date(meta.updated_at).toLocaleString('th-TH', { dateStyle:'medium', timeStyle:'short' }) + (meta.by ? ' โดย ' + esc(meta.by) : '') : '') + '</div>';
+  if(editMode){
+    const st = PLAN.start.split('-').map(Number), cy = new Date().getFullYear();
+    let ys = ''; for(let y = Math.min(st[0], cy - 6); y <= Math.max(st[0], cy + 8); y++) ys += '<option value="' + y + '"' + (y === st[0] ? ' selected' : '') + '>' + (y + 543) + '</option>';
+    h += '<div class="pl-set no-print"><div><label>เริ่มแสดงตั้งแต่เดือน</label><select data-pf="startM">' + MONTHS_TH.map((m, k) => '<option value="' + (k + 1) + '"' + (k + 1 === st[1] ? ' selected' : '') + '>' + m + '</option>').join('') + '</select> <select data-pf="startY">' + ys + '</select></div>' +
+      '<div><label>จำนวนเดือนที่แสดง</label><input type="number" min="3" max="72" data-pf="months" value="' + PLAN.months + '"></div>' +
+      '<div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text-strong)"><input type="checkbox" data-pf="showToday"' + (PLAN.showToday ? ' checked' : '') + '> แสดงเส้น “วันนี้”</label></div>' +
+      '<div><label>&nbsp;</label><button class="g-btn" style="padding:7px 12px;font-size:12px" onclick="fitRange()">↔ ปรับช่วงให้พอดีกับงาน</button></div></div>';
+  }
+  h += kpiHTML() + ganttHTML();
+  if(editMode){
+    h += '<div class="pl-add no-print"><h4>＋ เพิ่มเครื่องมือในแผน</h4><div class="pl-tools" style="margin:0"><button onclick="addRow(\'task\')">▬ แถบงาน (Work)</button><button onclick="addRow(\'group\')">▤ หัวข้อกลุ่ม</button><button onclick="addRow(\'milestone\')">◆ เหตุการณ์สำคัญ</button><button onclick="addNote()">📝 กล่องหมายเหตุ</button></div></div>';
+  }
+  const notes = PLAN.notes.map(n => editMode ?
+    '<div class="pl-note"><input data-nid="' + n.id + '" data-nf="title" value="' + esc(n.title) + '" placeholder="หัวข้อ"><textarea data-nid="' + n.id + '" data-nf="text" placeholder="ข้อความ">' + esc(n.text) + '</textarea><button class="g-btn x" onclick="delNote(\'' + n.id + '\')">✕ ลบกล่องนี้</button></div>' :
+    '<div class="pl-note"><div class="nt">' + esc(n.title) + '</div><div class="nx">' + esc(n.text) + '</div></div>').join('');
+  if(notes) h += '<div class="pl-notes">' + notes + '</div>';
+  el.innerHTML = h;
+}
+
+// ---------- editing ----------
+function toggleEdit(){ if(!canEditOwner(activeOwner)) return; editMode = !editMode; if(!editMode) flushSave(); renderProfile(); }
+function rowById(id){ return PLAN.rows.find(r => r.id === id); }
+function addRow(type){
+  const t = todayISO(), p = parseISO(t), e = addMonths(p[0], p[1], 1);
+  const r = { id:uid(), type:type, name:type === 'group' ? 'หัวข้อกลุ่มใหม่' : type === 'milestone' ? 'เหตุการณ์สำคัญ' : 'งานใหม่', start:type === 'group' ? '' : t, end:type === 'group' ? '' : (type === 'milestone' ? t : lastDay(e[0], e[1])), progress:0, color:type === 'milestone' ? 'red' : 'dark', resp:'', note:'' };
+  PLAN.rows.push(r); dirty(); renderProfile();
+}
+function mvRow(id, d){ const i = PLAN.rows.findIndex(r => r.id === id), j = i + d; if(i < 0 || j < 0 || j >= PLAN.rows.length) return; const a = PLAN.rows; [a[i], a[j]] = [a[j], a[i]]; dirty(); renderProfile(); }
+function dupRow(id){ const i = PLAN.rows.findIndex(r => r.id === id); if(i < 0) return; const c = Object.assign({}, PLAN.rows[i], { id:uid() }); PLAN.rows.splice(i + 1, 0, c); dirty(); renderProfile(); }
+function delRow(id){ const r = rowById(id); if(!r || !confirm('ลบ “' + (r.name || 'รายการนี้') + '” ออกจากแผน?')) return; PLAN.rows = PLAN.rows.filter(x => x.id !== id); dirty(); renderProfile(); }
+function addNote(){ PLAN.notes.push({ id:uid(), title:'หมายเหตุ', text:'' }); dirty(); renderProfile(); }
+function delNote(id){ PLAN.notes = PLAN.notes.filter(n => n.id !== id); dirty(); renderProfile(); }
+function fitRange(){
+  const ds = []; PLAN.rows.forEach(r => { if(parseISO(r.start)) ds.push(r.start); if(parseISO(r.end)) ds.push(r.end); });
+  if(!ds.length) return; ds.sort();
+  const a = parseISO(ds[0]), b = parseISO(ds[ds.length - 1]);
+  PLAN.start = a[0] + '-' + pad(a[1]); PLAN.months = Math.max(6, Math.min(72, (b[0] - a[0]) * 12 + (b[1] - a[1]) + 1));
+  dirty(); renderProfile();
+}
+document.addEventListener('input', e => {
+  const el = e.target; if(!editMode || !PLAN) return;
+  if(el.dataset.rid){
+    const r = rowById(el.dataset.rid); if(!r) return; const f = el.dataset.f;
+    if(f === 'start' || f === 'end'){
+      if(!parseISO(el.value)) return;
+      r[f] = el.value;
+      if(r.type === 'milestone') r.end = r.start;
+      else if(r.end < r.start){ const o = f === 'start' ? 'end' : 'start'; r[o] = r[f]; const sib = document.querySelector('[data-rid="' + r.id + '"][data-f="' + o + '"]'); if(sib) sib.value = r[o]; }
+    }else if(f === 'progress'){ r.progress = Math.max(0, Math.min(100, Math.round(num(el.value)))); }
+    else r[f] = el.value;
+    dirty(); refreshBars(); if(f === 'progress' || f === 'start' || f === 'end') refreshKpi();
+  }else if(el.dataset.pf === 'title'){
+    const m = PLANS.find(p => p.id === activePlanId); if(m){ m.title = el.value; dirty(); }
+  }else if(el.dataset.nid){
+    const n = PLAN.notes.find(x => x.id === el.dataset.nid); if(n){ n[el.dataset.nf] = el.value; dirty(); }
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target; if(!editMode || !PLAN || !el.dataset) return;
+  if(el.dataset.rid && el.dataset.f === 'color'){ const r = rowById(el.dataset.rid); if(r){ r.color = el.value; dirty(); refreshBars(); } return; }
+  const pf = el.dataset.pf; if(!pf || pf === 'title') return;
+  if(pf === 'startM' || pf === 'startY'){
+    const st = PLAN.start.split('-').map(Number), m = pf === 'startM' ? Number(el.value) : st[1], y = pf === 'startY' ? Number(el.value) : st[0];
+    PLAN.start = y + '-' + pad(m);
+  }else if(pf === 'months'){ PLAN.months = Math.max(3, Math.min(72, Math.round(num(el.value)) || 12)); }
+  else if(pf === 'showToday'){ PLAN.showToday = el.checked; }
+  dirty(); renderProfile();
+});
+
+// ---------- create / delete plan ----------
+function openNew(){
+  document.getElementById('pl-new-for').textContent = 'เจ้าของแผน: ' + ownerName(activeOwner);
+  document.getElementById('pl-new-title').value = ''; document.getElementById('pl-new-err').textContent = '';
+  document.getElementById('pl-ov').style.display = 'flex'; document.getElementById('pl-new-title').focus();
+}
+function closeNew(){ document.getElementById('pl-ov').style.display = 'none'; }
+async function createPlanFromForm(){
+  const title = document.getElementById('pl-new-title').value.trim(), err = document.getElementById('pl-new-err');
+  if(!title){ err.textContent = 'กรุณากรอกชื่อแผนงาน'; return; }
+  if(!canEditOwner(activeOwner)){ err.textContent = 'ไม่มีสิทธิ์สร้างแผนให้เจ้าของนี้'; return; }
+  const btn = document.getElementById('pl-new-ok'); btn.disabled = true; err.textContent = '';
+  try{
+    await flushSave();
+    const doc = templateDoc(document.getElementById('pl-new-tpl').value);
+    const r = await insertPlan(activeOwner, title, doc);
+    PLANS.push({ id:r.id, owner:activeOwner, title:title, updated_at:r.updated_at, by:meName() });
+    closeNew(); renderList(); editMode = true; await selectPlan(r.id);
+  }catch(e){ err.textContent = 'สร้างไม่สำเร็จ: ' + ((e && e.message) || e); }
+  btn.disabled = false;
+}
+async function deletePlan(){
+  const m = PLANS.find(p => p.id === activePlanId); if(!m || !confirm('ลบแผน “' + m.title + '” ทั้งหมด?')) return;
+  try{ await removePlan(m.id); }catch(e){ alert('ลบไม่สำเร็จ: ' + ((e && e.message) || e)); return; }
+  PLANS = PLANS.filter(p => p.id !== m.id); activePlanId = null; PLAN = null; editMode = false; saveTimer = null;
+  renderList(); const nx = PLANS.find(p => p.owner === activeOwner); await selectPlan(nx ? nx.id : null);
+}
+window.addEventListener('beforeunload', () => { if(saveTimer) doSave(); });
+
+// ---------- custom stations ----------
+async function loadCustom(){
+  let list = [];
+  try{
+    if(DBON()){ const r = await window.GeccDB.client.from('custom_stations').select('code,data'); if(!r.error) list = (r.data || []).map(x => Object.assign({}, x.data, { code:x.code })); }
+    else list = JSON.parse(localStorage.getItem(LS_CUSTOM) || '[]') || [];
+  }catch(e){}
+  list.forEach(d => { if(!stationById(d.code)) STATIONS.push(buildStation([d.code, d.name, d.en || '', d.abbr || '', d.abbrEn || '', d.cls || 0, null, '', d.lines || [], ''], true)); });
+}
+
+// ---------- boot ----------
+(async function boot(){
+  if(window.GeccDB){ try{ await window.GeccDB.ready; }catch(e){} }
+  await loadCustom();
+  const scope = document.getElementById('plan-scope');
+  try{ PLANS = await listPlans(); }catch(e){ errMsg = (e && e.message) || String(e); }
+  if(isStaff()){
+    document.getElementById('directory').style.display = 'none';
+    document.getElementById('layout').style.gridTemplateColumns = '1fr';
+    activeOwner = ownCode();
+    scope.textContent = '🔒 นายสถานีสร้างและแก้ไขแผนได้เฉพาะสถานีของตนเอง';
+    scope.style.cssText = 'color:var(--amber-dim);font-weight:600';
+  }else{
+    scope.textContent = 'เจ้าหน้าที่ GECC: ดูแผนของทุกสถานีได้ และสร้าง/แก้ไขแผนของเจ้าหน้าที่ (ส่วนกลาง) ได้เอง';
+    try{ const q = new URLSearchParams(location.search).get('owner'); if(q && (q === 'HQ' || stationById(q))) activeOwner = q; }catch(e){}
+    const idx = filteredStations().findIndex(s => s.id === activeOwner);
+    pageNo = idx > -1 ? Math.floor(idx / PAGE_SIZE) : 0;
+    renderList();
+  }
+  const first = PLANS.find(p => p.owner === activeOwner);
+  if(errMsg){ renderProfile(); return; }
+  await selectPlan(first ? first.id : null);
+})();
+</script>
+
+
+
+<!--GECC_CHAT_START-->
+<script>
+/* ===================== GECC chat (Messenger-style) ===================== */
+(function(){
+'use strict';
+if(window.__geccChat) return;
+window.__geccChat = true;
+
+var LS_KEY = 'gecc-chat-v2';
+var UI_KEY = 'gecc-chat-ui';
+var MAX_WINS = 3;
+
+/* ---------- Stations that can be chatted with (add more rows here) ---------- */
+// source: SRT station code book (18 Sep 2024) - row = [code, name, name EN, abbr TH, abbr EN]
+var ST_DATA = [
+["1001","กรุงเทพ","Bangkok","กท.","BKK"],
+["1004","สามเสน","Sam Sen","สส.","SAM"],
+["1007","ชุมทางบางซื่อ","Bang Sue Junction","บซ.","BSJ"],
+["1000","สถานีกลางกรุงเทพอภิวัฒน์","Krung Thep Aphiwat Central Terminal","กภ.","KTW"],
+["1011","บางเขน","Bang Khen","บข.","BKH"],
+["1015","หลักสี่","Lak Si","ลส.","LKS"],
+["1017","ดอนเมือง","Don Mueang","ดม.","DMU"],
+["1021","รังสิต","Rangsit","รต.","RSI"],
+["1022","เชียงราก","Chiang Rak","ชร.","CHR"],
+["1024","เชียงรากน้อย","Chiang Rak Noi","ชน.","CRN"],
+["1026","คลองพุทรา","Khlong Phutsa","พซ.","KPS"],
+["1028","บางปะอิน","Bang Pa-in","บอ.","BPI"],
+["1029","บ้านโพ","Ban Pho","บพ.","BPH"],
+["1031","อยุธยา","Ayutthaya","อย.","AYY"],
+["1032","บ้านม้า","Ban Ma","มา.","BAA"],
+["1033","มาบพระจันทร์","Map Phra Chan","บจ.","MPC"],
+["1035","พระแก้ว","Phra Kaeo","พก.","PHK"],
+["1036","ชุมทางบ้านภาชี","Ban Phachi Junction","ภช.","BPJ"],
+["1037","หนองวิวัฒน์","Nong Wiwat","วิ.","NGW"],
+["1039","ท่าเรือ","Tha Ruea","ทร.","THR"],
+["1041","บ้านหมอ","Ban Mo","มอ.","BMO"],
+["1045","หนองโดน","Nong Don","โด.","NDO"],
+["1047","บ้านกลับ","Ban Klap","บก.","BKP"],
+["1048","บ้านป่าหวาย","Ban Pa Wai","ปว.","BPW"],
+["1050","ลพบุรี","Lop Buri","ลบ.","LBR"],
+["1051","ท่าแค","Tha Khae","ทแ.","THK"],
+["1053","โคกกะเทียม","Khok Kathiam","คท.","KKT"],
+["1055","หนองเต่า","Nong Tao","นต.","NGT"],
+["1056","หนองทรายขาว","Nong Sai Khao","ซข.","NSK"],
+["1058","บ้านหมี่","Ban Mi","บม.","BAM"],
+["1061","จันเสน","Chan Sen","จส.","CHS"],
+["1063","ช่องแค","Chong Khae","ชค.","CHK"],
+["1066","โพนทอง","Phon Thong","โพ.","POT"],
+["1067","บ้านตาคลี","Ban Takhli","ตล.","BTK"],
+["1069","ดงมะกุ","Dong Maku","ดง.","DMK"],
+["1070","หัวหวาย","Hua Wai","หว.","HUW"],
+["1072","หนองโพ","Nong Pho","นพ.","NGP"],
+["1074","หัวงิ้ว","Hua Ngio","หง.","HNG"],
+["1076","เนินมะกอก","Noen Makok","มก.","NMA"],
+["1079","เขาทอง","Khao Thong","ขท.","KTH"],
+["1082","นครสวรรค์","Nakhon Sawan","นว.","NKS"],
+["1083","ปากน้ำโพ","Pak Nam Pho","ปพ.","PNP"],
+["1226","บึงบอระเพ็ด","Bueng Boraphet","เพ.","BBP"],
+["1084","ทับกฤช","Thap Krit","ทก.","TKT"],
+["1086","คลองปลากด","Khlong Pla Kot","ปก.","KPK"],
+["1088","ชุมแสง","Chum Saeng","ชส.","CMS"],
+["1091","วังกร่าง","Wang Krang","กา.","WAK"],
+["1093","บางมูลนาก","Bang Mun Nak","นา.","BMN"],
+["1095","หอไกร","Ho Krai","ไก.","HOK"],
+["1097","ดงตะขบ","Dong Takhop","ดข.","DTK"],
+["1099","ตะพานหิน","Taphan Hin","ตห.","TPH"],
+["1101","ห้วยเกตุ","Huai Ket","ยต.","HKE"],
+["1103","หัวดง","Hua Dong","หด.","HUD"],
+["1105","วังกรด","Wang Krot","วร.","WKT"],
+["1107","พิจิตร","Phichit","พจ.","PIC"],
+["1109","ท่าฬ่อ","Tha Lo","ทฬ.","THL"],
+["1111","บางกระทุ่ม","Bang Krathum","ทม.","BKT"],
+["1112","แม่เทียบ","Mae Thiap","แท.","MAT"],
+["1114","บ้านใหม่","Ban Mai","บห.","BMA"],
+["1116","บึงพระ","Bueng Phra","บะ.","BUP"],
+["1118","พิษณุโลก","Phitsanulok","พล.","PSL"],
+["1119","บ้านเต็งหนาม","Ban Teng Nam","เห.","BTN"],
+["1121","บ้านตูม","Ban Tum","ตม.","BTU"],
+["1122","แควน้อย","Khwae Noi","คน.","KWN"],
+["1125","พรหมพิราม","Phrom Phiram","พห.","PPR"],
+["1127","หนองตม","Nong Tom","หต.","NOO"],
+["1130","บ้านบุ่ง","Ban Bung","บง.","BBU"],
+["1131","บ้านโคน","Ban Khon","บค.","BKN"],
+["1134","พิชัย","Phichai","พย.","PCH"],
+["1136","ไร่อ้อย","Rai Oi","รอ.","ROI"],
+["1137","ชุมทางบ้านดารา","Ban Dara Junction","ดร.","BDJ"],
+["1144","ท่าสัก","Tha Sak","าส.","THS"],
+["1146","ตรอน","Tron","ตอ.","TON"],
+["1148","วังกะพี้","Wang Kaphi","วก.","WKP"],
+["1150","อุตรดิตถ์","Uttaradit","อด.","UTD"],
+["1151","ศิลาอาสน์","Sila At","ศล.","SLA"],
+["1154","บ้านด่าน","Ban Dan","บด.","BDA"],
+["1157","ปางต้นผึ้ง","Pang Ton Phueng","ปต.","PTP"],
+["1160","ห้วยไร่","Huai Rai","หา.","HUR"],
+["1164","เด่นชัย","Den Chai","ดช.","DCH"],
+["1165","ปากปาน","Pak Pan","ปา.","PPA"],
+["1167","แก่งหลวง","Kaeng Luang","กล.","KAL"],
+["1172","บ้านปิน","Ban Pin","บป.","BAP"],
+["1176","ผาคัน","Pha Khan","ผน.","PKN"],
+["1180","ปางป๋วย","Pang Puai","ปย.","PPU"],
+["1182","แม่จาง","Mae Chang","มจ.","MCH"],
+["1184","แม่เมาะ","Mae Mo","มม.","MAM"],
+["1187","ศาลาผาลาด","Sala Pha Lat","ผล.","SPL"],
+["1189","แม่ทะ","Mae Tha","มท.","MTH"],
+["1192","หนองวัวเฒ่า","Nong Wua Thao","วถ.","NOW"],
+["1193","นครลำปาง","Nakhon Lampang","ลป.","NKL"],
+["1196","ห้างฉัตร","Hang Chat","หฉ.","HGC"],
+["1198","ปางม่วง","Pang Muang","ปม.","PAM"],
+["1201","แม่ตานน้อย","Mae Tan Noi","มต.","MTN"],
+["1204","ขุนตาน","Khun Tan","ขน.","KHT"],
+["1206","ทาชมภู","Tha Chomphu","าช.","TCP"],
+["1208","ศาลาแม่ทา","Sala Mae Tha","ลท.","SMT"],
+["1212","หนองหล่ม","Nong Lom","งล.","NOL"],
+["1216","ลำพูน","Lamphun","ลพ.","LMP"],
+["1218","ป่าเส้า","Pa Sao","ปส.","PSO"],
+["1220","สารภี","Saraphi","ภี.","SRP"],
+["1222","เชียงใหม่","Chiang Mai","ชม.","CGM"],
+["1139","คลองมะพลับ","Khlong Maphlap","มป.","KML"],
+["1143","สวรรคโลก","Sawankhalok","สว.","SWL"],
+["2001","หนองกวย","Nong Kuai","นก.","NKU"],
+["2002","หนองแซง","Nong Saeng","นซ.","NSE"],
+["2004","หนองสีดา","Nong Sida","นด.","NOA"],
+["2005","บ้านป๊อกแป๊ก","Ban Pokpaek","ปป.","BPP"],
+["2007","สระบุรี","Saraburi","ะร.","SRR"],
+["2009","ชุมทางหนองบัว","Nong Bua","นบ.","NBU"],
+["2011","ชุมทางแก่งคอย","Kaeng Khoi Junction","กค.","KKJ"],
+["2082","มาบกะเบา","Map Kabao","มบ.","MKB"],
+["2083","ผาเสด็จ","Pha Sadet","ผด.","PSD"],
+["2084","หินลับ","Hin Lap","หล.","HIL"],
+["2086","มวกเหล็ก","Muak Lek","มล.","MUL"],
+["2088","กลางดง","Klang Dong","าง.","KDO"],
+["2089","ปางอโศก","Pang Asok","โศ.","PAS"],
+["2091","บันไดม้า","Bandai Ma","ได.","BDM"],
+["2093","ปากช่อง","Pak Chong","ปช.","PAC"],
+["2095","ซับม่วง","Sap Muang","ซม.","SMU"],
+["2096","จันทึก","Chanthuek","จท.","CNT"],
+["2097","คลองขนานจิตร","Khlong Khanan Chit","ขจ.","KKC"],
+["2100","คลองไผ่","Khlong Phai","คผ.","KPH"],
+["2101","ลาดบัวขาว","Lat Bua Khao","ลข.","LBK"],
+["2102","บ้านใหม่สำโรง","Ban Mai Samrong","สำ.","BMS"],
+["2103","หนองน้ำขุ่น","Nong Nam Khun","นข.","NGK"],
+["2105","สีคิ้ว","Sikhio","สค.","SKI"],
+["2107","สูงเนิน","Sung Noen","สน.","SNN"],
+["2109","กุดจิก","Kut Chik","กจ.","KCK"],
+["2111","โคกกรวด","Khok Kruat","คก.","KKU"],
+["2113","ภูเขาลาด","Phukhao Lat","ขล.","PKL"],
+["2114","นครราชสีมา","Nakhon Ratchasima","รส.","NRS"],
+["2115","ชุมทางถนนจิระ","Thanon Chira Junction","จร.","TNJ"],
+["2211","บ้านพะเนา","Ban Phanao","พเ.","BPN"],
+["2213","ท่าช้าง","Tha Chang","ชา.","TCH"],
+["2215","หนองมโนรมย์","Nong Manorom","มโ.","NOM"],
+["2217","จักราช","Chakkarat","จช.","CKR"],
+["2220","บ้านหินโคน","Ban Hin Khon","หโ.","BHK"],
+["2222","หินดาษ","Hin Dat","ดา.","HID"],
+["2224","ห้วยแถลง","Huai Thalaeng","ถล.","HTL"],
+["2227","หนองกระทิง","Nong Krathing","ทง.","NKT"],
+["2229","ลำปลายมาศ","Lam Plai Mat","ลำ.","LPM"],
+["2231","ทะเมนชัย","Thamenchai","มช.","TMC"],
+["2233","บ้านแสลงพัน","Ban Salaengphan","งพ.","BSP"],
+["2234","บ้านหนองตาด","Ban Nong Tat","ตา.","BNT"],
+["2236","บุรีรัมย์","Buri Ram","รย.","BRR"],
+["2239","ห้วยราช","Huai Rat","หร.","HRA"],
+["2243","กระสัง","Krasang","ะส.","KSG"],
+["2244","หนองเต็ง","Nong Teng","เต.","NOE"],
+["2246","ลำชี","Lam Chi","ลช.","LCH"],
+["2248","สุรินทร์","Surin","สร.","SUR"],
+["2250","บุฤาษี","Bu Ruesi","บุ.","BRU"],
+["2252","เมืองที","Mueang Thi","อท.","MUT"],
+["2254","กะโดนค้อ","Kadon Kho","ดค.","KDK"],
+["2256","ศีขรภูมิ","Sikhoraphum","รภ.","SKP"],
+["2258","บ้านกะลัน","Ban Kalan","ลน.","BKL"],
+["2261","สำโรงทาบ","Samrong Thap","สบ.","STP"],
+["2264","ห้วยทับทัน","Huai Thapthan","ทท.","HTT"],
+["2267","อุทุมพรพิสัย","Uthumphon Phisai","อุ.","UTP"],
+["2270","บ้านเนียม","Ban Niam","บเ.","BNI"],
+["2273","ศรีสะเกษ","Si Sa Ket","เก.","SSK"],
+["2277","หนองแวง","Nong Waeng","อว.","NNW"],
+["2279","บ้านคล้อ","Ban Khlo","าค.","BNK"],
+["2281","กันทรารมย์","Kanthararom","าร.","KTR"],
+["2285","ห้วยขยุง","Huai Khayung","ขย.","HKY"],
+["2288","บุ่งหวาย","Bung Wai","งห.","BWI"],
+["2290","อุบลราชธานี","Ubon Ratchathani","อน.","UBR"],
+["2117","บ้านเกาะ","Ban Ko","กะ.","BAK"],
+["2120","บ้านกระโดน","Ban Kradon","กโ.","BKD"],
+["2121","หนองแมว","Nong Maeo","นง.","NNM"],
+["2122","โนนสูง","Non Sung","นโ.","NSU"],
+["2124","บ้านดงพลอง","Ban Dong Phlong","ดพ.","BDP"],
+["2126","บ้านมะค่า","Ban Makha","มค.","BMK"],
+["2128","พลสงคราม","Phon Songkhram","พค.","PSK"],
+["2129","บ้านดอนใหญ่","Ban Don Yai","ดญ.","BDY"],
+["2131","เมืองคง","Mueang Khong","งค.","MUK"],
+["2133","โนนทองหลาง","Non Thonglang","นท.","NTL"],
+["2136","ชุมทางบัวใหญ่","Bua Yai Junction","วญ.","BYJ"],
+["2139","หนองบัวลาย","Nong Bua Lai","งบ.","NNB"],
+["2142","หนองมะเขือ","Nong Makhuea","งอ.","NMK"],
+["2144","เมืองพล","Mueang Phon","อล.","MUP"],
+["2149","บ้านหัน","Ban Han","าห.","BHN"],
+["2152","บ้านไผ่","Ban Phai","บผ.","PHI"],
+["2156","บ้านแฮด","Ban Haet","ฮด.","BHT"],
+["2160","ท่าพระ","Tha Phra","พะ.","TAP"],
+["2163","ขอนแก่น","Khon Kaen","ขอ.","KHK"],
+["2166","สำราญ","Samran","าญ.","SAR"],
+["2170","โนนพะยอม","Non Phayom","พอ.","NPY"],
+["2172","น้ำพอง","Nam Phong","อง.","NPO"],
+["2174","ห้วยเสียว","Huai Siao","ยว.","HUS"],
+["2177","เขาสวนกวาง","Khao Suan Kwang","สง.","KSK"],
+["2181","โนนสะอาด","Non Sa-at","โอ.","NSA"],
+["2183","ห้วยเกิ้ง","Huai Koeng","ยก.","HKG"],
+["2186","กุมภวาปี","Kumphawapi","วป.","KWP"],
+["2188","ห้วยสามพาด","Huai Sam Phat","หพ.","HSP"],
+["2190","หนองตะไก้","Nong Takai","งต.","NNT"],
+["2194","หนองขอนกว้าง","Nong Khon Kwang","ออ.","NKK"],
+["2195","อุดรธานี","Udon Thani","รด.","UTN"],
+["2201","นาพู่","Na Phu","พู.","NPU"],
+["2207","นาทา","Na Tha","ยน.","NAA"],
+["2209","หนองคาย","Nong Khai","นค.","NKI"],
+["2012","บ้านช่องใต้","Ban Chong Tai","ชต.","BCT"],
+["2017","หินซ้อน","Hin Son","หซ.","HIS"],
+["2020","แก่งเสือเต้น","Kaeng Suea Ten","แส.","KST"],
+["2024","โคกสลุง","Khok Salung","คุ.","KSL"],
+["2026","สุรนารายณ์","Suranarai","ะน.","SNR"],
+["2033","ลำนารายณ์","Lam Narai","ลา.","LNR"],
+["2038","แผ่นดินทอง","Phaendin Thong","แง.","PDT"],
+["2042","โคกคลี","Khok Khli","คี.","KKI"],
+["2045","ช่องสำราญ","Chong Samran","อช.","CSR"],
+["2049","บ้านวะตะแบก (เทพสถิต)","Ban Watabaek (Thep Sathit)","แบ.","BWT"],
+["2052","ห้วยยายจิ๋ว","Huai Yai Chio","จย.","HYC"],
+["2057","บำเหน็จณรงค์","Bamnet Narong","าจ.","BNN"],
+["2062","จัตุรัส","Chatturat","จต.","CTR"],
+["2066","หนองฉิม","Nong Chim","ฉม.","NOC"],
+["2072","บ้านเหลื่อม","Ban Luam","นเ.","BLM"],
+["2076","หนองพลวง","Nong Phluang","งว.","NNP"],
+["3001","มักกะสัน","Makkasan","มส.","MKS"],
+["3009","คลองตัน","Khlong Tan","คต.","KOT"],
+["3010","หัวหมาก","Hua Mak","หม.","HUM"],
+["3012","บ้านทับช้าง","Ban Thap Chang","ทช.","BTC"],
+["3014","ลาดกระบัง","Lat Krabang","ะบ.","LKB"],
+["3015","หัวตะเข้","Hua Takhe","หข.","HTK"],
+["3017","คลองหลวงแพ่ง","Khlong Luang Phaeng","คพ.","KLP"],
+["3019","คลองเปรง","Khlong Preng","คป.","PRE"],
+["3021","คลองบางพระ","Khlong Bang Phra","คบ.","KBP"],
+["3023","ชุมทางฉะเชิงเทรา","Chachoengsao Junction","ฉท.","CHJ"],
+["3055","บางน้ำเปรี้ยว","Bang Nam Priao","บย.","BGP"],
+["3057","ชุมทางคลองสิบเก้า","Khlong Sip Kao Junction","สเ.","KSI"],
+["3059","โยทะกา","Yothaka","ยท.","YTK"],
+["3061","บ้านสร้าง","Ban Sang","สา.","BSA"],
+["3064","บ้านปากพลี","Ban Pak Phli","าป.","BPA"],
+["3066","ปราจีนบุรี","Prachin Buri","ปจ.","PCB"],
+["3068","โคกมะกอก","Khok Makok","กอ.","KMK"],
+["3070","ประจันตคาม","Prachantakham","จค.","PTK"],
+["3072","บ้านดงบัง","Ban Dong Bang","ดบ.","BDB"],
+["3075","กบินทร์บุรี","Kabin Buri","กบ.","KBB"],
+["3078","หนองสัง","Nong Sang","อส.","NNS"],
+["3083","บ้านแก้ง","Ban Kaeng","นแ.","BKE"],
+["3087","สระแก้ว","Sa Kaeo","ะก.","SKA"],
+["3094","วัฒนานคร","Watthana Nakhon","วค.","WTN"],
+["3100","อรัญประเทศ","Aranyaprathet","อร.","ARP"],
+["3130","ด่านพรมแดนบ้านคลองลึก","Ban Klong Luk Border","ลง.","BLK"],
+["3118","องครักษ์","Ongkharak","อษ.","OKA"],
+["3120","วิหารแดง","Wihan Daeng","วแ.","WHD"],
+["3121","บุใหญ่","Bu Yai","ให.","BUY"],
+["3122","ชุมทางบ้านไผ่นาบุญ","Ban Phai Na Bun Junction","บญ.","BPB"],
+["3026","ดอนสีนนท์","Don Si Non","ดอ.","DSN"],
+["3029","พานทอง","Phan Thong","งท.","PHT"],
+["3032","ชลบุรี","Chon Buri","ชบ.","COB"],
+["3034","บางพระ","Bang Phra","ระ.","PRA"],
+["3036","ชุมทางศรีราชา","Si Racha Junction","ศช.","SRC"],
+["3039","บางละมุง","Bang Lamung","มุ.","BGL"],
+["3041","พัทยา","Pattaya","พา.","PTY"],
+["3043","บ้านห้วยขวาง","Ban Huai Khwang","ยข.","BHW"],
+["3045","ชุมทางเขาชีจรรย์","Khao Chi Chan Junction","ชจ.","KCC"],
+["3047","บ้านพลูตาหลวง","Ban Phlu Ta Luang","พต.","PTG"],
+["3048","อู่ตะเภา","Utaphao","อภ.","UTA"],
+["3049","จุกเสม็ด","Chuk Samet","จเ.","CAM"],
+["3110","บ้านฉาง","Ban Chang","บฉ.","BNC"],
+["3115","มาบตาพุด","Map Ta Phut","าพ.","MTP"],
+["3002","แม่น้ำ","Mae Nam","มน.","MAN"],
+["4005","บางบำหรุ","Bang Bamru","บำ.","BGB"],
+["4004","ชุมทางตลิ่งชัน","Taling Chan Junction","ตช.","TCJ"],
+["4002","ธนบุรี","Thon Buri","ธบ.","TBR"],
+["4008","ศาลาธรรมสพน์","Sala Thammasop","ทพ.","STS"],
+["4009","ศาลายา","Salaya","ลย.","SLY"],
+["4010","วัดสุวรรณ","Wat Suwan","สุ.","WSW"],
+["4012","วัดงิ้วราย","Wat Ngio Rai","งร.","WRI"],
+["4013","นครชัยศรี","Nakhon Chai Si","รช.","NCS"],
+["4014","ท่าแฉลบ","Tha Chalaep","ฉล.","TCL"],
+["4015","ต้นสำโรง","Ton Samrong","โร.","TSR"],
+["4016","นครปฐม","Nakhon Pathom","คฐ.","NPT"],
+["4018","โพรงมะเดื่อ","Phrong Maduea","พด.","PMD"],
+["4019","คลองบางตาล","Khlong Bang Tan","บา.","KBT"],
+["4020","ชุมทางหนองปลาดุก","Nong Pla Duk Junction","ปด.","NPJ"],
+["4079","บ้านโป่ง","Ban Pong","โป.","BAG"],
+["4081","นครชุมน์","Nakhon Chum","นช.","NCH"],
+["4082","คลองตาคด","Khlong Ta Khot","ตค.","KTK"],
+["4083","โพธาราม","Photharam","พร.","PTR"],
+["4085","เจ็ดเสมียน","Chet Samian","จม.","CSM"],
+["4087","บ้านกล้วย","Ban Kluai","าก.","BKI"],
+["4089","ราชบุรี","Ratchaburi","รร.","RBR"],
+["4090","บ้านคูบัว","Ban Khu Bua","บบ.","BKB"],
+["4091","บ่อตะคร้อ","Bo Takhro","บร.","BOT"],
+["4093","ปากท่อ","Pak Tho","ปท.","PTO"],
+["4095","บางเค็ม","Bang Khem","งเ.","BGK"],
+["4097","เขาย้อย","Khao Yoi","เข.","KYO"],
+["4098","หนองปลาไหล","Nong Pla Lai","ปล.","NPL"],
+["4099","บางจาก","Bang Chak","จก.","BGC"],
+["4101","เพชรบุรี","Phetchaburi","พบ.","PBR"],
+["4104","เขาทโมน","Khao Thamon","โม.","KTM"],
+["4105","หนองไม้เหลือง","Nong Mai Lueang","นม.","NML"],
+["4107","หนองจอก","Nong Chok","หจ.","NNC"],
+["4108","หนองศาลา","Nong Sala","งา.","NOS"],
+["4111","ชะอำ","Cha-am","ชอ.","CHA"],
+["4114","ห้วยทรายเหนือ","Huai Sai Nuea","ซน.","HSN"],
+["4115","ห้วยทรายใต้","Huai Sai Tai","ซใ.","HST"],
+["4118","หัวหิน","Hua Hin","หห.","HHI"],
+["4119","หนองแก","Nong Kae","นอ.","NKA"],
+["4120","สวนสนประดิพัทธ์","Suan Son Pradiphat","สป.","SSP"],
+["4121","เขาเต่า","Khao Tao","ขต.","KTO"],
+["4123","วังก์พง","Wang Phong","วพ.","WPO"],
+["4124","ปราณบุรี","Pran Buri","ปน.","PAB"],
+["4126","หนองคาง","Nong Khang","อค.","NKH"],
+["4128","สามร้อยยอด","Sam Roi Yot","สย.","SRY"],
+["4130","สามกระทาย","Sam Krathai","สท.","SKT"],
+["4133","กุยบุรี","Kui Buri","กย.","KBR"],
+["4135","บ่อนอก","Bo Nok","บน.","BON"],
+["4138","ทุ่งมะเม่า","Thung Mamao","มเ.","TMM"],
+["4140","คั่นกระได","Khan Kradai","กด.","KKD"],
+["4142","ประจวบคีรีขันธ์","Prachuap Khiri Khan","จข.","PKK"],
+["4146","วังด้วน","Wang Duan","วด.","WDN"],
+["4149","ห้วยยาง","Huai Yang","หย.","HUY"],
+["4153","ทับสะแก","Thap Sakae","สก.","TSK"],
+["4158","บ้านกรูด","Ban Krut","กร.","BUT"],
+["4161","นาผักขวง","Na Phak Khuang","ผข.","NPK"],
+["4163","บางสะพานใหญ่","Bang Saphan Yai","พญ.","BSY"],
+["4165","ชะม่วง","Chamuang","ชว.","CMU"],
+["4167","บางสะพานน้อย","Bang Saphan Noi","พน.","BSN"],
+["4169","ห้วยสัก","Huai Sak","ยส.","HAS"],
+["4172","เขาไชยราช","Khao Chairat","ขช.","KCR"],
+["4175","มาบอำมฤต","Map Ammarit","มร.","MMR"],
+["4178","คลองวังช้าง","Khlong Wang Chang","คช.","KWC"],
+["4179","ปะทิว","Pathio","ะท.","PTI"],
+["4181","บ้านคอกม้า","Ban Khok Ma","คา.","BKM"],
+["4182","สะพลี","Saphli","สี.","SPI"],
+["4184","นาชะอัง","Na Cha-ang","ชง.","NCA"],
+["4186","ชุมพร","Chumphon","ชพ.","CUP"],
+["4187","แสงแดด","Saeng Daet","สด.","SDA"],
+["4189","ทุ่งคา","Thung Kha","ทค.","TKA"],
+["4191","วิสัย","Wisai","ไส.","WSI"],
+["4194","สวี","Sawi","ะว.","SWI"],
+["4196","เขาสวนทุเรียน","Khao Suan Thurian","ขร.","KSU"],
+["4199","ปากตะโก","Pak Tako","ตก.","PAT"],
+["4201","ควนหินมุ้ย","Khuan Hin Mui","มย.","KHM"],
+["4203","หลังสวน","Lang Suan","งส.","LSU"],
+["4205","คลองขนาน","Khlong Khanan","คข.","KKN"],
+["4208","ละแม","Lamae","แม.","LMA"],
+["4210","บ้านดวด","Ban Duat","ดว.","BDU"],
+["4212","คันธุลี","Khan Thuli","คล.","KTL"],
+["4213","ดอนธูป","Don Thup","ดธ.","DOT"],
+["4215","ท่าชนะ","Tha Chana","นะ.","TCN"],
+["4218","เขาพนมแบก","Khao Phanom Baek","ขบ.","KPN"],
+["4221","ไชยา","Chaiya","ชย.","CIY"],
+["4224","ท่าฉาง","Tha Chang","ทฉ.","TAC"],
+["4226","คลองไทร","Khlong Sai","คไ.","KLS"],
+["4227","มะลวน","Maluan","ลว.","MLU"],
+["4229","ชุมทางบ้านทุ่งโพธิ์","Ban Thung Pho Junction","ทโ.","TPJ"],
+["4239","สุราษฎร์ธานี","Surat Thani","รท.","SRN"],
+["4241","เขาหัวควาย","Khao Hua Khwai","ขค.","KOH"],
+["4245","เขาพลู","Khao Phlu","ขพ.","KOP"],
+["4247","บ้านนา","Ban Na","นน.","BNA"],
+["4249","ห้วยมุด","Huai Mut","มด.","HMU"],
+["4250","นาสาร","Na San","นส.","NSN"],
+["4253","พรุพี","Phru Phi","พพ.","PUP"],
+["4255","บ้านส้อง","Ban Song","สอ.","BAS"],
+["4257","บ้านพรุกระแชง","Ban Phru Krachaeng","แช.","BKC"],
+["4258","ห้วยปริก","Huai Prik","หป.","HUP"],
+["4259","กระเบียด","Krabiat","เบ.","KBI"],
+["4261","ทานพอ","Than Pho","ทา.","TPO"],
+["4262","ฉวาง","Chawang","ฉว.","CAW"],
+["4264","คลองจันดี","Khlong Chandi","จด.","KCD"],
+["4266","หลักช้าง","Lak Chang","หช.","LAC"],
+["4268","นาบอน","Na Bon","าอ.","NAB"],
+["4269","คลองจัง","Khlong Chang","คจ.","KOC"],
+["4270","ชุมทางทุ่งสง","Thung Song Junction","ทส.","TSJ"],
+["4295","ใสใหญ่","Sai Yai","สใ.","SYI"],
+["4297","ช่องเขา","Chong Khao","ชข.","CKH"],
+["4299","ร่อนพิบูลย์","Ron Phibun","รบ.","ROP"],
+["4300","ชุมทางเขาชุมทอง","Khao Chum Thong Junction","ชท.","KCJ"],
+["4310","ควนหนองคว้า","Khuan Nong Khwa","คว.","KNK"],
+["4312","บ้านตูล","Ban Tun","ตน.","BAT"],
+["4315","ชะอวด","Cha-uat","ชด.","CHU"],
+["4317","บ้านนางหลง","Ban Nang Long","นล.","BNL"],
+["4318","บ้านขอนหาด","Ban Khon Hat","ขห.","BHH"],
+["4319","แหลมโตนด","Laem Tanot","โน.","LTN"],
+["4321","ปากคลอง","Pak Khlong","ปค.","PKH"],
+["4325","พัทลุง","Phatthalung","พท.","PTL"],
+["4328","บ้านต้นโดน","Ban Ton Don","บโ.","BTD"],
+["4330","เขาชัยสน","Khao Chaison","เช.","KCS"],
+["4331","บางแก้ว","Bang Kaeo","แก.","BAE"],
+["4334","ควนเคี่ยม","Khuan Khiam","คเ.","KUK"],
+["4336","หารเทา","Han Thao","หท.","HAT"],
+["4338","โคกทราย","Khok Sai","โท.","KKS"],
+["4340","ควนเนียง","Khuan Niang","เน.","KNN"],
+["4342","บ้านเกาะใหญ่","Ban Ko Yai","กใ.","BYI"],
+["4344","บางกล่ำ","Bang Klam","บล.","BGM"],
+["4345","บ้านดินลาน","Ban Din Lan","ดล.","BDL"],
+["4347","ชุมทางหาดใหญ่","Hat Yai Junction","หใ.","HYJ"],
+["4377","นาม่วง","Na Muang","มง.","NMU"],
+["4381","วัดควนมีด","Wat Khuan Mit","วม.","WKM"],
+["4384","จะนะ","Chana","จน.","CAN"],
+["4386","ท่าแมงลัก","Tha Maenglak","งก.","TML"],
+["4388","เกาะสะบ้า","Ko Saba","กส.","KSB"],
+["4391","เทพา","Thepha","เท.","TPA"],
+["4393","ตาแปด","Ta Paet","ตป.","TPE"],
+["4395","ปัตตานี","Pattani","นี.","PTN"],
+["4397","นาประดู่","Na Pradu","าด.","NPD"],
+["4437","วัดช้างให้","Wat Chang Hai","ชห.","WCH"],
+["4399","คลองทราย","Khlong Sai","คซ.","KOI"],
+["4400","ตาเซะ","Tase","ตซ.","TAS"],
+["4402","ยะลา","Yala","ยล.","YLA"],
+["4405","ไม้แก่น","Mai Kaen","ไม.","MIK"],
+["4408","รามัน","Raman","รั.","RMA"],
+["4409","บาลอ","Balo","าล.","BAL"],
+["4411","รือเสาะ","Rueso","สะ.","RUS"],
+["4414","ลาโละ","Lalo","ลล.","LLO"],
+["4416","มะรือโบ","Maruebo","โบ.","MRB"],
+["4419","ตันหยงมัส","Tanyong Mat","ยม.","TYM"],
+["4421","ป่าไผ่","Pa Phai","ปผ.","PAP"],
+["4423","เจาะไอร้อง","Cho-airong","จอ.","CIR"],
+["4424","บูกิต","Bukit","บู.","BUK"],
+["4427","โต๊ะเด็ง","To Deng","ตด.","TOD"],
+["4428","สุไหงปาดี","Su-ngai Padi","งด.","SGP"],
+["4432","สุไหงโก-ลก","Su-ngai Kolok","โล.","SGK"],
+["4368","คลองแงะ","Khlong Ngae","คง.","KNG"],
+["4373","ปาดังเบซาร์ (ไทย)","Padang Besar (Thai)","ปซ.๒","PBT"],
+["4374","ปาดังเบซาร์","Padang Besar","ปซ.","PBS"],
+["4042","สุพรรณบุรี","Suphan Buri","สพ.","SPB"],
+["4044","สระโกสินารายณ์","Sa Kosinarai","สโ.","SKS"],
+["4045","ลูกแก","Luk Kae","ลแ.","LUK"],
+["4048","ท่าเรือน้อย","Tha Ruea Noi","ทน.","TRN"],
+["4051","ท่าม่วง","Tha Muang","าม.","TMG"],
+["4057","กาญจนบุรี","Kanchanaburi","กญ.","KCB"],
+["4063","วังเย็น","Wang Yen","วย.","WYN"],
+["4069","ท่ากิเลน","Tha Kilen","กน.","TKL"],
+["4073","วังโพ","Wang Pho","วง.","WAP"],
+["4077","น้ำตก","Nam Tok","าต.","NAT"],
+["4238","คีรีรัฐนิคม","Khiri Rat Nikhom","รค.","KRR"],
+["4272","ที่วัง","Thi Wang","ทว.","TWG"],
+["4281","ห้วยยอด","Huai Yot","ยอ.","HYO"],
+["4289","ตรัง","Trang","ตร.","TRG"],
+["4294","กันตัง","Kantang","กต.","KAT"],
+["4302","บ้านทุ่งหล่อ","Ban Thung Lo","ลอ.","BLO"],
+["4303","โคกคราม","Khok Khram","คค.","KKA"],
+["4308","นครศรีธรรมราช","Nakhon Si Thammarat","ธำ.","NST"],
+["5001","วงเวียนใหญ่","Wongwian Yai","งญ.","WWY"],
+["5003","ตลาดพลู","Talat Phlu","ลู.","TLP"],
+["5008","วัดสิงห์","Wat Sing","สิ.","WTS"],
+["5012","รางโพธิ์","Rang Pho","รโ.","RPO"],
+["5018","มหาชัย","Maha Chai","ชั.","MHC"],
+["5019","บ้านแหลม","Ban Laem","แห.","BLA"],
+["5032","แม่กลอง","Mae Klong","แอ.","MKO"]
+];
+var ST_ALIAS = { '1001':['หัวลำโพง','hualamphong','กทม'], '2114':['โคราช','korat'] };
+var LEGACY_CODES = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+var STATIONS = ST_DATA.map(function(r){
+  return { code:r[0], short:r[1], name:(r[1].indexOf('สถานี') === 0 ? r[1] : 'สถานี' + r[1]), en:r[2], abbr:[r[3], r[4]].concat(ST_ALIAS[r[0]] || []) };
+});
+var byCode = {};
+STATIONS.forEach(function(s){ byCode[s.code] = s; });
+
+/* ---------- Identity (same source as the rest of the site) ---------- */
+var role = 'officer', myStation = '1001';
+try{
+  role = localStorage.getItem('gecc-role') === 'staff' ? 'staff' : 'officer';
+  myStation = (localStorage.getItem('gecc-station-code') || 'BKK-004').toUpperCase();
+}catch(e){}
+myStation = LEGACY_CODES[myStation] || myStation;
+var side = role;                       // 'staff' | 'officer'
+var readKey = side === 'staff' ? 'readStaff' : 'readOfficer';
+var otherReadKey = side === 'staff' ? 'readOfficer' : 'readStaff';
+
+/* ---------- Helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function readJSON(st, key, fb){ try{ var v = JSON.parse(st.getItem(key)); return v == null ? fb : v; }catch(e){ return fb; } }
+function norm(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()]/g, ''); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+var MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function hhmm(ts){ var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function dayStart(ts){ var d = new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+function fmtSep(ts){
+  var diff = Math.round((dayStart(Date.now()) - dayStart(ts)) / 86400000);
+  if(diff <= 0) return hhmm(ts);
+  if(diff === 1) return 'เมื่อวาน ' + hhmm(ts);
+  var d = new Date(ts);
+  return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + hhmm(ts);
+}
+function fmtRel(ts){
+  var m = Math.floor((Date.now() - ts) / 60000);
+  if(m < 1) return 'เมื่อสักครู่';
+  if(m < 60) return m + ' นาที';
+  var h = Math.floor(m / 60);
+  if(h < 24 && dayStart(ts) === dayStart(Date.now())) return h + ' ชม.';
+  var diff = Math.round((dayStart(Date.now()) - dayStart(ts)) / 86400000);
+  if(diff === 1) return 'เมื่อวาน';
+  var d = new Date(ts);
+  return d.getDate() + ' ' + MON[d.getMonth()];
+}
+function linkify(t){
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>');
+}
+var PALETTE = ['#0084ff','#a033ff','#ff5ca1','#00a400','#f7b928','#ff7a00','#00b2b2','#8a3b3b'];
+function colorOf(code){ var h = 0; for(var i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function avatarHtml(code, cls){
+  if(code === 'OFFICER') return '<div class="gc-av ' + (cls || '') + '" style="background:linear-gradient(135deg,#111327,#2E3358)"><span style="font-size:.78em">GC</span></div>';
+  var st = byCode[code];
+  var ch = st ? Array.from(st.short)[0] : '?';
+  return '<div class="gc-av ' + (cls || '') + '" style="background:' + colorOf(code) + '">' + esc(ch) + '</div>';
+}
+
+/* ---------- Store ---------- */
+function seed(){
+  var now = Date.now(), m = 60000, h = 3600000;
+  var id = 0;
+  function msg(from, name, text, ago){ id++; return { id:'s' + id, from:from, name:name, text:text, ts:now - ago }; }
+  return { v:1, threads:{
+    '2114': { readStaff:now - 4 * h, readOfficer:0, messages:[
+      msg('staff','สถานีนครราชสีมา','สวัสดีครับ ขอสอบถามการแนบหลักฐานข้อ ๒.๔ คู่มือการปฏิบัติงาน ต้องแนบเป็นไฟล์ PDF ได้ไหมครับ', 35 * m),
+      msg('staff','สถานีนครราชสีมา','หรือแนบเป็นลิงก์ Google Drive ได้เลยครับ', 33 * m) ] },
+    '4347': { readStaff:0, readOfficer:0, messages:[
+      msg('staff','สถานีหาดใหญ่','ห้องน้ำชายที่สถานีหาดใหญ่ซ่อมเสร็จแล้ว ขออัปเดตสถานะข้อร้องเรียนครับ', 3 * h) ] },
+    '2290': { readStaff:now - 20 * h, readOfficer:now - 20 * h, messages:[
+      msg('officer','เจ้าหน้าที่ GECC','กรุณาส่งหลักฐานข้อ ๑.๓ ภายในวันศุกร์นี้นะครับ', 26 * h),
+      msg('staff','สถานีอุบลราชธานี','รับทราบครับ จะส่งให้ภายในวันพฤหัสบดี', 25 * h) ] },
+    '1001': { readStaff:0, readOfficer:now - 9 * m, messages:[
+      msg('officer','เจ้าหน้าที่ GECC','ยินดีต้อนรับสู่ช่องแชท GECC ครับ หากมีข้อสงสัยเรื่องการประเมินตนเอง พิมพ์ถามเจ้าหน้าที่ได้ที่นี่', 10 * m) ] }
+  } };
+}
+function loadStore(){
+  var s = readJSON(localStorage, LS_KEY, null);
+  if(!s || !s.threads){ s = seed(); try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(e){} }
+  return s;
+}
+var DBON = !!(window.GeccDB && window.GeccDB.enabled);   // central database (Supabase) mode
+var store = DBON ? { v:2, threads:{} } : loadStore();
+var lastRaw = '';
+try{ lastRaw = localStorage.getItem(LS_KEY) || ''; }catch(e){}
+function saveStore(){
+  if(DBON) return;
+  try{ lastRaw = JSON.stringify(store); localStorage.setItem(LS_KEY, lastRaw); }catch(e){}
+}
+function thread(code){
+  if(!store.threads[code]) store.threads[code] = { messages:[], readStaff:0, readOfficer:0 };
+  return store.threads[code];
+}
+function isIncoming(m){ return side === 'staff' ? (m.from === 'officer' || m.from === 'system') : m.from === 'staff'; }
+function unreadOf(code){
+  var t = store.threads[code]; if(!t) return 0;
+  var r = t[readKey] || 0;
+  return t.messages.filter(function(m){ return m.ts > r && isIncoming(m); }).length;
+}
+function visibleCodes(){
+  if(side === 'staff') return [myStation];
+  return Object.keys(store.threads).filter(function(c){ return store.threads[c].messages.length && byCode[c]; }).sort(function(a, b){ return lastTs(b) - lastTs(a); });
+}
+function lastTs(code){ var t = store.threads[code]; return t && t.messages.length ? t.messages[t.messages.length - 1].ts : 0; }
+function totalUnread(){ return visibleCodes().reduce(function(s, c){ return s + unreadOf(c); }, 0); }
+function titleOf(code){
+  if(side === 'staff') return 'เจ้าหน้าที่ GECC';
+  return byCode[code] ? byCode[code].name : code;
+}
+function subOf(code){
+  if(side === 'staff') return 'ศูนย์ตรวจประเมินส่วนกลาง · ตอบกลับในเวลาทำการ';
+  return code + ' · นายสถานี';
+}
+function avCode(code){ return side === 'staff' ? 'OFFICER' : code; }
+
+function msgName(from, code){
+  return from === 'staff' ? (byCode[code] ? byCode[code].name : code) : (from === 'officer' ? 'เจ้าหน้าที่ GECC' : 'ระบบ GECC');
+}
+function pushMessage(code, from, text){
+  if(!DBON) store = loadStore();
+  var t = thread(code);
+  var last = t.messages.length ? t.messages[t.messages.length - 1].ts : 0;
+  var ts = Math.max(Date.now(), last + 1);
+  var id = DBON ? window.GeccDB.uuid() : 'm' + ts + Math.floor(Math.random() * 1000);
+  t.messages.push({ id:id, from:from, name:msgName(from, code), text:text, ts:ts });
+  if(from === side) t[readKey] = ts;
+  if(DBON){
+    window.GeccDB.chatSend({ id:id, station_code:code, sender_role:from, text:text }).catch(function(e){
+      t.messages = t.messages.filter(function(m){ return m.id !== id; });
+      renderAll();
+      alert('ส่งข้อความไม่สำเร็จ: ' + (e && e.message || e));
+    });
+    if(from === side) window.GeccDB.chatRead(code, side, new Date(ts).toISOString()).catch(function(){});
+  }else{
+    saveStore();
+  }
+}
+
+/* ---------- UI state ---------- */
+var ui = readJSON(sessionStorage, UI_KEY, { wins:[], list:false });
+var query = '';
+function saveUI(){ try{ sessionStorage.setItem(UI_KEY, JSON.stringify(ui)); }catch(e){} }
+ui.wins = (ui.wins || []).filter(function(w){ return byCode[w.code] && (side === 'officer' || w.code === myStation); });
+
+/* ---------- CSS ---------- */
+var css = '' +
+'#gc-root{ position:fixed; right:0; bottom:0; z-index:450; font-family:var(--font-th,"Noto Sans Thai","Sarabun",sans-serif); color:#050505; --gc-bg:#fff; --gc-text:#050505; --gc-sub:#65676b; --gc-hover:#f0f2f5; --gc-line:#dadde1; --gc-recv:#e4e6eb; --gc-input:#f0f2f5; }' +
+'html[data-theme="dark"] #gc-root{ --gc-bg:#242526; --gc-text:#e4e6eb; --gc-sub:#b0b3b8; --gc-hover:#3a3b3c; --gc-line:#3e4042; --gc-recv:#3a3b3c; --gc-input:#3a3b3c; color:#e4e6eb; }' +
+'#gc-root *{ box-sizing:border-box; }' +
+'.gc-launcher{ position:fixed; right:18px; bottom:18px; width:56px; height:56px; border-radius:50%; border:none; cursor:pointer; background:linear-gradient(135deg,#0084ff,#a033ff); box-shadow:0 6px 18px rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; transition:transform .15s ease, background .2s ease; }' +
+'.gc-launcher:hover{ transform:scale(1.06); }' +
+'.gc-launcher svg{ width:28px; height:28px; fill:#fff; }' +
+'.gc-launcher.gc-alert{ background:#e41e3f; animation:gc-pulse 1.6s ease-out infinite; }' +
+'@keyframes gc-pulse{ 0%{ box-shadow:0 0 0 0 rgba(228,30,63,.6), 0 6px 18px rgba(0,0,0,.35); } 70%{ box-shadow:0 0 0 16px rgba(228,30,63,0), 0 6px 18px rgba(0,0,0,.35); } 100%{ box-shadow:0 0 0 0 rgba(228,30,63,0), 0 6px 18px rgba(0,0,0,.35); } }' +
+'.gc-badge{ position:absolute; top:-4px; right:-4px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#fff; color:#e41e3f; font-size:12px; font-weight:700; display:none; align-items:center; justify-content:center; border:2px solid #e41e3f; }' +
+'.gc-launcher.gc-alert .gc-badge{ display:flex; }' +
+
+'.gc-list{ position:fixed; right:18px; bottom:84px; width:344px; max-height:min(580px, calc(100vh - 110px)); background:var(--gc-bg); color:var(--gc-text); border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.2); display:none; flex-direction:column; overflow:hidden; }' +
+'.gc-list.open{ display:flex; }' +
+'.gc-lhead{ display:flex; align-items:center; gap:6px; padding:14px 14px 6px; }' +
+'.gc-ltitle{ font-size:22px; font-weight:700; flex:1; }' +
+'.gc-ibtn{ width:32px; height:32px; border-radius:50%; border:none; background:var(--gc-hover); color:var(--gc-text); cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-ibtn:hover{ filter:brightness(.93); }' +
+'.gc-lsub{ padding:0 14px 8px; font-size:12px; color:var(--gc-sub); }' +
+'.gc-search{ margin:2px 12px 8px; background:var(--gc-input); border-radius:20px; display:flex; align-items:center; gap:8px; padding:0 12px; }' +
+'.gc-search input{ flex:1; border:none; outline:none; background:transparent; color:var(--gc-text); font-family:inherit; font-size:14px; padding:9px 0; min-width:0; }' +
+'.gc-lbody{ overflow-y:auto; padding:0 8px 10px; flex:1; }' +
+'.gc-sec{ font-size:12px; font-weight:600; color:var(--gc-sub); padding:8px 8px 4px; }' +
+'.gc-row{ display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; cursor:pointer; }' +
+'.gc-row:hover{ background:var(--gc-hover); }' +
+'.gc-rmain{ flex:1; min-width:0; }' +
+'.gc-rname{ font-size:14.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-rprev{ font-size:12.5px; color:var(--gc-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-row.unread .gc-rname, .gc-row.unread .gc-rprev{ font-weight:700; color:var(--gc-text); }' +
+'.gc-dot{ min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#e41e3f; color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-empty{ text-align:center; color:var(--gc-sub); font-size:13px; padding:26px 16px; line-height:1.7; }' +
+'.gc-menu{ position:absolute; right:48px; top:46px; background:var(--gc-bg); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.3); padding:6px; display:none; z-index:5; }' +
+'.gc-menu.open{ display:block; }' +
+'.gc-menu button{ display:block; width:100%; text-align:left; border:none; background:none; color:var(--gc-text); font-family:inherit; font-size:13px; padding:8px 12px; border-radius:6px; cursor:pointer; white-space:nowrap; }' +
+'.gc-menu button:hover{ background:var(--gc-hover); }' +
+
+'.gc-av{ width:40px; height:40px; border-radius:50%; color:#fff; font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-av.sm{ width:32px; height:32px; font-size:14px; }' +
+'.gc-av.xs{ width:28px; height:28px; font-size:12px; }' +
+
+'.gc-wins{ position:fixed; right:86px; bottom:0; display:flex; flex-direction:row-reverse; align-items:flex-end; gap:12px; pointer-events:none; }' +
+'#gc-root.list-open .gc-wins{ right:374px; }' +
+'.gc-win{ pointer-events:auto; width:328px; height:440px; background:var(--gc-bg); color:var(--gc-text); border-radius:10px 10px 0 0; box-shadow:0 12px 28px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.2); display:flex; flex-direction:column; overflow:hidden; }' +
+'.gc-win.min{ height:48px; }' +
+'.gc-whead{ display:flex; align-items:center; gap:8px; padding:6px 8px 6px 10px; height:48px; flex:none; box-shadow:0 1px 2px rgba(0,0,0,.15); cursor:pointer; }' +
+'.gc-wname{ flex:1; min-width:0; line-height:1.2; }' +
+'.gc-wname b{ display:block; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-wname small{ display:block; font-size:11.5px; color:var(--gc-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-whdot{ width:12px; height:12px; border-radius:50%; background:#e41e3f; flex:none; display:none; }' +
+'.gc-win.min.has-unread .gc-whdot{ display:block; }' +
+'.gc-wbtn{ width:28px; height:28px; border:none; background:none; border-radius:50%; cursor:pointer; color:#0084ff; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-wbtn:hover{ background:var(--gc-hover); }' +
+'.gc-wbody{ flex:1; overflow-y:auto; padding:10px 8px 4px; }' +
+'.gc-win.min .gc-wbody, .gc-win.min .gc-wfoot{ display:none; }' +
+'.gc-sepl{ text-align:center; font-size:11.5px; color:var(--gc-sub); margin:10px 0 6px; }' +
+'.gc-m{ display:flex; align-items:flex-end; gap:6px; margin:1px 0; }' +
+'.gc-m.mine{ justify-content:flex-end; }' +
+'.gc-m .gc-spacer{ width:28px; flex:none; }' +
+'.gc-b{ max-width:75%; padding:7px 12px; border-radius:18px; font-size:14px; line-height:1.4; word-wrap:break-word; overflow-wrap:anywhere; background:var(--gc-recv); color:var(--gc-text); }' +
+'.gc-b a{ color:inherit; text-decoration:underline; }' +
+'.gc-m.mine .gc-b{ background:#0084ff; color:#fff; }' +
+'.gc-m.mine.g-first .gc-b{ border-bottom-right-radius:4px; } .gc-m.mine.g-mid .gc-b{ border-top-right-radius:4px; border-bottom-right-radius:4px; } .gc-m.mine.g-last .gc-b{ border-top-right-radius:4px; }' +
+'.gc-m.recv.g-first .gc-b{ border-bottom-left-radius:4px; } .gc-m.recv.g-mid .gc-b{ border-top-left-radius:4px; border-bottom-left-radius:4px; } .gc-m.recv.g-last .gc-b{ border-top-left-radius:4px; }' +
+'.gc-b .gc-who{ display:block; font-size:11px; opacity:.75; margin-bottom:1px; }' +
+'.gc-note{ text-align:center; font-size:11.5px; color:var(--gc-sub); margin:6px 20px; font-style:italic; }' +
+'.gc-rcpt{ text-align:right; font-size:11px; color:var(--gc-sub); padding:2px 6px 0; }' +
+'.gc-wfoot{ display:flex; align-items:flex-end; gap:6px; padding:8px; flex:none; position:relative; }' +
+'.gc-ta{ flex:1; background:var(--gc-input); border-radius:18px; padding:8px 12px; border:none; outline:none; resize:none; font-family:inherit; font-size:14px; color:var(--gc-text); max-height:96px; line-height:1.35; }' +
+'.gc-fbtn{ width:32px; height:32px; border:none; background:none; border-radius:50%; cursor:pointer; color:#0084ff; font-size:19px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-fbtn:hover{ background:var(--gc-hover); }' +
+'.gc-fbtn svg{ width:22px; height:22px; fill:#0084ff; }' +
+'.gc-emoji{ position:absolute; left:8px; bottom:52px; background:var(--gc-bg); border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.3); padding:6px; display:none; grid-template-columns:repeat(6,1fr); gap:2px; z-index:3; }' +
+'.gc-emoji.open{ display:grid; }' +
+'.gc-emoji button{ border:none; background:none; font-size:20px; cursor:pointer; border-radius:6px; padding:3px; }' +
+'.gc-emoji button:hover{ background:var(--gc-hover); }' +
+'@media (max-width:700px){ .gc-list{ right:8px; left:8px; width:auto; } .gc-wins{ right:8px; left:8px; } #gc-root.list-open .gc-wins{ right:8px; } .gc-win{ width:100%; } .gc-win ~ .gc-win{ display:none; } }';
+
+var styleEl = document.createElement('style');
+styleEl.id = 'gc-style';
+styleEl.textContent = css;
+document.head.appendChild(styleEl);
+
+/* ---------- DOM ---------- */
+var root = document.createElement('div');
+root.id = 'gc-root';
+root.innerHTML =
+  '<div class="gc-wins" id="gc-wins"></div>' +
+  '<div class="gc-list" id="gc-list">' +
+    '<div class="gc-menu" id="gc-menu"><button data-act="reset">↺ ล้างข้อความทั้งหมด / กลับเป็นข้อความตัวอย่าง</button></div>' +
+    '<div class="gc-lhead"><div class="gc-ltitle">แชท</div><button class="gc-ibtn" data-act="menu" title="ตัวเลือก">⋯</button><button class="gc-ibtn" data-act="closeList" title="ปิด">✕</button></div>' +
+    '<div class="gc-lsub" id="gc-lsub"></div>' +
+    '<div class="gc-search" id="gc-search"><span>🔍</span><input id="gc-q" type="text" placeholder="ค้นหาสถานี (ชื่อ / รหัส / ชื่อย่อ)" autocomplete="off"></div>' +
+    '<div class="gc-lbody" id="gc-lbody"></div>' +
+  '</div>' +
+  '<button class="gc-launcher" id="gc-launcher" title="แชท" aria-label="แชท">' +
+    '<svg viewBox="0 0 28 28"><path d="M14 2.2C7.4 2.2 2.2 7.2 2.2 13.5c0 3.4 1.5 6.4 3.9 8.4v4.1l3.7-2c1.3.4 2.7.6 4.2.6 6.6 0 11.8-5 11.8-11.1S20.6 2.2 14 2.2zm1.2 14.9l-3-3.2-5.8 3.2 6.4-6.8 3.1 3.2 5.7-3.2-6.4 6.8z"/></svg>' +
+    '<span class="gc-badge" id="gc-badge">0</span>' +
+  '</button>';
+document.body.appendChild(root);
+
+var elList = document.getElementById('gc-list'), elLBody = document.getElementById('gc-lbody'),
+    elLauncher = document.getElementById('gc-launcher'), elBadge = document.getElementById('gc-badge'),
+    elWins = document.getElementById('gc-wins'), elQ = document.getElementById('gc-q'),
+    elSearch = document.getElementById('gc-search'), elLSub = document.getElementById('gc-lsub'),
+    elMenu = document.getElementById('gc-menu');
+
+if(side === 'staff'){
+  elSearch.style.display = 'none';
+  elLSub.textContent = 'สนทนากับเจ้าหน้าที่ GECC ได้เท่านั้น';
+}else{
+  elLSub.textContent = 'ค้นหาและสนทนากับนายสถานีได้ทุกสถานี';
+}
+if(DBON){ var mbtn = root.querySelector('.gc-ibtn[data-act="menu"]'); if(mbtn) mbtn.style.display = 'none'; }
+var baseTitle = document.title;
+
+/* ---------- Rendering ---------- */
+function renderLauncher(){
+  var n = totalUnread();
+  elLauncher.classList.toggle('gc-alert', n > 0);
+  elBadge.textContent = n > 9 ? '9+' : String(n);
+  document.title = n > 0 ? '(' + n + ') ' + baseTitle : baseTitle;
+}
+
+function previewOf(code){
+  var t = store.threads[code];
+  if(!t || !t.messages.length) return 'เริ่มการสนทนาใหม่';
+  var m = t.messages[t.messages.length - 1];
+  var pre = m.from === side ? 'คุณ: ' : (m.from === 'system' ? 'ระบบ: ' : '');
+  return pre + m.text.replace(/\s+/g, ' ') + ' · ' + fmtRel(m.ts);
+}
+function rowHtml(code){
+  var u = unreadOf(code);
+  return '<div class="gc-row' + (u ? ' unread' : '') + '" data-act="open" data-code="' + code + '">' +
+    avatarHtml(avCode(code)) +
+    '<div class="gc-rmain"><div class="gc-rname">' + esc(titleOf(code)) + '</div><div class="gc-rprev">' + esc(previewOf(code)) + '</div></div>' +
+    (u ? '<span class="gc-dot">' + u + '</span>' : '') + '</div>';
+}
+function renderListBody(){
+  var html = '';
+  if(side === 'staff'){
+    html = rowHtml(myStation);
+  }else{
+    var q = norm(query);
+    if(q){
+      var found = STATIONS.map(function(s, i){
+        var keys = [s.code, s.name, s.short, s.en].concat(s.abbr || []).map(norm);
+        if(!keys.some(function(k){ return k.indexOf(q) > -1; })) return null;
+        var rank = keys.some(function(k){ return k === q; }) ? 0 : (keys.some(function(k){ return k.indexOf(q) === 0; }) ? 1 : 2);
+        return { s:s, i:i, r:rank };
+      }).filter(Boolean).sort(function(a, b){ return a.r - b.r || a.i - b.i; }).slice(0, 40).map(function(x){ return x.s; });
+      html = '<div class="gc-sec">ผลการค้นหา</div>' + (found.length ? found.map(function(s){
+        var u = unreadOf(s.code);
+        return '<div class="gc-row' + (u ? ' unread' : '') + '" data-act="open" data-code="' + s.code + '">' + avatarHtml(s.code) +
+          '<div class="gc-rmain"><div class="gc-rname">' + esc(s.name) + '</div><div class="gc-rprev">' + esc(s.code + (s.abbr && s.abbr[0] ? ' · ' + s.abbr[0] : '') + ' · ' + (store.threads[s.code] && store.threads[s.code].messages.length ? previewOf(s.code) : 'เริ่มการสนทนาใหม่')) + '</div></div>' +
+          (u ? '<span class="gc-dot">' + u + '</span>' : '') + '</div>';
+      }).join('') : '<div class="gc-empty">ไม่พบสถานีที่ตรงกับ “' + esc(query) + '”<br>ลองพิมพ์ชื่อสถานี รหัสสถานี หรือชื่อย่อ</div>');
+    }else{
+      var codes = visibleCodes();
+      html = codes.length ? '<div class="gc-sec">การสนทนาล่าสุด</div>' + codes.map(rowHtml).join('') :
+        '<div class="gc-empty">ยังไม่มีการสนทนา<br>พิมพ์ชื่อสถานี รหัส หรือชื่อย่อในช่องค้นหาเพื่อเริ่มแชท</div>';
+    }
+  }
+  elLBody.innerHTML = html;
+}
+
+function groupClass(msgs, i){
+  var m = msgs[i], prev = msgs[i - 1], next = msgs[i + 1];
+  var sameP = prev && prev.from === m.from && m.ts - prev.ts < 15 * 60000 && m.from !== 'system';
+  var sameN = next && next.from === m.from && next.ts - m.ts < 15 * 60000 && m.from !== 'system';
+  return sameP && sameN ? 'g-mid' : (sameP ? 'g-last' : (sameN ? 'g-first' : 'g-solo'));
+}
+function messagesHtml(code){
+  var t = store.threads[code];
+  var msgs = t ? t.messages : [];
+  if(!msgs.length) return '<div class="gc-empty">ยังไม่มีข้อความ<br>พิมพ์ข้อความด้านล่างเพื่อเริ่มสนทนา</div>';
+  var other = (t && t[otherReadKey]) || 0;
+  var lastMine = -1;
+  msgs.forEach(function(m, i){ if(m.from === side) lastMine = i; });
+  var out = '';
+  msgs.forEach(function(m, i){
+    var prev = msgs[i - 1], next = msgs[i + 1];
+    if(!prev || m.ts - prev.ts > 15 * 60000) out += '<div class="gc-sepl">' + fmtSep(m.ts) + '</div>';
+    if(m.from === 'system' && side === 'officer'){
+      out += '<div class="gc-note">ระบบตอบกลับอัตโนมัติถึงสถานี: ' + esc(m.text) + '</div>';
+      return;
+    }
+    var mine = m.from === side, g = groupClass(msgs, i);
+    var endOfGroup = g === 'g-last' || g === 'g-solo';
+    var who = (!mine && (g === 'g-first' || g === 'g-solo') && m.from === 'system') ? '<span class="gc-who">🤖 ตอบกลับอัตโนมัติ</span>' : '';
+    out += '<div class="gc-m ' + (mine ? 'mine' : 'recv') + ' ' + g + '">' +
+      (!mine ? (endOfGroup ? avatarHtml(m.from === 'system' ? 'OFFICER' : (side === 'officer' ? code : 'OFFICER'), 'xs') : '<div class="gc-spacer"></div>') : '') +
+      '<div class="gc-b">' + who + linkify(m.text) + '</div></div>';
+    if(mine && i === lastMine){
+      out += '<div class="gc-rcpt">' + (other >= m.ts ? 'อ่านแล้ว' : 'ส่งแล้ว') + '</div>';
+    }
+  });
+  return out;
+}
+
+function winEl(code){ return elWins.querySelector('.gc-win[data-code="' + code + '"]'); }
+function buildWin(w){
+  var d = document.createElement('div');
+  d.className = 'gc-win';
+  d.setAttribute('data-code', w.code);
+  d.innerHTML =
+    '<div class="gc-whead" data-act="toggleMin" data-code="' + w.code + '">' + avatarHtml(avCode(w.code), 'sm') +
+      '<div class="gc-wname"><b>' + esc(titleOf(w.code)) + '</b><small>' + esc(subOf(w.code)) + '</small></div>' +
+      '<span class="gc-whdot"></span>' +
+      '<button class="gc-wbtn" data-act="toggleMin" data-code="' + w.code + '" title="ย่อ">—</button>' +
+      '<button class="gc-wbtn" data-act="closeWin" data-code="' + w.code + '" title="ปิด">✕</button></div>' +
+    '<div class="gc-wbody"></div>' +
+    '<div class="gc-wfoot">' +
+      '<div class="gc-emoji">' + ['😀','😊','😂','😍','🙏','👍','👏','🎉','❤️','😢','😮','🚆'].map(function(e){ return '<button data-act="emoji" data-code="' + w.code + '" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+      '<button class="gc-fbtn" data-act="emojiToggle" data-code="' + w.code + '" title="อีโมจิ">😊</button>' +
+      '<textarea class="gc-ta" rows="1" placeholder="พิมพ์ข้อความ..." data-code="' + w.code + '"></textarea>' +
+      '<button class="gc-fbtn gc-sendbtn" data-act="send" data-code="' + w.code + '" title="ส่ง"><span class="gc-like">👍</span></button>' +
+    '</div>';
+  return d;
+}
+function updateWin(w, force){
+  var d = winEl(w.code); if(!d) return;
+  var t = store.threads[w.code];
+  var msgs = t ? t.messages : [];
+  var sig = msgs.length + ':' + (msgs.length ? msgs[msgs.length - 1].id : '') + ':' + ((t && t[otherReadKey]) || 0);
+  var body = d.querySelector('.gc-wbody');
+  d.classList.toggle('min', !!w.min);
+  d.classList.toggle('has-unread', unreadOf(w.code) > 0);
+  if(force || d.getAttribute('data-sig') !== sig){
+    var near = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+    var first = !d.getAttribute('data-sig');
+    body.innerHTML = messagesHtml(w.code);
+    d.setAttribute('data-sig', sig);
+    if(near || first || force) body.scrollTop = body.scrollHeight;
+  }
+}
+function renderWins(){
+  var codes = ui.wins.map(function(w){ return w.code; });
+  Array.prototype.slice.call(elWins.querySelectorAll('.gc-win')).forEach(function(d){
+    if(codes.indexOf(d.getAttribute('data-code')) === -1) elWins.removeChild(d);
+  });
+  ui.wins.forEach(function(w){
+    if(!winEl(w.code)) elWins.appendChild(buildWin(w));
+    updateWin(w, false);
+  });
+  // keep DOM order = ui order (newest first for row-reverse)
+  ui.wins.slice().forEach(function(w){ elWins.appendChild(winEl(w.code)); });
+  ui.wins.forEach(function(w){ if(!w.min && document.visibilityState !== 'hidden') markRead(w.code, true); });
+}
+function renderAll(){
+  root.classList.toggle('list-open', !!ui.list);
+  elList.classList.toggle('open', !!ui.list);
+  renderLauncher();
+  if(ui.list) renderListBody();
+  renderWins();
+}
+function markRead(code, silent){
+  var t = store.threads[code];
+  if(!t || !t.messages.length) return;
+  var last = t.messages[t.messages.length - 1].ts;
+  if((t[readKey] || 0) < last){
+    t[readKey] = last;
+    if(DBON) window.GeccDB.chatRead(code, side, new Date(last).toISOString()).catch(function(){});
+    else saveStore();
+    renderLauncher();
+    if(ui.list) renderListBody();
+    var w = ui.wins.filter(function(x){ return x.code === code; })[0];
+    if(w && !silent) updateWin(w, false);
+    var d = winEl(code); if(d) d.classList.remove('has-unread');
+  }
+}
+
+/* ---------- Actions ---------- */
+function openConversation(code){
+  if(side === 'staff' && code !== myStation) return;
+  var idx = -1;
+  ui.wins.forEach(function(w, i){ if(w.code === code) idx = i; });
+  var w = idx > -1 ? ui.wins.splice(idx, 1)[0] : { code:code, min:false };
+  w.min = false;
+  ui.wins.unshift(w);                    // index 0 = nearest the launcher
+  if(ui.wins.length > MAX_WINS) ui.wins.length = MAX_WINS;
+  ui.list = false;
+  saveUI();
+  renderAll();
+  markRead(code);
+  var d = winEl(code);
+  if(d){ var ta = d.querySelector('.gc-ta'); if(ta) ta.focus(); var b = d.querySelector('.gc-wbody'); b.scrollTop = b.scrollHeight; }
+}
+function sendMessage(code){
+  var d = winEl(code); if(!d) return;
+  var ta = d.querySelector('.gc-ta');
+  var text = ta.value.replace(/\s+$/, '');
+  if(!text) text = '👍';
+  if(side === 'staff' && code !== myStation) return;
+  pushMessage(code, side, text);
+  ta.value = ''; ta.style.height = 'auto';
+  syncSendIcon(d);
+  var w = ui.wins.filter(function(x){ return x.code === code; })[0];
+  if(w) updateWin(w, true);
+  renderLauncher();
+  if(ui.list) renderListBody();
+  if(side === 'staff'){
+    var t = store.threads[code];
+    var lastAck = 0;
+    t.messages.forEach(function(m){ if(m.from === 'system') lastAck = m.ts; });
+    if(Date.now() - lastAck > 10 * 60000){
+      setTimeout(function(){
+        pushMessage(code, 'system', 'ได้รับข้อความของท่านแล้ว เจ้าหน้าที่จะตอบกลับโดยเร็วที่สุด (ตอบกลับอัตโนมัติ)');
+        renderAll();
+      }, 1600);
+    }
+  }
+}
+function syncSendIcon(d){
+  var ta = d.querySelector('.gc-ta'), btn = d.querySelector('.gc-sendbtn');
+  var has = ta.value.trim().length > 0;
+  btn.innerHTML = has ? '<svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>' : '<span class="gc-like">👍</span>';
+  btn.title = has ? 'ส่ง' : 'ส่งไลก์';
+}
+
+root.addEventListener('click', function(ev){
+  var t = ev.target.closest('[data-act]');
+  if(!t) { elMenu.classList.remove('open'); return; }
+  var act = t.getAttribute('data-act'), code = t.getAttribute('data-code');
+  if(act !== 'menu') elMenu.classList.remove('open');
+  if(act === 'open') openConversation(code);
+  else if(act === 'closeList'){ ui.list = false; saveUI(); renderAll(); }
+  else if(act === 'menu'){ elMenu.classList.toggle('open'); }
+  else if(act === 'reset'){
+    if(confirm('ล้างข้อความทั้งหมดและกลับเป็นข้อความตัวอย่าง?')){ store = seed(); saveStore(); ui.wins.forEach(function(w){ var d = winEl(w.code); if(d) d.removeAttribute('data-sig'); }); renderAll(); }
+  }
+  else if(act === 'toggleMin'){
+    if(ev.target.closest('.gc-wbtn') && t.classList.contains('gc-whead')) return;
+    var w = ui.wins.filter(function(x){ return x.code === code; })[0];
+    if(w){ w.min = !w.min; saveUI(); renderWins(); if(!w.min) markRead(code); }
+  }
+  else if(act === 'closeWin'){
+    ui.wins = ui.wins.filter(function(x){ return x.code !== code; }); saveUI(); renderAll();
+  }
+  else if(act === 'send') sendMessage(code);
+  else if(act === 'emojiToggle'){ var e = winEl(code).querySelector('.gc-emoji'); e.classList.toggle('open'); }
+  else if(act === 'emoji'){
+    var d = winEl(code), ta = d.querySelector('.gc-ta');
+    ta.value += t.getAttribute('data-e'); syncSendIcon(d); d.querySelector('.gc-emoji').classList.remove('open'); ta.focus();
+  }
+});
+root.addEventListener('keydown', function(ev){
+  var ta = ev.target.closest && ev.target.closest('.gc-ta');
+  if(ta && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); sendMessage(ta.getAttribute('data-code')); }
+});
+root.addEventListener('input', function(ev){
+  var ta = ev.target.closest && ev.target.closest('.gc-ta');
+  if(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight) + 'px'; syncSendIcon(ta.closest('.gc-win')); }
+  if(ev.target === elQ){ query = elQ.value; renderListBody(); }
+});
+root.addEventListener('focusin', function(ev){
+  var d = ev.target.closest && ev.target.closest('.gc-win');
+  if(d) markRead(d.getAttribute('data-code'));
+});
+elLauncher.addEventListener('click', function(){
+  ui.list = !ui.list; saveUI(); renderAll();
+  if(ui.list && side === 'officer'){ setTimeout(function(){ elQ.focus(); }, 30); }
+});
+document.addEventListener('click', function(ev){
+  if(ui.list && !root.contains(ev.target)){ ui.list = false; saveUI(); renderAll(); }
+});
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') renderAll(); });
+
+/* ---------- Live sync (other tabs / windows of this browser) ---------- */
+function addRemote(r){
+  var t = thread(r.station_code);
+  var ts = Date.parse(r.created_at) || Date.now();
+  var ex = t.messages.filter(function(m){ return m.id === r.id; })[0];
+  if(ex){ ex.ts = ts; ex.from = r.sender_role; }
+  else t.messages.push({ id:r.id, from:r.sender_role, name:msgName(r.sender_role, r.station_code), text:r.text, ts:ts });
+  t.messages.sort(function(a, b){ return a.ts - b.ts; });
+}
+function setRead(r){
+  var t = thread(r.station_code), ts = Date.parse(r.read_at) || 0;
+  var k = r.side === 'staff' ? 'readStaff' : 'readOfficer';
+  if(ts > (t[k] || 0)) t[k] = ts;
+}
+if(DBON){
+  (async function(){
+    try{ await window.GeccDB.ready; }catch(e){}
+    try{
+      var d = await window.GeccDB.chatLoad();
+      d.messages.forEach(addRemote);
+      d.reads.forEach(setRead);
+      renderAll();
+      window.GeccDB.chatSubscribe(function(r){ addRemote(r); renderAll(); }, function(r){ setRead(r); renderAll(); });
+    }catch(e){ if(window.console) console.warn('chat load failed', e); }
+  })();
+  setInterval(renderLauncher, 20000);
+}else{
+  window.addEventListener('storage', function(ev){
+    if(ev.key === LS_KEY){ store = loadStore(); try{ lastRaw = localStorage.getItem(LS_KEY) || ''; }catch(e){} renderAll(); }
+  });
+  setInterval(function(){
+    var raw = ''; try{ raw = localStorage.getItem(LS_KEY) || ''; }catch(e){}
+    if(raw && raw !== lastRaw){ lastRaw = raw; store = loadStore(); renderAll(); }
+    else renderLauncher();
+  }, 2000);
+}
+
+/* ---------- Public helpers (handy for testing / later server hookup) ---------- */
+window.geccChat = { open:openConversation, stations:STATIONS, send:function(code, from, text){ pushMessage(code, from, text); renderAll(); }, reset:function(){ if(DBON) return; store = seed(); saveStore(); renderAll(); } };
+
+renderAll();
+})();
+
+</script>
+<!--GECC_CHAT_END-->
+</body>
+</html>
