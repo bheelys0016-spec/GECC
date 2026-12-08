@@ -195,6 +195,16 @@
     box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
   }
 
+  .tk-prev,.tk-thumbs{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .tk-prev .pv{ position:relative; }
+  .tk-prev img,.tk-thumbs img{ width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer; display:block; }
+  .tk-prev .rm{ position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; border:none; background:#b42318; color:#fff; font-size:11px; line-height:18px; cursor:pointer; padding:0; }
+  .tk-msg{ font-size:12px; color:#b42318; margin-top:4px; }
+  .tk-scope{ font-size:12.5px; color:var(--text-dim); margin:0 0 10px; }
+  .tk-q{ margin-left:auto; min-width:230px; font-family:var(--font-th); font-size:13px; padding:7px 12px; border:1px solid var(--input-border); border-radius:20px; background:var(--surface); color:var(--text-strong); }
+  .tk-lb{ position:fixed; inset:0; background:rgba(0,0,0,.82); z-index:100000; display:flex; align-items:center; justify-content:center; cursor:zoom-out; }
+  .tk-lb img{ max-width:92vw; max-height:92vh; border-radius:8px; }
+  .tk-st{ display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
@@ -649,7 +659,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       <div class="add-ticket-grid">
         <div>
           <label>สถานี</label>
-          <input type="text" id="new-tk-station" placeholder="เช่น กรุงเทพ (หัวลำโพง)">
+          <input type="text" id="new-tk-station" list="tk-st-list" placeholder="พิมพ์ชื่อ / รหัสสถานี" autocomplete="off"><datalist id="tk-st-list"></datalist>
         </div>
         <div>
           <label>ประเภทปัญหา</label>
@@ -666,23 +676,31 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
         <label>รายละเอียด</label>
         <textarea id="new-tk-desc" placeholder="อธิบายรายละเอียดข้อร้องเรียน..."></textarea>
       </div>
+      <div style="margin-top:10px;">
+        <label>📷 แนบรูปภาพหลักฐาน (สูงสุด 5 รูป · ไฟล์ละไม่เกิน 10 MB · JPG / PNG / WebP)</label>
+        <input type="file" id="new-tk-files" accept="image/jpeg,image/png,image/webp" multiple onchange="pickFiles(this)">
+        <div class="tk-prev" id="new-tk-prev"></div>
+        <div class="tk-msg" id="new-tk-msg"></div>
+      </div>
       <div class="add-ticket-actions">
         <button class="btn-save-tk" onclick="addTicket()">บันทึกข้อร้องเรียน</button>
         <button class="btn-cancel-tk" onclick="toggleAddTicket()">ยกเลิก</button>
       </div>
     </div>
 
+    <div id="tk-scope" class="tk-scope"></div>
     <div class="filters" id="filters">
       <button class="filter-btn active" data-f="all" onclick="setFilter('all',this)">ทั้งหมด</button>
       <button class="filter-btn" data-f="new" onclick="setFilter('new',this)">เรื่องใหม่</button>
       <button class="filter-btn" data-f="progress" onclick="setFilter('progress',this)">กำลังดำเนินการ</button>
       <button class="filter-btn" data-f="done" onclick="setFilter('done',this)">แก้ไขแล้ว</button>
+      <input type="text" id="tk-q" class="tk-q" placeholder="ค้นหา: สถานี / เลขที่ / รายละเอียด" oninput="renderTickets()">
     </div>
 
     <div class="table-block">
       <table>
         <thead>
-          <tr><th>เลขที่</th><th>สถานี</th><th>ประเภทปัญหา</th><th>รายละเอียด</th><th>แจ้งเมื่อ</th><th>สถานะ</th></tr>
+          <tr><th>เลขที่</th><th>สถานี</th><th>ประเภทปัญหา</th><th>รายละเอียด</th><th>รูปหลักฐาน</th><th>แจ้งเมื่อ</th><th>สถานะ</th></tr>
         </thead>
         <tbody id="ticket-body"></tbody>
       </table>
@@ -691,66 +709,650 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 </div>
 
 <script>
-let TICKETS = [
-  { id:'TK-1042', station:'นครราชสีมา', type:'แอร์/พัดลมเสีย', desc:'แอร์บริเวณจุดขายตั๋วไม่เย็น', time:'11 ก.ย. 14:20', status:'progress' },
-  { id:'TK-1041', station:'หาดใหญ่', type:'ห้องน้ำสกปรก', desc:'ห้องน้ำชายไม่มีกระดาษทิชชู่', time:'11 ก.ย. 10:05', status:'new' },
-  { id:'TK-1039', station:'เพชรบุรี', type:'ป้ายชำรุด', desc:'ป้ายบอกทางออกหลุดร่วง', time:'10 ก.ย. 16:40', status:'done' },
-  { id:'TK-1038', station:'อุบลราชธานี', type:'อื่นๆ', desc:'แสงสว่างบริเวณชานชาลาไม่เพียงพอ', time:'10 ก.ย. 09:12', status:'new' },
+const ST_LIST = [
+["1001","กรุงเทพ","กท.","BKK",[0,2]],
+["1004","สามเสน","สส.","SAM",[0]],
+["1007","ชุมทางบางซื่อ","บซ.","BSJ",[0,3]],
+["1000","สถานีกลางกรุงเทพอภิวัฒน์","กภ.","KTW",[0]],
+["1011","บางเขน","บข.","BKH",[0]],
+["1015","หลักสี่","ลส.","LKS",[0]],
+["1017","ดอนเมือง","ดม.","DMU",[0]],
+["1021","รังสิต","รต.","RSI",[0]],
+["1022","เชียงราก","ชร.","CHR",[0]],
+["1024","เชียงรากน้อย","ชน.","CRN",[0]],
+["1026","คลองพุทรา","พซ.","KPS",[0]],
+["1028","บางปะอิน","บอ.","BPI",[0]],
+["1029","บ้านโพ","บพ.","BPH",[0]],
+["1031","อยุธยา","อย.","AYY",[0]],
+["1032","บ้านม้า","มา.","BAA",[0]],
+["1033","มาบพระจันทร์","บจ.","MPC",[0]],
+["1035","พระแก้ว","พก.","PHK",[0]],
+["1036","ชุมทางบ้านภาชี","ภช.","BPJ",[0,1]],
+["1037","หนองวิวัฒน์","วิ.","NGW",[0]],
+["1039","ท่าเรือ","ทร.","THR",[0]],
+["1041","บ้านหมอ","มอ.","BMO",[0]],
+["1045","หนองโดน","โด.","NDO",[0]],
+["1047","บ้านกลับ","บก.","BKP",[0]],
+["1048","บ้านป่าหวาย","ปว.","BPW",[0]],
+["1050","ลพบุรี","ลบ.","LBR",[0]],
+["1051","ท่าแค","ทแ.","THK",[0]],
+["1053","โคกกะเทียม","คท.","KKT",[0]],
+["1055","หนองเต่า","นต.","NGT",[0]],
+["1056","หนองทรายขาว","ซข.","NSK",[0]],
+["1058","บ้านหมี่","บม.","BAM",[0]],
+["1061","จันเสน","จส.","CHS",[0]],
+["1063","ช่องแค","ชค.","CHK",[0]],
+["1066","โพนทอง","โพ.","POT",[0]],
+["1067","บ้านตาคลี","ตล.","BTK",[0]],
+["1069","ดงมะกุ","ดง.","DMK",[0]],
+["1070","หัวหวาย","หว.","HUW",[0]],
+["1072","หนองโพ","นพ.","NGP",[0]],
+["1074","หัวงิ้ว","หง.","HNG",[0]],
+["1076","เนินมะกอก","มก.","NMA",[0]],
+["1079","เขาทอง","ขท.","KTH",[0]],
+["1082","นครสวรรค์","นว.","NKS",[0]],
+["1083","ปากน้ำโพ","ปพ.","PNP",[0]],
+["1226","บึงบอระเพ็ด","เพ.","BBP",[0]],
+["1084","ทับกฤช","ทก.","TKT",[0]],
+["1086","คลองปลากด","ปก.","KPK",[0]],
+["1088","ชุมแสง","ชส.","CMS",[0]],
+["1091","วังกร่าง","กา.","WAK",[0]],
+["1093","บางมูลนาก","นา.","BMN",[0]],
+["1095","หอไกร","ไก.","HOK",[0]],
+["1097","ดงตะขบ","ดข.","DTK",[0]],
+["1099","ตะพานหิน","ตห.","TPH",[0]],
+["1101","ห้วยเกตุ","ยต.","HKE",[0]],
+["1103","หัวดง","หด.","HUD",[0]],
+["1105","วังกรด","วร.","WKT",[0]],
+["1107","พิจิตร","พจ.","PIC",[0]],
+["1109","ท่าฬ่อ","ทฬ.","THL",[0]],
+["1111","บางกระทุ่ม","ทม.","BKT",[0]],
+["1112","แม่เทียบ","แท.","MAT",[0]],
+["1114","บ้านใหม่","บห.","BMA",[0]],
+["1116","บึงพระ","บะ.","BUP",[0]],
+["1118","พิษณุโลก","พล.","PSL",[0]],
+["1119","บ้านเต็งหนาม","เห.","BTN",[0]],
+["1121","บ้านตูม","ตม.","BTU",[0]],
+["1122","แควน้อย","คน.","KWN",[0]],
+["1125","พรหมพิราม","พห.","PPR",[0]],
+["1127","หนองตม","หต.","NOO",[0]],
+["1130","บ้านบุ่ง","บง.","BBU",[0]],
+["1131","บ้านโคน","บค.","BKN",[0]],
+["1134","พิชัย","พย.","PCH",[0]],
+["1136","ไร่อ้อย","รอ.","ROI",[0]],
+["1137","ชุมทางบ้านดารา","ดร.","BDJ",[0]],
+["1144","ท่าสัก","าส.","THS",[0]],
+["1146","ตรอน","ตอ.","TON",[0]],
+["1148","วังกะพี้","วก.","WKP",[0]],
+["1150","อุตรดิตถ์","อด.","UTD",[0]],
+["1151","ศิลาอาสน์","ศล.","SLA",[0]],
+["1154","บ้านด่าน","บด.","BDA",[0]],
+["1157","ปางต้นผึ้ง","ปต.","PTP",[0]],
+["1160","ห้วยไร่","หา.","HUR",[0]],
+["1164","เด่นชัย","ดช.","DCH",[0]],
+["1165","ปากปาน","ปา.","PPA",[0]],
+["1167","แก่งหลวง","กล.","KAL",[0]],
+["1172","บ้านปิน","บป.","BAP",[0]],
+["1176","ผาคัน","ผน.","PKN",[0]],
+["1180","ปางป๋วย","ปย.","PPU",[0]],
+["1182","แม่จาง","มจ.","MCH",[0]],
+["1184","แม่เมาะ","มม.","MAM",[0]],
+["1187","ศาลาผาลาด","ผล.","SPL",[0]],
+["1189","แม่ทะ","มท.","MTH",[0]],
+["1192","หนองวัวเฒ่า","วถ.","NOW",[0]],
+["1193","นครลำปาง","ลป.","NKL",[0]],
+["1196","ห้างฉัตร","หฉ.","HGC",[0]],
+["1198","ปางม่วง","ปม.","PAM",[0]],
+["1201","แม่ตานน้อย","มต.","MTN",[0]],
+["1204","ขุนตาน","ขน.","KHT",[0]],
+["1206","ทาชมภู","าช.","TCP",[0]],
+["1208","ศาลาแม่ทา","ลท.","SMT",[0]],
+["1212","หนองหล่ม","งล.","NOL",[0]],
+["1216","ลำพูน","ลพ.","LMP",[0]],
+["1218","ป่าเส้า","ปส.","PSO",[0]],
+["1220","สารภี","ภี.","SRP",[0]],
+["1222","เชียงใหม่","ชม.","CGM",[0]],
+["1139","คลองมะพลับ","มป.","KML",[0]],
+["1143","สวรรคโลก","สว.","SWL",[0]],
+["2001","หนองกวย","นก.","NKU",[1]],
+["2002","หนองแซง","นซ.","NSE",[1]],
+["2004","หนองสีดา","นด.","NOA",[1]],
+["2005","บ้านป๊อกแป๊ก","ปป.","BPP",[1]],
+["2007","สระบุรี","ะร.","SRR",[1]],
+["2009","ชุมทางหนองบัว","นบ.","NBU",[1]],
+["2011","ชุมทางแก่งคอย","กค.","KKJ",[1,2]],
+["2082","มาบกะเบา","มบ.","MKB",[1]],
+["2083","ผาเสด็จ","ผด.","PSD",[1]],
+["2084","หินลับ","หล.","HIL",[1]],
+["2086","มวกเหล็ก","มล.","MUL",[1]],
+["2088","กลางดง","าง.","KDO",[1]],
+["2089","ปางอโศก","โศ.","PAS",[1]],
+["2091","บันไดม้า","ได.","BDM",[1]],
+["2093","ปากช่อง","ปช.","PAC",[1]],
+["2095","ซับม่วง","ซม.","SMU",[1]],
+["2096","จันทึก","จท.","CNT",[1]],
+["2097","คลองขนานจิตร","ขจ.","KKC",[1]],
+["2100","คลองไผ่","คผ.","KPH",[1]],
+["2101","ลาดบัวขาว","ลข.","LBK",[1]],
+["2102","บ้านใหม่สำโรง","สำ.","BMS",[1]],
+["2103","หนองน้ำขุ่น","นข.","NGK",[1]],
+["2105","สีคิ้ว","สค.","SKI",[1]],
+["2107","สูงเนิน","สน.","SNN",[1]],
+["2109","กุดจิก","กจ.","KCK",[1]],
+["2111","โคกกรวด","คก.","KKU",[1]],
+["2113","ภูเขาลาด","ขล.","PKL",[1]],
+["2114","นครราชสีมา","รส.","NRS",[1]],
+["2115","ชุมทางถนนจิระ","จร.","TNJ",[1]],
+["2211","บ้านพะเนา","พเ.","BPN",[1]],
+["2213","ท่าช้าง","ชา.","TCH",[1]],
+["2215","หนองมโนรมย์","มโ.","NOM",[1]],
+["2217","จักราช","จช.","CKR",[1]],
+["2220","บ้านหินโคน","หโ.","BHK",[1]],
+["2222","หินดาษ","ดา.","HID",[1]],
+["2224","ห้วยแถลง","ถล.","HTL",[1]],
+["2227","หนองกระทิง","ทง.","NKT",[1]],
+["2229","ลำปลายมาศ","ลำ.","LPM",[1]],
+["2231","ทะเมนชัย","มช.","TMC",[1]],
+["2233","บ้านแสลงพัน","งพ.","BSP",[1]],
+["2234","บ้านหนองตาด","ตา.","BNT",[1]],
+["2236","บุรีรัมย์","รย.","BRR",[1]],
+["2239","ห้วยราช","หร.","HRA",[1]],
+["2243","กระสัง","ะส.","KSG",[1]],
+["2244","หนองเต็ง","เต.","NOE",[1]],
+["2246","ลำชี","ลช.","LCH",[1]],
+["2248","สุรินทร์","สร.","SUR",[1]],
+["2250","บุฤาษี","บุ.","BRU",[1]],
+["2252","เมืองที","อท.","MUT",[1]],
+["2254","กะโดนค้อ","ดค.","KDK",[1]],
+["2256","ศีขรภูมิ","รภ.","SKP",[1]],
+["2258","บ้านกะลัน","ลน.","BKL",[1]],
+["2261","สำโรงทาบ","สบ.","STP",[1]],
+["2264","ห้วยทับทัน","ทท.","HTT",[1]],
+["2267","อุทุมพรพิสัย","อุ.","UTP",[1]],
+["2270","บ้านเนียม","บเ.","BNI",[1]],
+["2273","ศรีสะเกษ","เก.","SSK",[1]],
+["2277","หนองแวง","อว.","NNW",[1]],
+["2279","บ้านคล้อ","าค.","BNK",[1]],
+["2281","กันทรารมย์","าร.","KTR",[1]],
+["2285","ห้วยขยุง","ขย.","HKY",[1]],
+["2288","บุ่งหวาย","งห.","BWI",[1]],
+["2290","อุบลราชธานี","อน.","UBR",[1]],
+["2117","บ้านเกาะ","กะ.","BAK",[1]],
+["2120","บ้านกระโดน","กโ.","BKD",[1]],
+["2121","หนองแมว","นง.","NNM",[1]],
+["2122","โนนสูง","นโ.","NSU",[1]],
+["2124","บ้านดงพลอง","ดพ.","BDP",[1]],
+["2126","บ้านมะค่า","มค.","BMK",[1]],
+["2128","พลสงคราม","พค.","PSK",[1]],
+["2129","บ้านดอนใหญ่","ดญ.","BDY",[1]],
+["2131","เมืองคง","งค.","MUK",[1]],
+["2133","โนนทองหลาง","นท.","NTL",[1]],
+["2136","ชุมทางบัวใหญ่","วญ.","BYJ",[1]],
+["2139","หนองบัวลาย","งบ.","NNB",[1]],
+["2142","หนองมะเขือ","งอ.","NMK",[1]],
+["2144","เมืองพล","อล.","MUP",[1]],
+["2149","บ้านหัน","าห.","BHN",[1]],
+["2152","บ้านไผ่","บผ.","PHI",[1]],
+["2156","บ้านแฮด","ฮด.","BHT",[1]],
+["2160","ท่าพระ","พะ.","TAP",[1]],
+["2163","ขอนแก่น","ขอ.","KHK",[1]],
+["2166","สำราญ","าญ.","SAR",[1]],
+["2170","โนนพะยอม","พอ.","NPY",[1]],
+["2172","น้ำพอง","อง.","NPO",[1]],
+["2174","ห้วยเสียว","ยว.","HUS",[1]],
+["2177","เขาสวนกวาง","สง.","KSK",[1]],
+["2181","โนนสะอาด","โอ.","NSA",[1]],
+["2183","ห้วยเกิ้ง","ยก.","HKG",[1]],
+["2186","กุมภวาปี","วป.","KWP",[1]],
+["2188","ห้วยสามพาด","หพ.","HSP",[1]],
+["2190","หนองตะไก้","งต.","NNT",[1]],
+["2194","หนองขอนกว้าง","ออ.","NKK",[1]],
+["2195","อุดรธานี","รด.","UTN",[1]],
+["2201","นาพู่","พู.","NPU",[1]],
+["2207","นาทา","ยน.","NAA",[1]],
+["2209","หนองคาย","นค.","NKI",[1]],
+["2012","บ้านช่องใต้","ชต.","BCT",[1]],
+["2017","หินซ้อน","หซ.","HIS",[1]],
+["2020","แก่งเสือเต้น","แส.","KST",[1]],
+["2024","โคกสลุง","คุ.","KSL",[1]],
+["2026","สุรนารายณ์","ะน.","SNR",[1]],
+["2033","ลำนารายณ์","ลา.","LNR",[1]],
+["2038","แผ่นดินทอง","แง.","PDT",[1]],
+["2042","โคกคลี","คี.","KKI",[1]],
+["2045","ช่องสำราญ","อช.","CSR",[1]],
+["2049","บ้านวะตะแบก (เทพสถิต)","แบ.","BWT",[1]],
+["2052","ห้วยยายจิ๋ว","จย.","HYC",[1]],
+["2057","บำเหน็จณรงค์","าจ.","BNN",[1]],
+["2062","จัตุรัส","จต.","CTR",[1]],
+["2066","หนองฉิม","ฉม.","NOC",[1]],
+["2072","บ้านเหลื่อม","นเ.","BLM",[1]],
+["2076","หนองพลวง","งว.","NNP",[1]],
+["3001","มักกะสัน","มส.","MKS",[2]],
+["3009","คลองตัน","คต.","KOT",[2]],
+["3010","หัวหมาก","หม.","HUM",[2]],
+["3012","บ้านทับช้าง","ทช.","BTC",[2]],
+["3014","ลาดกระบัง","ะบ.","LKB",[2]],
+["3015","หัวตะเข้","หข.","HTK",[2]],
+["3017","คลองหลวงแพ่ง","คพ.","KLP",[2]],
+["3019","คลองเปรง","คป.","PRE",[2]],
+["3021","คลองบางพระ","คบ.","KBP",[2]],
+["3023","ชุมทางฉะเชิงเทรา","ฉท.","CHJ",[2]],
+["3055","บางน้ำเปรี้ยว","บย.","BGP",[2]],
+["3057","ชุมทางคลองสิบเก้า","สเ.","KSI",[2]],
+["3059","โยทะกา","ยท.","YTK",[2]],
+["3061","บ้านสร้าง","สา.","BSA",[2]],
+["3064","บ้านปากพลี","าป.","BPA",[2]],
+["3066","ปราจีนบุรี","ปจ.","PCB",[2]],
+["3068","โคกมะกอก","กอ.","KMK",[2]],
+["3070","ประจันตคาม","จค.","PTK",[2]],
+["3072","บ้านดงบัง","ดบ.","BDB",[2]],
+["3075","กบินทร์บุรี","กบ.","KBB",[2]],
+["3078","หนองสัง","อส.","NNS",[2]],
+["3083","บ้านแก้ง","นแ.","BKE",[2]],
+["3087","สระแก้ว","ะก.","SKA",[2]],
+["3094","วัฒนานคร","วค.","WTN",[2]],
+["3100","อรัญประเทศ","อร.","ARP",[2]],
+["3130","ด่านพรมแดนบ้านคลองลึก","ลง.","BLK",[2]],
+["3118","องครักษ์","อษ.","OKA",[2]],
+["3120","วิหารแดง","วแ.","WHD",[2]],
+["3121","บุใหญ่","ให.","BUY",[2]],
+["3122","ชุมทางบ้านไผ่นาบุญ","บญ.","BPB",[2]],
+["3026","ดอนสีนนท์","ดอ.","DSN",[2]],
+["3029","พานทอง","งท.","PHT",[2]],
+["3032","ชลบุรี","ชบ.","COB",[2]],
+["3034","บางพระ","ระ.","PRA",[2]],
+["3036","ชุมทางศรีราชา","ศช.","SRC",[2]],
+["3039","บางละมุง","มุ.","BGL",[2]],
+["3041","พัทยา","พา.","PTY",[2]],
+["3043","บ้านห้วยขวาง","ยข.","BHW",[2]],
+["3045","ชุมทางเขาชีจรรย์","ชจ.","KCC",[2]],
+["3047","บ้านพลูตาหลวง","พต.","PTG",[2]],
+["3048","อู่ตะเภา","อภ.","UTA",[2]],
+["3049","จุกเสม็ด","จเ.","CAM",[2]],
+["3110","บ้านฉาง","บฉ.","BNC",[2]],
+["3115","มาบตาพุด","าพ.","MTP",[2]],
+["3002","แม่น้ำ","มน.","MAN",[2]],
+["4005","บางบำหรุ","บำ.","BGB",[3]],
+["4004","ชุมทางตลิ่งชัน","ตช.","TCJ",[3]],
+["4002","ธนบุรี","ธบ.","TBR",[3]],
+["4008","ศาลาธรรมสพน์","ทพ.","STS",[3]],
+["4009","ศาลายา","ลย.","SLY",[3]],
+["4010","วัดสุวรรณ","สุ.","WSW",[3]],
+["4012","วัดงิ้วราย","งร.","WRI",[3]],
+["4013","นครชัยศรี","รช.","NCS",[3]],
+["4014","ท่าแฉลบ","ฉล.","TCL",[3]],
+["4015","ต้นสำโรง","โร.","TSR",[3]],
+["4016","นครปฐม","คฐ.","NPT",[3]],
+["4018","โพรงมะเดื่อ","พด.","PMD",[3]],
+["4019","คลองบางตาล","บา.","KBT",[3]],
+["4020","ชุมทางหนองปลาดุก","ปด.","NPJ",[3]],
+["4079","บ้านโป่ง","โป.","BAG",[3]],
+["4081","นครชุมน์","นช.","NCH",[3]],
+["4082","คลองตาคด","ตค.","KTK",[3]],
+["4083","โพธาราม","พร.","PTR",[3]],
+["4085","เจ็ดเสมียน","จม.","CSM",[3]],
+["4087","บ้านกล้วย","าก.","BKI",[3]],
+["4089","ราชบุรี","รร.","RBR",[3]],
+["4090","บ้านคูบัว","บบ.","BKB",[3]],
+["4091","บ่อตะคร้อ","บร.","BOT",[3]],
+["4093","ปากท่อ","ปท.","PTO",[3]],
+["4095","บางเค็ม","งเ.","BGK",[3]],
+["4097","เขาย้อย","เข.","KYO",[3]],
+["4098","หนองปลาไหล","ปล.","NPL",[3]],
+["4099","บางจาก","จก.","BGC",[3]],
+["4101","เพชรบุรี","พบ.","PBR",[3]],
+["4104","เขาทโมน","โม.","KTM",[3]],
+["4105","หนองไม้เหลือง","นม.","NML",[3]],
+["4107","หนองจอก","หจ.","NNC",[3]],
+["4108","หนองศาลา","งา.","NOS",[3]],
+["4111","ชะอำ","ชอ.","CHA",[3]],
+["4114","ห้วยทรายเหนือ","ซน.","HSN",[3]],
+["4115","ห้วยทรายใต้","ซใ.","HST",[3]],
+["4118","หัวหิน","หห.","HHI",[3]],
+["4119","หนองแก","นอ.","NKA",[3]],
+["4120","สวนสนประดิพัทธ์","สป.","SSP",[3]],
+["4121","เขาเต่า","ขต.","KTO",[3]],
+["4123","วังก์พง","วพ.","WPO",[3]],
+["4124","ปราณบุรี","ปน.","PAB",[3]],
+["4126","หนองคาง","อค.","NKH",[3]],
+["4128","สามร้อยยอด","สย.","SRY",[3]],
+["4130","สามกระทาย","สท.","SKT",[3]],
+["4133","กุยบุรี","กย.","KBR",[3]],
+["4135","บ่อนอก","บน.","BON",[3]],
+["4138","ทุ่งมะเม่า","มเ.","TMM",[3]],
+["4140","คั่นกระได","กด.","KKD",[3]],
+["4142","ประจวบคีรีขันธ์","จข.","PKK",[3]],
+["4146","วังด้วน","วด.","WDN",[3]],
+["4149","ห้วยยาง","หย.","HUY",[3]],
+["4153","ทับสะแก","สก.","TSK",[3]],
+["4158","บ้านกรูด","กร.","BUT",[3]],
+["4161","นาผักขวง","ผข.","NPK",[3]],
+["4163","บางสะพานใหญ่","พญ.","BSY",[3]],
+["4165","ชะม่วง","ชว.","CMU",[3]],
+["4167","บางสะพานน้อย","พน.","BSN",[3]],
+["4169","ห้วยสัก","ยส.","HAS",[3]],
+["4172","เขาไชยราช","ขช.","KCR",[3]],
+["4175","มาบอำมฤต","มร.","MMR",[3]],
+["4178","คลองวังช้าง","คช.","KWC",[3]],
+["4179","ปะทิว","ะท.","PTI",[3]],
+["4181","บ้านคอกม้า","คา.","BKM",[3]],
+["4182","สะพลี","สี.","SPI",[3]],
+["4184","นาชะอัง","ชง.","NCA",[3]],
+["4186","ชุมพร","ชพ.","CUP",[3]],
+["4187","แสงแดด","สด.","SDA",[3]],
+["4189","ทุ่งคา","ทค.","TKA",[3]],
+["4191","วิสัย","ไส.","WSI",[3]],
+["4194","สวี","ะว.","SWI",[3]],
+["4196","เขาสวนทุเรียน","ขร.","KSU",[3]],
+["4199","ปากตะโก","ตก.","PAT",[3]],
+["4201","ควนหินมุ้ย","มย.","KHM",[3]],
+["4203","หลังสวน","งส.","LSU",[3]],
+["4205","คลองขนาน","คข.","KKN",[3]],
+["4208","ละแม","แม.","LMA",[3]],
+["4210","บ้านดวด","ดว.","BDU",[3]],
+["4212","คันธุลี","คล.","KTL",[3]],
+["4213","ดอนธูป","ดธ.","DOT",[3]],
+["4215","ท่าชนะ","นะ.","TCN",[3]],
+["4218","เขาพนมแบก","ขบ.","KPN",[3]],
+["4221","ไชยา","ชย.","CIY",[3]],
+["4224","ท่าฉาง","ทฉ.","TAC",[3]],
+["4226","คลองไทร","คไ.","KLS",[3]],
+["4227","มะลวน","ลว.","MLU",[3]],
+["4229","ชุมทางบ้านทุ่งโพธิ์","ทโ.","TPJ",[3]],
+["4239","สุราษฎร์ธานี","รท.","SRN",[3]],
+["4241","เขาหัวควาย","ขค.","KOH",[3]],
+["4245","เขาพลู","ขพ.","KOP",[3]],
+["4247","บ้านนา","นน.","BNA",[3]],
+["4249","ห้วยมุด","มด.","HMU",[3]],
+["4250","นาสาร","นส.","NSN",[3]],
+["4253","พรุพี","พพ.","PUP",[3]],
+["4255","บ้านส้อง","สอ.","BAS",[3]],
+["4257","บ้านพรุกระแชง","แช.","BKC",[3]],
+["4258","ห้วยปริก","หป.","HUP",[3]],
+["4259","กระเบียด","เบ.","KBI",[3]],
+["4261","ทานพอ","ทา.","TPO",[3]],
+["4262","ฉวาง","ฉว.","CAW",[3]],
+["4264","คลองจันดี","จด.","KCD",[3]],
+["4266","หลักช้าง","หช.","LAC",[3]],
+["4268","นาบอน","าอ.","NAB",[3]],
+["4269","คลองจัง","คจ.","KOC",[3]],
+["4270","ชุมทางทุ่งสง","ทส.","TSJ",[3]],
+["4295","ใสใหญ่","สใ.","SYI",[3]],
+["4297","ช่องเขา","ชข.","CKH",[3]],
+["4299","ร่อนพิบูลย์","รบ.","ROP",[3]],
+["4300","ชุมทางเขาชุมทอง","ชท.","KCJ",[3]],
+["4310","ควนหนองคว้า","คว.","KNK",[3]],
+["4312","บ้านตูล","ตน.","BAT",[3]],
+["4315","ชะอวด","ชด.","CHU",[3]],
+["4317","บ้านนางหลง","นล.","BNL",[3]],
+["4318","บ้านขอนหาด","ขห.","BHH",[3]],
+["4319","แหลมโตนด","โน.","LTN",[3]],
+["4321","ปากคลอง","ปค.","PKH",[3]],
+["4325","พัทลุง","พท.","PTL",[3]],
+["4328","บ้านต้นโดน","บโ.","BTD",[3]],
+["4330","เขาชัยสน","เช.","KCS",[3]],
+["4331","บางแก้ว","แก.","BAE",[3]],
+["4334","ควนเคี่ยม","คเ.","KUK",[3]],
+["4336","หารเทา","หท.","HAT",[3]],
+["4338","โคกทราย","โท.","KKS",[3]],
+["4340","ควนเนียง","เน.","KNN",[3]],
+["4342","บ้านเกาะใหญ่","กใ.","BYI",[3]],
+["4344","บางกล่ำ","บล.","BGM",[3]],
+["4345","บ้านดินลาน","ดล.","BDL",[3]],
+["4347","ชุมทางหาดใหญ่","หใ.","HYJ",[3]],
+["4377","นาม่วง","มง.","NMU",[3]],
+["4381","วัดควนมีด","วม.","WKM",[3]],
+["4384","จะนะ","จน.","CAN",[3]],
+["4386","ท่าแมงลัก","งก.","TML",[3]],
+["4388","เกาะสะบ้า","กส.","KSB",[3]],
+["4391","เทพา","เท.","TPA",[3]],
+["4393","ตาแปด","ตป.","TPE",[3]],
+["4395","ปัตตานี","นี.","PTN",[3]],
+["4397","นาประดู่","าด.","NPD",[3]],
+["4437","วัดช้างให้","ชห.","WCH",[3]],
+["4399","คลองทราย","คซ.","KOI",[3]],
+["4400","ตาเซะ","ตซ.","TAS",[3]],
+["4402","ยะลา","ยล.","YLA",[3]],
+["4405","ไม้แก่น","ไม.","MIK",[3]],
+["4408","รามัน","รั.","RMA",[3]],
+["4409","บาลอ","าล.","BAL",[3]],
+["4411","รือเสาะ","สะ.","RUS",[3]],
+["4414","ลาโละ","ลล.","LLO",[3]],
+["4416","มะรือโบ","โบ.","MRB",[3]],
+["4419","ตันหยงมัส","ยม.","TYM",[3]],
+["4421","ป่าไผ่","ปผ.","PAP",[3]],
+["4423","เจาะไอร้อง","จอ.","CIR",[3]],
+["4424","บูกิต","บู.","BUK",[3]],
+["4427","โต๊ะเด็ง","ตด.","TOD",[3]],
+["4428","สุไหงปาดี","งด.","SGP",[3]],
+["4432","สุไหงโก-ลก","โล.","SGK",[3]],
+["4368","คลองแงะ","คง.","KNG",[3]],
+["4373","ปาดังเบซาร์ (ไทย)","ปซ.๒","PBT",[3]],
+["4374","ปาดังเบซาร์","ปซ.","PBS",[3]],
+["4042","สุพรรณบุรี","สพ.","SPB",[3]],
+["4044","สระโกสินารายณ์","สโ.","SKS",[3]],
+["4045","ลูกแก","ลแ.","LUK",[3]],
+["4048","ท่าเรือน้อย","ทน.","TRN",[3]],
+["4051","ท่าม่วง","าม.","TMG",[3]],
+["4057","กาญจนบุรี","กญ.","KCB",[3]],
+["4063","วังเย็น","วย.","WYN",[3]],
+["4069","ท่ากิเลน","กน.","TKL",[3]],
+["4073","วังโพ","วง.","WAP",[3]],
+["4077","น้ำตก","าต.","NAT",[3]],
+["4238","คีรีรัฐนิคม","รค.","KRR",[3]],
+["4272","ที่วัง","ทว.","TWG",[3]],
+["4281","ห้วยยอด","ยอ.","HYO",[3]],
+["4289","ตรัง","ตร.","TRG",[3]],
+["4294","กันตัง","กต.","KAT",[3]],
+["4302","บ้านทุ่งหล่อ","ลอ.","BLO",[3]],
+["4303","โคกคราม","คค.","KKA",[3]],
+["4308","นครศรีธรรมราช","ธำ.","NST",[3]],
+["5001","วงเวียนใหญ่","งญ.","WWY",[4]],
+["5003","ตลาดพลู","ลู.","TLP",[4]],
+["5008","วัดสิงห์","สิ.","WTS",[4]],
+["5012","รางโพธิ์","รโ.","RPO",[4]],
+["5018","มหาชัย","ชั.","MHC",[4]],
+["5019","บ้านแหลม","แห.","BLA",[4]],
+["5032","แม่กลอง","แอ.","MKO",[4]]
 ];
+const LEGACY_STATION = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+const LS_TK = 'gecc-complaints';
+const TK_MAX_IMG = 5, TK_MAX_MB = 10;
+const TK_TYPES = ['ป้ายชำรุด','แอร์/พัดลมเสีย','ห้องน้ำสกปรก','พฤติกรรมเจ้าหน้าที่','อื่นๆ'];
+let TICKETS = [];
 let currentFilter = 'all';
+let pending = [];            // images chosen in the form: { file, url }
+let tkBusy = false;
 
-function toggleAddTicket(){
-  document.getElementById('add-ticket-panel').classList.toggle('open');
+const tkDB = () => !!(window.GeccDB && window.GeccDB.enabled);
+function tkEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function tkNorm(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()·]/g, ''); }
+function stRow(code){ return ST_LIST.find(r => r[0] === code); }
+function stName(r){ return r[1].indexOf('สถานี') === 0 ? r[1] : 'สถานี' + r[1]; }
+function stLabel(r){ return r[0] + ' · ' + r[1]; }
+function isStaff(){
+  if(tkDB() && window.GeccDB.me) return window.GeccDB.me.role === 'staff';
+  try{ return localStorage.getItem('gecc-role') === 'staff'; }catch(e){ return false; }
+}
+function ownCode(){
+  if(tkDB() && window.GeccDB.me && window.GeccDB.me.station) return window.GeccDB.me.station;
+  let c = 'BKK-004';
+  try{ c = (localStorage.getItem('gecc-station-code') || 'BKK-004').toUpperCase(); }catch(e){}
+  return LEGACY_STATION[c] || c;
+}
+function fmtTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString('th-TH', { day:'2-digit', month:'short' }) + ' ' + d.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' });
 }
 
-function addTicket(){
-  const station = document.getElementById('new-tk-station').value.trim();
-  const type = document.getElementById('new-tk-type').value;
-  const desc = document.getElementById('new-tk-desc').value.trim();
-  if(!station || !desc){
-    alert('กรุณากรอกสถานีและรายละเอียดให้ครบถ้วน');
-    return;
+/* ---------- storage ---------- */
+function localLoad(){
+  let a = null;
+  try{ a = JSON.parse(localStorage.getItem(LS_TK) || 'null'); }catch(e){}
+  if(!a){
+    const now = Date.now(), H = 3600000;
+    a = [
+      { id:'TK-1042', code:'2114', type:'แอร์/พัดลมเสีย', desc:'แอร์บริเวณจุดขายตั๋วไม่เย็น', ts:now - 30*H, status:'progress', images:[] },
+      { id:'TK-1041', code:'4347', type:'ห้องน้ำสกปรก', desc:'ห้องน้ำชายไม่มีกระดาษทิชชู่', ts:now - 34*H, status:'new', images:[] },
+      { id:'TK-1039', code:'4101', type:'ป้ายชำรุด', desc:'ป้ายบอกทางออกหลุดร่วง', ts:now - 52*H, status:'done', images:[] },
+      { id:'TK-1038', code:'2290', type:'อื่นๆ', desc:'แสงสว่างบริเวณชานชาลาไม่เพียงพอ', ts:now - 58*H, status:'new', images:[] }
+    ];
+    try{ localStorage.setItem(LS_TK, JSON.stringify(a)); }catch(e){}
   }
-  const now = new Date();
-  const timeStr = now.toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit'}) + ' ' + now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-  const newId = 'TK-' + (1043 + TICKETS.filter(t=>t.id.startsWith('TK-') ).length);
-  TICKETS.unshift({ id:newId, station:station, type:type, desc:desc, time:timeStr, status:'new' });
-  document.getElementById('new-tk-station').value = '';
-  document.getElementById('new-tk-desc').value = '';
-  toggleAddTicket();
+  return a;
+}
+function localSave(){
+  try{ localStorage.setItem(LS_TK, JSON.stringify(TICKETS.map(t => ({ id:t.id, code:t.code, type:t.type, desc:t.desc, ts:t.ts, status:t.status, images:t.images || [] })))); return true; }
+  catch(e){ return false; }
+}
+function fromRow(r){
+  return { id:r.id, no:r.ticket_no, code:r.station_code, type:r.type, desc:r.description, ts:Date.parse(r.created_at) || Date.now(), status:r.status, images:Array.isArray(r.images) ? r.images : [] };
+}
+async function loadTickets(){
+  const msg = document.getElementById('tk-scope');
+  if(tkDB()){
+    try{
+      await window.GeccDB.ready;
+      const r = await window.GeccDB.client.from('complaints').select('*').order('created_at', { ascending:false }).limit(3000);
+      if(r.error) throw r.error;
+      TICKETS = (r.data || []).map(fromRow);
+    }catch(e){
+      TICKETS = [];
+      msg.innerHTML = '<span style="color:#b42318">โหลดข้อร้องเรียนจากฐานข้อมูลกลางไม่สำเร็จ: ' + tkEsc(e && e.message || e) + ' (ถ้ายังไม่เคยรัน SQL ส่วนข้อร้องเรียน ให้รันไฟล์ supabase-setup.sql ใหม่)</span>';
+      renderTickets(); return;
+    }
+  }else{
+    TICKETS = localLoad().map(t => Object.assign({}, t, { no:t.id }));
+  }
   renderTickets();
 }
+function visibleTickets(){
+  if(isStaff()){ const c = ownCode(); return TICKETS.filter(t => t.code === c); }
+  return TICKETS;
+}
 
+/* ---------- form ---------- */
+function setupForm(){
+  const dl = document.getElementById('tk-st-list');
+  dl.innerHTML = ST_LIST.map(r => '<option value="' + tkEsc(stLabel(r)) + '"></option>').join('');
+  const inp = document.getElementById('new-tk-station'), scope = document.getElementById('tk-scope');
+  if(isStaff()){
+    const r = stRow(ownCode());
+    inp.value = r ? stLabel(r) : ownCode(); inp.readOnly = true; inp.title = 'นายสถานีแจ้งได้เฉพาะสถานีของตัวเอง';
+    scope.textContent = 'แสดงเฉพาะข้อร้องเรียนของ ' + (r ? stName(r) : ownCode()) + ' (นายสถานีดูข้อร้องเรียนของสถานีอื่นไม่ได้)';
+  }else{
+    scope.textContent = 'เจ้าหน้าที่ GECC: แสดงข้อร้องเรียนของทุกสถานี และเปลี่ยนสถานะได้';
+  }
+}
+function resolveStation(v){
+  v = String(v || '').trim();
+  const m = v.match(/^(\d{4})\b/);
+  if(m && stRow(m[1])) return m[1];
+  const q = tkNorm(v);
+  if(!q) return null;
+  const c = ST_LIST.filter(r => [r[0], r[1], 'สถานี' + r[1], r[2], r[3]].some(x => tkNorm(x) === q));
+  return c.length === 1 ? c[0][0] : null;
+}
+function toggleAddTicket(){ document.getElementById('add-ticket-panel').classList.toggle('open'); }
+function setMsg(t){ document.getElementById('new-tk-msg').innerHTML = t || ''; }
+function renderPrev(){
+  document.getElementById('new-tk-prev').innerHTML = pending.map((p, i) =>
+    '<div class="pv"><img src="' + p.url + '" alt=""><button class="rm" type="button" onclick="rmPending(' + i + ')">×</button></div>').join('');
+}
+function rmPending(i){ URL.revokeObjectURL(pending[i].url); pending.splice(i, 1); renderPrev(); }
+function pickFiles(inp){
+  const msgs = [];
+  Array.from(inp.files || []).forEach(f => {
+    if(pending.length >= TK_MAX_IMG){ msgs.push('แนบได้สูงสุด ' + TK_MAX_IMG + ' รูป'); return; }
+    if(['image/jpeg','image/png','image/webp'].indexOf(f.type) < 0){ msgs.push('“' + f.name + '” ไม่รองรับ (รับ JPG / PNG / WebP)'); return; }
+    if(f.size > TK_MAX_MB * 1048576){ msgs.push('“' + f.name + '” ใหญ่เกิน ' + TK_MAX_MB + ' MB'); return; }
+    pending.push({ file:f, url:URL.createObjectURL(f) });
+  });
+  inp.value = '';
+  setMsg(msgs.map(tkEsc).join('<br>'));
+  renderPrev();
+}
+function fileToDataUrl(blob){
+  return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
+}
+async function addTicket(){
+  if(tkBusy) return;
+  const desc = document.getElementById('new-tk-desc').value.trim();
+  const type = document.getElementById('new-tk-type').value;
+  const code = isStaff() ? ownCode() : resolveStation(document.getElementById('new-tk-station').value);
+  if(!code){ setMsg('กรุณาเลือกสถานีจากรายการ (พิมพ์ชื่อหรือรหัสสถานี)'); return; }
+  if(!desc){ setMsg('กรุณากรอกรายละเอียด'); return; }
+  const btn = document.querySelector('.btn-save-tk');
+  tkBusy = true; btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; setMsg('');
+  try{
+    const images = [];
+    for(const p of pending){
+      const blob = await window.GeccDB.toBlobSafe(p.file);
+      if(tkDB()){
+        const up = await window.GeccDB.uploadImage(blob, 'complaints/' + code, p.file.name);
+        images.push({ name:p.file.name, path:up.path, url:up.url });
+      }else{
+        images.push({ name:p.file.name, url:await fileToDataUrl(blob) });
+      }
+    }
+    if(tkDB()){
+      const me = window.GeccDB.me || {};
+      const r = await window.GeccDB.client.from('complaints').insert({ station_code:code, type:type, description:desc, images:images, created_by_name:me.name || null }).select().single();
+      if(r.error){ try{ await window.GeccDB.removeFiles(images.map(i => i.path)); }catch(e){} throw r.error; }
+      TICKETS.unshift(fromRow(r.data));
+    }else{
+      const n = Math.max(1042, ...TICKETS.map(t => parseInt(String(t.id).replace(/\D/g, ''), 10) || 0)) + 1;
+      TICKETS.unshift({ id:'TK-' + n, no:'TK-' + n, code:code, type:type, desc:desc, ts:Date.now(), status:'new', images:images });
+      if(!localSave()){ TICKETS.shift(); throw new Error('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม — ลดจำนวนรูป หรือเชื่อมฐานข้อมูลกลาง'); }
+    }
+    document.getElementById('new-tk-desc').value = '';
+    if(!isStaff()) document.getElementById('new-tk-station').value = '';
+    pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPrev();
+    toggleAddTicket(); renderTickets();
+  }catch(e){ setMsg('บันทึกไม่สำเร็จ: ' + tkEsc(e && e.message || e)); }
+  finally{ tkBusy = false; btn.disabled = false; btn.textContent = 'บันทึกข้อร้องเรียน'; }
+}
+
+/* ---------- list ---------- */
 function statusLabel(s){ return s==='new' ? 'เรื่องใหม่' : s==='progress' ? 'กำลังดำเนินการ' : 'แก้ไขแล้ว'; }
 function statusClass(s){ return s==='new' ? 'st-new' : s==='progress' ? 'st-progress' : 'st-done'; }
-
+function thumbsHtml(t){
+  if(!t.images || !t.images.length) return '<span style="color:var(--text-faint)">—</span>';
+  return '<div class="tk-thumbs">' + t.images.map((im, i) => '<img src="' + tkEsc(im.url) + '" alt="" loading="lazy" onclick="openImg(\'' + tkEsc(t.id) + '\',' + i + ')">').join('') + '</div>';
+}
+function openImg(id, i){
+  const t = TICKETS.find(x => x.id === id); if(!t || !t.images[i]) return;
+  const d = document.createElement('div'); d.className = 'tk-lb';
+  d.innerHTML = '<img src="' + tkEsc(t.images[i].url) + '" alt="">';
+  d.onclick = () => d.remove(); document.body.appendChild(d);
+}
 function renderTickets(){
   const body = document.getElementById('ticket-body');
-  const rows = TICKETS.filter(t => currentFilter === 'all' || t.status === currentFilter);
-  body.innerHTML = rows.map(t => `
-    <tr>
-      <td class="tick-id">${t.id}</td>
-      <td>${t.station}</td>
-      <td>${t.type}</td>
-      <td>${t.desc}</td>
-      <td class="tick-id">${t.time}</td>
-      <td>
-        <select class="status-select ${statusClass(t.status)}" onchange="updateStatus('${t.id}', this)">
-          <option value="new" ${t.status==='new'?'selected':''}>เรื่องใหม่</option>
-          <option value="progress" ${t.status==='progress'?'selected':''}>กำลังดำเนินการ</option>
-          <option value="done" ${t.status==='done'?'selected':''}>แก้ไขแล้ว</option>
-        </select>
-      </td>
-    </tr>
-  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-faint);padding:24px;">ไม่มีรายการในหมวดนี้</td></tr>';
+  const q = tkNorm((document.getElementById('tk-q') || {}).value);
+  const staff = isStaff();
+  const rows = visibleTickets().filter(t => (currentFilter === 'all' || t.status === currentFilter) &&
+    (!q || tkNorm([t.no, (stRow(t.code) || [])[1], t.code, t.type, t.desc].join(' ')).indexOf(q) > -1));
+  body.innerHTML = rows.map(t => {
+    const r = stRow(t.code);
+    const st = staff
+      ? '<span class="tk-st status-select ' + statusClass(t.status) + '">' + statusLabel(t.status) + '</span>'
+      : '<select class="status-select ' + statusClass(t.status) + '" onchange="updateStatus(\'' + tkEsc(t.id) + '\', this)">' +
+        ['new','progress','done'].map(v => '<option value="' + v + '"' + (t.status === v ? ' selected' : '') + '>' + statusLabel(v) + '</option>').join('') + '</select>';
+    return '<tr><td class="tick-id">' + tkEsc(t.no) + '</td><td>' + tkEsc(r ? stName(r) : t.code) + '</td><td>' + tkEsc(t.type) + '</td><td>' + tkEsc(t.desc) +
+      '</td><td>' + thumbsHtml(t) + '</td><td class="tick-id">' + fmtTime(t.ts) + '</td><td>' + st + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-faint);padding:24px;">ไม่มีรายการในหมวดนี้</td></tr>';
 }
-
-function updateStatus(id, sel){
-  const t = TICKETS.find(x => x.id === id);
-  t.status = sel.value;
-  sel.className = 'status-select ' + statusClass(sel.value);
+async function updateStatus(id, sel){
+  if(isStaff()){ renderTickets(); return; }
+  const t = TICKETS.find(x => x.id === id); if(!t) return;
+  const old = t.status; t.status = sel.value; sel.className = 'status-select ' + statusClass(sel.value);
+  try{
+    if(tkDB()){
+      const r = await window.GeccDB.client.from('complaints').update({ status:t.status, updated_at:new Date().toISOString() }).eq('id', id);
+      if(r.error) throw r.error;
+    }else localSave();
+  }catch(e){ t.status = old; alert('เปลี่ยนสถานะไม่สำเร็จ: ' + (e && e.message || e)); renderTickets(); }
 }
-
 function setFilter(f, btn){
   currentFilter = f;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -758,7 +1360,17 @@ function setFilter(f, btn){
   renderTickets();
 }
 
-renderTickets();
+(async function bootTickets(){
+  if(window.GeccDB){ try{ await window.GeccDB.ready; }catch(e){} }
+  if(window.GeccDB && !window.GeccDB.toBlobSafe){
+    window.GeccDB.toBlobSafe = f => window.GeccDB.toBlob(f, 1000, 0.78);
+  }
+  if(!window.GeccDB){ window.GeccDB = { enabled:false, toBlob:null }; }
+  if(!window.GeccDB.toBlobSafe){ window.GeccDB.toBlobSafe = f => f; }
+  setupForm();
+  await loadTickets();
+})();
+
 </script>
 
 
