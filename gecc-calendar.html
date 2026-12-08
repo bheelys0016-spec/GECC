@@ -2982,7 +2982,14 @@ renderAll();
 'use strict';
 if(window.__geccAI) return; window.__geccAI = true;
 var HIDE_KEY = 'gecc-ai-hidden', HINT_KEY = 'gecc-ai-hinted';
-try{ if(localStorage.getItem(HIDE_KEY) === '1') { window.geccAIShow = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e){} location.reload(); }; return; } }catch(e){}
+function showTab(){
+  if(document.getElementById('ai-tab')) return;
+  var st = document.createElement('style'); st.textContent = '.ai-tab{position:fixed;right:0;bottom:92px;z-index:455;border:none;cursor:pointer;background:#13233D;color:#fff;font:700 12px/1 var(--font-th,"Noto Sans Thai",sans-serif);padding:10px 8px 10px 10px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.3);writing-mode:vertical-rl;letter-spacing:.5px;opacity:.9;} .ai-tab:hover{opacity:1;background:#2563EB;} @media print{.ai-tab{display:none!important;}}'; document.head.appendChild(st);
+  var t = document.createElement('button'); t.id = 'ai-tab'; t.className = 'ai-tab'; t.type = 'button'; t.title = 'เรียกผู้ช่วยกลับมา'; t.textContent = '👩‍✈️ เรียกผู้ช่วย';
+  t.onclick = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e){} location.reload(); };
+  document.body.appendChild(t);
+}
+try{ if(localStorage.getItem(HIDE_KEY) === '1'){ if(document.body) showTab(); else document.addEventListener('DOMContentLoaded', showTab); return; } }catch(e){}
 var ROLE = 'staff'; try{ ROLE = localStorage.getItem('gecc-role') === 'auditor' ? 'auditor' : 'staff'; }catch(e){}
 var PAGE = (location.pathname.split('/').pop() || 'index.html');
 var ENDPOINT = (window.GECC_CONFIG && window.GECC_CONFIG.aiEndpoint) || '';
@@ -3078,7 +3085,7 @@ ch.innerHTML = '<img src="' + IMG.happy + '" alt="">';
 var img = ch.firstChild;
 var hint = document.createElement('div'); hint.className = 'ai-hint'; hint.textContent = 'ถามฉันได้นะคะ 👋';
 var panel = document.createElement('div'); panel.className = 'ai-panel';
-panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำระบบ<small>ถาม-ตอบวิธีใช้งาน Smart Rail GECC</small></b><button type="button" data-a="hide" title="ซ่อนผู้ช่วย" aria-label="ซ่อนผู้ช่วย">🙈</button><button type="button" data-a="close" title="ปิด" aria-label="ปิด">✕</button></div>' +
+panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำระบบ<small>ถาม-ตอบวิธีใช้งาน Smart Rail GECC</small></b><button type="button" data-a="hide" title="ซ่อนผู้ช่วย (เรียกกลับได้ที่แท็บขอบจอ)" aria-label="ซ่อนผู้ช่วย">🙈</button><button type="button" data-a="close" title="ปิด" aria-label="ปิด">✕</button></div>' +
   '<div class="ai-body" id="ai-body"></div>' +
   '<form class="ai-f" id="ai-form"><input id="ai-in" type="text" placeholder="พิมพ์คำถาม เช่น แนบหลักฐานยังไง" autocomplete="off" maxlength="200"><button type="submit">ส่ง</button></form>' +
   '<div class="ai-foot">คำตอบอ้างอิงจากคู่มือของระบบ · <a href="gecc-guide.html">เปิดคู่มือเต็ม</a></div>';
@@ -3109,7 +3116,7 @@ ch.addEventListener('click', function(){ panel.classList.contains('on') ? close(
 panel.addEventListener('click', function(e){
   var a = e.target.getAttribute && e.target.getAttribute('data-a');
   if(a === 'close') close();
-  if(a === 'hide'){ try{ localStorage.setItem(HIDE_KEY, '1'); }catch(e2){} panel.remove(); ch.remove(); hint.remove(); window.geccAIShow = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e3){} location.reload(); }; }
+  if(a === 'hide'){ try{ localStorage.setItem(HIDE_KEY, '1'); }catch(e2){} panel.remove(); ch.remove(); hint.remove(); showTab(); }
 });
 form.addEventListener('submit', function(e){ e.preventDefault(); var v = inp.value.trim(); if(v) send(v); });
 
@@ -3160,6 +3167,7 @@ window.geccAI = { open:open, close:close, ask:ask };
 })();
 </script>
 <!--GECC_AI_END-->
+
 
 
 
