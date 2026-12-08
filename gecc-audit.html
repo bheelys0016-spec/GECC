@@ -3424,14 +3424,14 @@ function ask(q){
 /* ---------- UI ---------- */
 var css = document.createElement('style');
 css.textContent =
-'.ai-char{position:fixed;right:0;bottom:86px;width:92px;z-index:455;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform:translateX(56%) rotate(-4deg);transform-origin:90% 100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);animation:ai-sway 4.5s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));}' +
+'.ai-char{position:fixed;right:0;bottom:122px;width:98px;z-index:455;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform:translateX(50%) rotate(-24deg);transform-origin:100% 100%;transition:transform .8s cubic-bezier(.3,1.5,.5,1);animation:ai-sway 4.5s ease-in-out infinite;filter:drop-shadow(0 5px 8px rgba(0,0,0,.3));}' +
 '.ai-char img{display:block;width:100%;height:auto;pointer-events:none;}' +
-'.ai-char.pop{transform:translateX(20%) rotate(2deg);animation:none;}' +
-'.ai-char:hover{transform:translateX(10%) rotate(0deg);animation:none;}' +
-'.ai-char.open{transform:translateX(-4px) rotate(0deg);animation:ai-bob 3s ease-in-out infinite;width:104px;}' +
-'@keyframes ai-sway{0%,100%{transform:translateX(56%) rotate(-4deg);}50%{transform:translateX(52%) rotate(1deg) translateY(-3px);}}' +
+'.ai-char.pop{transform:translateX(18%) rotate(-12deg);animation:none;}' +
+'.ai-char:hover{transform:translateX(12%) rotate(-8deg);animation:none;}' +
+'.ai-char.open{width:104px;bottom:86px;transform:translateX(-4px) rotate(0deg);transform-origin:50% 100%;animation:ai-bob 3s ease-in-out infinite;}' +
+'@keyframes ai-sway{0%,100%{transform:translateX(50%) rotate(-24deg);}50%{transform:translateX(44%) rotate(-19deg) translateY(-2px);}}' +
 '@keyframes ai-bob{0%,100%{transform:translateX(-4px) translateY(0);}50%{transform:translateX(-4px) translateY(-4px);}}' +
-'.ai-hint{position:fixed;right:70px;bottom:150px;z-index:456;background:#fff;color:#1b1530;border:1.5px solid #cfd3ea;border-radius:14px;padding:8px 12px;font:600 13px/1.4 var(--font-th,"Noto Sans Thai",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;max-width:190px;}' +
+'.ai-hint{position:fixed;right:70px;bottom:236px;z-index:456;background:#fff;color:#1b1530;border:1.5px solid #cfd3ea;border-radius:14px;padding:8px 12px;font:600 13px/1.4 var(--font-th,"Noto Sans Thai",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;max-width:190px;}' +
 '.ai-hint.show{opacity:1;transform:none;}' +
 '.ai-hint::after{content:"";position:absolute;right:14px;top:100%;border:7px solid transparent;border-top-color:#cfd3ea;}' +
 '.ai-panel{position:fixed;right:112px;bottom:92px;width:340px;max-width:calc(100vw - 130px);height:430px;max-height:calc(100vh - 120px);z-index:460;display:none;flex-direction:column;background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:1px solid var(--input-border,#d8dbea);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.32);overflow:hidden;font-family:var(--font-th,"Noto Sans Thai",sans-serif);}' +
@@ -3453,14 +3453,16 @@ css.textContent =
 '.ai-f input:focus{border-color:#2563EB;}' +
 '.ai-f button{border:none;background:#2563EB;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer;}' +
 '.ai-foot{font-size:11px;color:var(--text-dim,#777);text-align:center;padding:0 10px 8px;background:var(--surface,#fff);} .ai-foot a{color:inherit;}' +
-'@media (max-width:700px){.ai-char{width:70px;bottom:84px;} .ai-char.open{width:78px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:56px;bottom:140px;}}' +
+'@media (max-width:700px){.ai-char{width:74px;bottom:116px;} .ai-char.open{width:78px;bottom:84px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:50px;bottom:206px;}}' +
 '@media print{.ai-char,.ai-hint,.ai-panel{display:none!important;}}' +
 '@media (prefers-reduced-motion:reduce){.ai-char{animation:none!important;}}';
 document.head.appendChild(css);
 
 var IMG = { happy:'ai-a-happy.webp', joy:'ai-a-joy.webp', wink:'ai-a-wink.webp', surprised:'ai-a-surprised.webp' };
+var IMGH = { happy:'ai-h-happy.webp', joy:'ai-h-joy.webp', wink:'ai-h-wink.webp', surprised:'ai-h-surprised.webp' };
+var face = 'happy';
 var ch = document.createElement('div'); ch.className = 'ai-char'; ch.setAttribute('role', 'button'); ch.setAttribute('aria-label', 'ผู้ช่วย AI ถามตอบ'); ch.title = 'ถามผู้ช่วยได้เลย';
-ch.innerHTML = '<img src="' + IMG.happy + '" alt="">';
+ch.innerHTML = '<img src="' + IMGH.happy + '" alt="">';
 var img = ch.firstChild;
 var hint = document.createElement('div'); hint.className = 'ai-hint'; hint.textContent = 'ถามฉันได้นะคะ 👋';
 var panel = document.createElement('div'); panel.className = 'ai-panel';
@@ -3471,7 +3473,7 @@ panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำร�
 document.body.appendChild(ch); document.body.appendChild(hint); document.body.appendChild(panel);
 var body = panel.querySelector('#ai-body'), form = panel.querySelector('#ai-form'), inp = panel.querySelector('#ai-in');
 
-function setFace(n){ if(img.getAttribute('data-f') === n) return; img.setAttribute('data-f', n); img.src = IMG[n] || IMG.happy; }
+function setFace(n){ if(n) face = n; var m = ch.classList.contains('open') ? IMG : IMGH; var u = m[face] || m.happy; if(img.getAttribute('data-u') === u) return; img.setAttribute('data-u', u); img.src = u; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 function add(cls, html){ var d = document.createElement('div'); d.className = 'ai-m ' + cls; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
 function chips(items){
@@ -3546,6 +3548,8 @@ window.geccAI = { open:open, close:close, ask:ask };
 })();
 </script>
 <!--GECC_AI_END-->
+
+
 
 
 
