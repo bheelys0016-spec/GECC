@@ -1024,7 +1024,7 @@ function runSearch(query){
     html += users.map(u => '<a class="search-item" href="gecc-users.html"><span class="search-item-icon">👤</span><span class="search-item-text"><div class="main">' + u.label + '</div><div class="sub">' + u.sub + '</div></span></a>').join('');
   }
   if(!html){
-    html = '<div class="search-empty">ไม่พบผลลัพธ์ที่ตรงกับ "' + query + '"</div>';
+    html = '<div class="search-empty">ไม่พบผลลัพธ์ที่ตรงกับ "' + query + '"<br>ลองพิมพ์ให้สั้นลง หรือค้นด้วยชื่อหน้า เช่น ตรวจประเมิน</div>';
   }
   resultsEl.innerHTML = html;
 }
@@ -2010,6 +2010,44 @@ async function loadCustom(){
   setTimeout(run, 300);
   try{ new MutationObserver(later).observe(document.body, { childList:true, subtree:true }); }catch(e){}
 })();
+/* ===== แจ้งข้อผิดพลาดแบบอ่านง่าย (แทนกล่อง alert ของเบราว์เซอร์) ===== */
+(function(){
+  if(window.geccErr) return;
+  var st = document.createElement('style');
+  st.textContent = '.gerr-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9800;width:440px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:10px;pointer-events:none;}' +
+    '.gerr{pointer-events:auto;background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:1.5px solid #E5484D;border-left-width:6px;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(10,12,30,.35);font-family:var(--font-th,"Noto Sans Thai",sans-serif);animation:gerrIn .25s ease-out;}' +
+    '@keyframes gerrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+    '.gerr b{display:block;font-size:15px;} .gerr p{margin:3px 0 8px;font-size:13.5px;line-height:1.65;color:var(--text-dim,#444);}' +
+    '.gerr button{min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #2563EB;background:transparent;color:#2563EB;font:700 14px var(--font-th,"Noto Sans Thai",sans-serif);cursor:pointer;}' +
+    '.gerr details{margin-top:8px;font-size:12.5px;color:var(--text-dim,#666);} .gerr code{display:block;margin-top:4px;background:var(--surface-alt,#f4f5fa);border-radius:8px;padding:6px 8px;font-size:12px;word-break:break-all;white-space:pre-wrap;}' +
+    '@media (max-width:700px){.gerr-box{bottom:96px;}} @media print{.gerr-box{display:none;}}';
+  document.head.appendChild(st);
+  function hint(t, d){
+    var h;
+    if(/ส่งข้อความ/.test(t)) h = 'ข้อความยังไม่ถูกส่ง ตรวจสอบอินเทอร์เน็ตแล้วลองส่งอีกครั้ง';
+    else if(/ลบ|ล้าง/.test(t)) h = 'ยังไม่ได้ลบรายการนี้ ลองอีกครั้ง ถ้ายังไม่ได้ให้แจ้งเจ้าหน้าที่ GECC';
+    else if(/บันทึก/.test(t)) h = 'ข้อมูลยังไม่ถูกบันทึก ตรวจสอบอินเทอร์เน็ตแล้วลองกดบันทึกอีกครั้ง';
+    else if(/สร้างบัญชี/.test(t)) h = 'ยังไม่ได้สร้างบัญชี ตรวจรหัสผู้ใช้ที่กรอก (ห้ามซ้ำกับที่มีอยู่แล้ว) แล้วลองอีกครั้ง';
+    else if(/PDF|Excel|รายงาน/.test(t)) h = 'ยังสร้างไฟล์ไม่ได้ ลองอีกครั้ง หรือใช้ปุ่ม “พิมพ์ / บันทึกเป็น PDF” แทน';
+    else if(/เปลี่ยนสถานะ/.test(t)) h = 'ยังไม่ได้เปลี่ยนสถานะ ลองอีกครั้ง';
+    else h = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
+    if(/row-level|policy|permission|forbidden|403|not allowed|denied/i.test(d)) h += ' · บัญชีนี้อาจไม่มีสิทธิ์ทำรายการนี้';
+    else if(/fetch|network|timeout|offline|load failed/i.test(d)) h += ' · ดูเหมือนการเชื่อมต่ออินเทอร์เน็ตมีปัญหา';
+    return h;
+  }
+  window.geccErr = function(title, e){
+    var d = (e && e.message) ? e.message : (e == null ? '' : String(e));
+    var box = document.querySelector('.gerr-box');
+    if(!box){ box = document.createElement('div'); box.className = 'gerr-box'; document.body.appendChild(box); }
+    while(box.children.length >= 3) box.removeChild(box.firstChild);
+    var el = document.createElement('div'); el.className = 'gerr'; el.setAttribute('role', 'alert');
+    function esc(x){ return String(x).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+    el.innerHTML = '<b>' + esc(title) + '</b><p>' + esc(hint(title, d)) + '</p><button type="button">ปิด</button>' + (d ? '<details><summary>รายละเอียดสำหรับเจ้าหน้าที่</summary><code>' + esc(d) + '</code></details>' : '');
+    el.querySelector('button').onclick = function(){ el.remove(); };
+    box.appendChild(el);
+    try{ console.error('[GECC]', title, e); }catch(x){}
+  };
+})();
 </script>
 <!--GECC_NAV_END-->
 <!--GECC_CHAT_START-->
@@ -2637,7 +2675,7 @@ function pushMessage(code, from, text){
     window.GeccDB.chatSend({ id:id, station_code:code, sender_role:from, text:text }).catch(function(e){
       t.messages = t.messages.filter(function(m){ return m.id !== id; });
       renderAll();
-      alert('ส่งข้อความไม่สำเร็จ: ' + (e && e.message || e));
+      geccErr('ส่งข้อความไม่สำเร็จ', e);
     });
     if(from === side) window.GeccDB.chatRead(code, side, new Date(ts).toISOString()).catch(function(){});
   }else{
@@ -2827,7 +2865,7 @@ function messagesHtml(code){ return contactsNote() + messagesHtml0(code); }
 function messagesHtml0(code){
   var t = store.threads[code];
   var msgs = t ? t.messages : [];
-  if(!msgs.length) return '<div class="gc-empty">ยังไม่มีข้อความ<br>พิมพ์ข้อความด้านล่างเพื่อเริ่มสนทนา</div>';
+  if(!msgs.length) return '<div class="gc-empty">💬 ยังไม่มีข้อความ<br>พิมพ์ข้อความด้านล่างเพื่อเริ่มสนทนาได้เลย</div>';
   var other = (t && t[otherReadKey]) || 0;
   var lastMine = -1;
   msgs.forEach(function(m, i){ if(m.from === side) lastMine = i; });

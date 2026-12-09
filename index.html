@@ -1058,7 +1058,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
         <a href="#" style="display:inline-block;padding:12px 4px;margin:-12px -4px;font-size:15px">ลืมรหัสผ่าน?</a>
       </div>
 
-      <div class="form-error" id="form-error">รหัสหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง</div>
+      <div class="form-error" id="form-error">รหัสหรือรหัสผ่านไม่ตรงกับในระบบ ลองตรวจอีกครั้ง หรือกด “ลืมรหัสผ่าน?” เพื่อติดต่อเจ้าหน้าที่</div>
 
       <button class="btn-primary" id="submit-btn" onclick="tryLogin()">เข้าสู่ระบบ</button>
     </form>
@@ -1135,7 +1135,7 @@ function showLoginError(msg){
   document.getElementById('field-primary').classList.add('error');
   document.getElementById('input-password').closest('.field').classList.add('error');
   const fe = document.getElementById('form-error');
-  fe.textContent = msg || 'รหัสหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+  fe.textContent = msg || 'รหัสหรือรหัสผ่านไม่ตรงกับในระบบ ลองตรวจอีกครั้ง หรือกด “ลืมรหัสผ่าน?” เพื่อติดต่อเจ้าหน้าที่';
   fe.classList.add('show');
 }
 
