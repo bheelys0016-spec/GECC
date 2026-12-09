@@ -809,7 +809,6 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   <div class="brand"><img class="brand-logo" src="logo.png" alt="โรงเรียนวิศวกรรมรถไฟ" style="height:40px;width:40px;max-height:100%;object-fit:contain;flex:none;display:block"><span class="brand-label">SMART RAIL · GECC PLATFORM</span></div>
   <div class="nav-tabs">
     <a class="nav-tab" href="gecc-dashboard.html">ภาพรวมประเทศ</a>
-    <a class="nav-tab active" href="gecc-executive.html">ภาพรวมผู้บริหาร</a>
     <a class="nav-tab" href="gecc-station.html">รายสถานี</a>
     <a class="nav-tab" href="gecc-audit.html">ตรวจประเมิน</a>
     <a class="nav-tab" href="gecc-review.html">ตรวจรับรอง</a>
@@ -930,6 +929,8 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   (async function(){
     try{
       await F.ready();
+      try{ if(window.GeccDB && window.GeccDB.enabled){ var me = await window.GeccDB.ready; me = window.GeccDB.me || me;
+        if(me && !me.noProfile && !me.readonly){ $('ex-asof').textContent = ''; $('ex-round').style.display = 'none'; $('ex-print').style.display = 'none'; $('ex-root').innerHTML = '<div class="ex-card ex-empty"><b>หน้านี้สำหรับบัญชีผู้บริหารเท่านั้น</b><br>ตั้งบัญชีเป็น "ผู้บริหาร (ดูอย่างเดียว)" ได้ที่หน้าผู้ใช้งาน</div>'; return; } } }catch(e){}
       ROUNDS = await F.listRounds(); SUBS = await F.listSubs(); STS = F.stations();
       var ok = {}; STS.forEach(function(x){ ok[x[0]] = 1; }); SUBS = SUBS.filter(function(s){ return ok[s.code]; });
       try{ ACTS = (await F.listActions({})).filter(function(a){ return ok[a.code]; }); }catch(e){ ACTS = []; }
@@ -1419,6 +1420,29 @@ document.addEventListener('keydown', function(e){
     box.appendChild(el);
     try{ console.error('[GECC]', title, e); }catch(x){}
   };
+})();
+</script>
+<script>
+/* GECC_EXEC_LINK: เมนู "ภาพรวมผู้บริหาร" แสดงเฉพาะบัญชีผู้บริหาร (ดูอย่างเดียว) — ไม่แก้พฤติกรรมของเมนูเดิม */
+(function(){
+  function add(){
+    var here = /gecc-executive\.html/.test(location.pathname);
+    var bar = document.querySelector('.topbar .nav-tabs');
+    if(bar && !bar.querySelector('a[href="gecc-executive.html"]')){
+      var a = document.createElement('a'); a.className = 'nav-tab' + (here ? ' active' : ''); a.href = 'gecc-executive.html'; a.textContent = 'ภาพรวมผู้บริหาร';
+      var rep = bar.querySelector('a[href="gecc-report.html"]');
+      if(rep && rep.parentNode) rep.parentNode.insertBefore(a, rep); else bar.appendChild(a);
+    }
+    var qn = document.querySelector('#qn-panel');
+    if(qn && !qn.querySelector('a[href="gecc-executive.html"]')){
+      var q = document.createElement('a'); q.className = 'qn-link' + (here ? ' active' : ''); q.href = 'gecc-executive.html'; q.textContent = '🧭 ภาพรวมผู้บริหาร';
+      var qd = qn.querySelector('a[href="gecc-dashboard.html"]');
+      if(qd && qd.parentNode) qd.parentNode.insertBefore(q, qd.nextSibling); else qn.appendChild(q);
+    }
+  }
+  function run(){ var me = window.GeccDB && window.GeccDB.me; if(me && me.readonly) add(); }
+  window.__geccExecLink = run;
+  try{ if(window.GeccDB && window.GeccDB.ready) window.GeccDB.ready.then(run, function(){}); }catch(e){}
 })();
 </script>
 <!--GECC_NAV_END-->

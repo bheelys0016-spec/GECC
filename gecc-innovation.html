@@ -2206,6 +2206,29 @@ async function pickStation(code){
   };
 })();
 </script>
+<script>
+/* GECC_EXEC_LINK: เมนู "ภาพรวมผู้บริหาร" แสดงเฉพาะบัญชีผู้บริหาร (ดูอย่างเดียว) — ไม่แก้พฤติกรรมของเมนูเดิม */
+(function(){
+  function add(){
+    var here = /gecc-executive\.html/.test(location.pathname);
+    var bar = document.querySelector('.topbar .nav-tabs');
+    if(bar && !bar.querySelector('a[href="gecc-executive.html"]')){
+      var a = document.createElement('a'); a.className = 'nav-tab' + (here ? ' active' : ''); a.href = 'gecc-executive.html'; a.textContent = 'ภาพรวมผู้บริหาร';
+      var rep = bar.querySelector('a[href="gecc-report.html"]');
+      if(rep && rep.parentNode) rep.parentNode.insertBefore(a, rep); else bar.appendChild(a);
+    }
+    var qn = document.querySelector('#qn-panel');
+    if(qn && !qn.querySelector('a[href="gecc-executive.html"]')){
+      var q = document.createElement('a'); q.className = 'qn-link' + (here ? ' active' : ''); q.href = 'gecc-executive.html'; q.textContent = '🧭 ภาพรวมผู้บริหาร';
+      var qd = qn.querySelector('a[href="gecc-dashboard.html"]');
+      if(qd && qd.parentNode) qd.parentNode.insertBefore(q, qd.nextSibling); else qn.appendChild(q);
+    }
+  }
+  function run(){ var me = window.GeccDB && window.GeccDB.me; if(me && me.readonly) add(); }
+  window.__geccExecLink = run;
+  try{ if(window.GeccDB && window.GeccDB.ready) window.GeccDB.ready.then(run, function(){}); }catch(e){}
+})();
+</script>
 <!--GECC_NAV_END-->
 <!--GECC_CHAT_START-->
 <script>

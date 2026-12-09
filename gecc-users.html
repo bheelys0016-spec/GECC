@@ -1610,7 +1610,8 @@ var PAGE = 10;
 var ACCTS = [], PW = {}, showPw = false, exporting = false, roleF = 'all', q = '', pg = 0, lastCreds = null, bulkBusy = false;
 var LINE_NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
 var lineF = 'all';
-function RO(){ return !!(window.GeccScope && GeccScope.scoped()); }     // เจ้าหน้าที่เฉพาะสายจัดการบัญชีไม่ได้ (ดูอย่างเดียว)
+function isExec(){ return !!(window.GeccDB && GeccDB.me && GeccDB.me.readonly); }
+function RO(){ return isExec() || !!(window.GeccScope && GeccScope.scoped()); }     // เจ้าหน้าที่เฉพาะสายจัดการบัญชีไม่ได้ (ดูอย่างเดียว)
 function lineBadges(a){
   if(a.role !== 'officer') return '';
   var L = window.GeccScope ? GeccScope.clean(a.lines) : null;
@@ -1770,7 +1771,8 @@ function render(){
   var miss = missing();
   var h = '<div class="ac-head"><div><h1>บัญชีผู้ใช้ของแต่ละสถานี</h1><p>บัญชีจริงในฐานข้อมูลกลาง · นายสถานีเห็นและแก้ไขได้เฉพาะสถานีของตัวเอง · เจ้าหน้าที่เลือกได้ว่าดูแลทุกสายหรือเฉพาะบางสาย</p></div>' +
     (RO() ? '' : '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ac-btn" id="ac-xl" onclick="ac.excel()">⬇ สร้างไฟล์ Excel</button><button class="ac-btn light" onclick="ac.toggleForm()">+ เพิ่มบัญชี</button></div>') + '</div>';
-  if(RO()) h += '<div class="ac-msg info">คุณเป็นเจ้าหน้าที่ที่ดูแล <b>' + esc(GeccScope.label()) + '</b> — เห็นเฉพาะบัญชีนายสถานีในสายนี้ · การสร้าง/รีเซ็ต/ลบบัญชีทำได้เฉพาะเจ้าหน้าที่ที่ดูแลทุกสาย</div>';
+  if(isExec()) h += '<div class="ac-msg info">บัญชีนี้เป็นผู้บริหาร (ดูอย่างเดียว) — ดูรายชื่อบัญชีได้ แต่สร้าง/รีเซ็ต/ลบ/ตั้งสิทธิ์บัญชีไม่ได้</div>';
+  else if(RO()) h += '<div class="ac-msg info">คุณเป็นเจ้าหน้าที่ที่ดูแล <b>' + esc(GeccScope.label()) + '</b> — เห็นเฉพาะบัญชีนายสถานีในสายนี้ · การสร้าง/รีเซ็ต/ลบบัญชีทำได้เฉพาะเจ้าหน้าที่ที่ดูแลทุกสาย</div>';
   h += '<div class="ac-kpis"><div class="ac-kpi"><div class="l">บัญชีทั้งหมด</div><div class="v">' + ACCTS.length + '</div></div>' +
     '<div class="ac-kpi"><div class="l">บัญชีนายสถานี</div><div class="v">' + staffN + '</div></div>' +
     '<div class="ac-kpi"><div class="l">สถานีที่มีบัญชีแล้ว</div><div class="v">' + covered + ' <small style="font-size:13px;color:var(--text-dim)">/ ' + ST_LIST.length + '</small></div></div>' +
@@ -2239,9 +2241,6 @@ window.ac = {
     else if(/เปลี่ยนสถานะ/.test(t)) h = 'ยังไม่ได้เปลี่ยนสถานะ ลองอีกครั้ง';
     else h = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
     if(/row-level|policy|permission|forbidden|403|not allowed|denied/i.test(d)) h += ' · บัญชีนี้อาจไม่มีสิทธิ์ทำรายการนี้';
-    else if(/could not find the function|schema cache|PGRST202|admin_set_readonly|column .*readonly/i.test(d)) h += ' · ฐานข้อมูลยังไม่มีฟังก์ชันตั้งผู้บริหาร ให้รันไฟล์ SQL "ตั้งค่าบทบาทผู้บริหาร.sql" ใน Supabase (SQL Editor) หนึ่งครั้ง';
-    else if(/เฉพาะเจ้าหน้าที่ที่ดูแลทุกสาย/.test(d)) h += ' · ต้องเข้าสู่ระบบด้วยเจ้าหน้าที่ที่ดูแลทุกสาย (ไม่ใช่บัญชีผู้บริหารหรือเจ้าหน้าที่เฉพาะสาย)';
-    else if(/ไม่สามารถเปลี่ยนสิทธิ์ของบัญชีตัวเอง/.test(d)) h += ' · ตั้งสิทธิ์ของบัญชีที่ล็อกอินอยู่เองไม่ได้ ให้ใช้บัญชีเจ้าหน้าที่อื่น';
     else if(/fetch|network|timeout|offline|load failed/i.test(d)) h += ' · ดูเหมือนการเชื่อมต่ออินเทอร์เน็ตมีปัญหา';
     return h;
   }
@@ -2262,6 +2261,29 @@ window.ac = {
     box.appendChild(el);
     try{ console.error('[GECC]', title, e); }catch(x){}
   };
+})();
+</script>
+<script>
+/* GECC_EXEC_LINK: เมนู "ภาพรวมผู้บริหาร" แสดงเฉพาะบัญชีผู้บริหาร (ดูอย่างเดียว) — ไม่แก้พฤติกรรมของเมนูเดิม */
+(function(){
+  function add(){
+    var here = /gecc-executive\.html/.test(location.pathname);
+    var bar = document.querySelector('.topbar .nav-tabs');
+    if(bar && !bar.querySelector('a[href="gecc-executive.html"]')){
+      var a = document.createElement('a'); a.className = 'nav-tab' + (here ? ' active' : ''); a.href = 'gecc-executive.html'; a.textContent = 'ภาพรวมผู้บริหาร';
+      var rep = bar.querySelector('a[href="gecc-report.html"]');
+      if(rep && rep.parentNode) rep.parentNode.insertBefore(a, rep); else bar.appendChild(a);
+    }
+    var qn = document.querySelector('#qn-panel');
+    if(qn && !qn.querySelector('a[href="gecc-executive.html"]')){
+      var q = document.createElement('a'); q.className = 'qn-link' + (here ? ' active' : ''); q.href = 'gecc-executive.html'; q.textContent = '🧭 ภาพรวมผู้บริหาร';
+      var qd = qn.querySelector('a[href="gecc-dashboard.html"]');
+      if(qd && qd.parentNode) qd.parentNode.insertBefore(q, qd.nextSibling); else qn.appendChild(q);
+    }
+  }
+  function run(){ var me = window.GeccDB && window.GeccDB.me; if(me && me.readonly) add(); }
+  window.__geccExecLink = run;
+  try{ if(window.GeccDB && window.GeccDB.ready) window.GeccDB.ready.then(run, function(){}); }catch(e){}
 })();
 </script>
 <!--GECC_NAV_END-->
