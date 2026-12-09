@@ -196,6 +196,14 @@
   .mc-emo{ position:absolute; font-size:22px; pointer-events:none; animation:mc-float 1.5s ease-out forwards; z-index:4; }
   @keyframes mc-float{ 0%{ opacity:0; transform:translateY(8px) scale(.6); } 20%{ opacity:1; } 100%{ opacity:0; transform:translateY(-46px) scale(1.15); } }
   @media (max-width:560px){ .mascot-stage{ height:250px; } }
+  /* ขบวนรถไฟวิ่งผ่านฉากหลังเป็นระยะ */
+  .mc-trainwrap{ position:absolute; left:0; right:0; bottom:0; height:60px; overflow:hidden; z-index:0; pointer-events:none; }
+  .mc-train{ position:absolute; left:0; bottom:22px; display:flex; gap:3px; opacity:.38; pointer-events:none; transform:translateX(-340px); animation:mc-train 26s linear 5s infinite; }
+  .mc-train i{ display:block; width:74px; height:30px; border-radius:7px 7px 3px 3px; background:#2C4472;
+    background-image:repeating-linear-gradient(90deg, transparent 0 8px, #6E92CC 8px 16px, transparent 16px 22px); background-size:100% 9px; background-repeat:no-repeat; background-position:0 7px; }
+  .mc-train i:first-child{ border-radius:16px 7px 3px 3px; width:84px; background-color:#3A5A93; }
+  @keyframes mc-train{ 0%{ transform:translateX(-340px); } 45%,100%{ transform:translateX(700px); } }
+  @media (prefers-reduced-motion:reduce){ .mc-train{ display:none; } }
   @media (prefers-reduced-motion:reduce){ .mc.idle .mc-in, .mc.walk .mc-in, .mc.walk .leg{ animation:none !important; } }
 
   /* ===== RIGHT: login panel ===== */
@@ -1014,7 +1022,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       </div>
     </div>
 
-    <div class="mascot-stage" id="mascot-stage" aria-hidden="true"><div class="mascot-ground"></div></div>
+    <div class="mascot-stage" id="mascot-stage" aria-hidden="true"><div class="mascot-ground"></div><div class="mc-trainwrap"><div class="mc-train"><i></i><i></i><i></i><i></i></div></div></div>
 
     <div class="scene-foot">
       <span><strong>444</strong> สถานีในระบบ</span>
@@ -1278,7 +1286,7 @@ function geccGo(url){
     M.forEach(function(m){ m.W = m.c.w * k; m.el.style.width = m.W + 'px'; });
   }
   measure(); window.addEventListener('resize', measure);
-  function range(m){ var lo = m.c.pace[0] * (sw - m.W), hi = m.c.pace[1] * (sw - m.W); return [lo, Math.max(lo + 1, hi)]; }
+  function range(m){ var P = m.c.pace; var lo = P[0] * (sw - m.W), hi = P[1] * (sw - m.W); if(sw < 440){ var wa = M[0].W, wb = M[1].W, slack = Math.max(0, sw - wa - wb), cut = slack / 2; if(m.c.id === 'a'){ lo = 0; hi = cut; } else { lo = cut + wa; hi = sw - wb; } } return [lo, Math.max(lo + 1, hi)]; }
   M.forEach(function(m, i){ var r = range(m); m.x = r[0] + (r[1] - r[0]) * (i ? .8 : .15); m.target = m.x; m.wait = 1 + i * .8; });
   function say(m, text, ms){
     m.bub.textContent = text; m.bub.classList.add('show'); clearTimeout(m._bt); m._bt = setTimeout(function(){ m.bub.classList.remove('show'); }, ms || 2400);
@@ -1301,8 +1309,9 @@ function geccGo(url){
     });
   });
   // ทักทายตอนเปิดหน้า
-  setTimeout(function(){ say(M[0], M[0].c.lines[0], 2600); hold(M[0], 'joy', 1500, '✨'); }, 700);
-  setTimeout(function(){ say(M[1], M[1].c.lines[0], 2600); hold(M[1], 'joy', 1500, '✨'); hop(M[1]); }, 1500);
+  var _h = new Date().getHours(), _tod = _h < 11 ? 'สวัสดีตอนเช้า' : _h < 16 ? 'สวัสดีตอนบ่าย' : _h < 19 ? 'สวัสดีตอนเย็น' : 'สวัสดีตอนค่ำ';
+  setTimeout(function(){ say(M[0], _tod + 'ค่ะ ' + (_h < 11 ? '☀️' : _h < 16 ? '🌤️' : _h < 19 ? '🌇' : '🌙'), 2300); hold(M[0], 'joy', 1500, '✨'); }, 700);
+  setTimeout(function(){ say(M[1], 'ยินดีต้อนรับครับ 🙏', 2300); hold(M[1], 'joy', 1500, '✨'); hop(M[1]); }, 3300);
   // ตอบสนองต่อการกรอกรหัสผ่าน / รหัสผิด
   var pw = document.getElementById('input-password');
   var shy = false;
@@ -1310,6 +1319,21 @@ function geccGo(url){
     pw.addEventListener('focus', function(){ shy = true; M.forEach(function(m, i){ m.over = 'shy'; m.overT = 1e9; setE(m, 'shy'); if(!i) say(m, m.c.shy, 2200); else setTimeout(function(){ say(m, m.c.shy, 2200); }, 350); }); });
     pw.addEventListener('blur', function(){ shy = false; M.forEach(function(m){ m.over = null; m.overT = 0; setE(m, 'default'); }); });
   }
+  // ตอบสนองการกรอกรหัสสถานี / ติ๊กจดจำ
+  var pri = document.getElementById('input-primary'), rem = document.getElementById('remember'), priT;
+  if(pri){
+    pri.addEventListener('focus', function(){ if(shy) return; hold(M[0], 'joy', 1200, '✨'); say(M[0], currentRole === 'staff' ? 'ใส่รหัสสถานีได้เลยค่ะ 🚉' : 'กรอกเลขบัตรเจ้าหน้าที่ได้เลยค่ะ 🪪', 2200); });
+    pri.addEventListener('input', function(){
+      clearTimeout(priT);
+      priT = setTimeout(function(){
+        var v = pri.value.trim();
+        if(currentRole === 'staff' && /^[A-Za-z]{3}-?\d{1,4}$/.test(v)){ hold(M[1], 'joy', 1400, '✅'); hop(M[1]); say(M[1], 'รูปแบบรหัสถูกต้องครับ ✅', 2000); }
+      }, 700);
+    });
+  }
+  if(rem){ rem.addEventListener('change', function(){ if(!rem.checked) return; hold(M[0], 'wink', 1300, '✨'); say(M[0], 'จดจำให้แล้วค่ะ 📌', 2000); }); }
+  var TABL = [['ดูแลสถานีของคุณได้เลยค่ะ 🚉', 0], ['ตรวจภาพรวมทั้งระบบครับ 📊', 1]];
+  [].forEach.call(document.querySelectorAll('.role-tab'), function(t, i){ t.addEventListener('click', function(){ var x = TABL[i]; if(!x) return; var m = M[x[1]]; hop(m); hold(m, 'wink', 1400, '✨'); say(m, x[0], 2300); }); });
   window.mascotReact = function(kind){
     M.forEach(function(m, i){
       if(kind === 'oops'){ hold(m, 'surprised', 1900, '❗'); say(m, m.c.oops, 2600); hop(m); }
