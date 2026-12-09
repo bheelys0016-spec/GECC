@@ -2004,6 +2004,9 @@ window.ac = {
   .topbar #gecc-db-pop{ right:-40px; width:min(290px, calc(100vw - 24px)) !important; }
   .page{ padding-bottom:120px !important; }
 }
+/* GECC_QN_SCROLL: เมนูลอยมุมซ้ายล่างยาวเกินจอ → ให้เลื่อนได้ */
+.qn-panel{ max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+@media (max-width:700px){ .qn-link{ padding:12px 12px; font-size:14px; } .qn-panel{ width:min(240px, calc(100vw - 32px)); } }
 /* GECC_MOBILE_TAP: จอมือถือ — ขนาดปุ่ม/ช่องกรอกให้พอดีนิ้ว (ไม่แตะสี/ธีม) */
 @media (max-width:700px){
   .topbar .nav-tab,.topbar .nav-gbtn{ min-height:40px; display:inline-flex; align-items:center; }
