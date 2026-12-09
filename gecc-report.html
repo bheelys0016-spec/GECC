@@ -2230,6 +2230,72 @@ document.addEventListener('keydown', function(e){
   }
 });
 </script>
+<!--GECC_NAV_START-->
+<style>
+/* ===== เมนูบนแบบจัดกลุ่ม (ไม่ตัดบรรทัดคำไทย) ===== */
+.topbar .nav-tabs{ flex:1; min-width:0; justify-content:center; align-items:center; gap:20px; flex-wrap:nowrap; }
+.topbar .nav-tab{ white-space:nowrap; word-break:keep-all; }
+.nav-grp{ position:relative; display:flex; align-items:center; }
+.nav-gbtn{ background:none; border:none; font:inherit; font-size:13.5px; color:var(--teal-grey); padding:0 0 4px; cursor:pointer; position:relative; white-space:nowrap; }
+.nav-gbtn::after{ content:'▾'; font-size:10px; margin-left:5px; opacity:.8; }
+.nav-gbtn:hover,.nav-grp.open .nav-gbtn{ color:var(--cream); }
+.nav-gbtn.active{ color:var(--cream); border-bottom:2px solid var(--amber); text-shadow:0 0 14px rgba(255,176,32,.45); }
+.nav-menu{ display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:12px; min-width:170px; padding:8px; border-radius:12px; background:#171A33; border:1px solid rgba(255,255,255,.12); box-shadow:0 14px 34px rgba(0,0,0,.4); z-index:500; flex-direction:column; gap:2px; }
+.nav-grp.open .nav-menu{ display:flex; }
+.nav-menu::before{ content:''; position:absolute; left:0; right:0; top:-14px; height:14px; }
+.nav-menu .nav-tab{ display:block; padding:9px 12px; border-radius:8px; border-bottom:none !important; text-shadow:none !important; }
+.nav-menu .nav-tab:hover{ background:rgba(255,255,255,.08); color:var(--cream); }
+.nav-menu .nav-tab.active{ background:rgba(255,176,32,.14); color:var(--cream); }
+@media (hover:hover) and (min-width:1001px){ .nav-grp:hover .nav-menu{ display:flex; } }
+@media (max-width:1480px){ .topbar .user-chip .who{ display:none; } .topbar .brand-label{ display:none; } }
+@media (max-width:1150px){ .topbar .nav-tabs{ gap:11px; } .topbar .nav-tab,.nav-gbtn{ font-size:12.5px; } .topbar{ padding-left:22px; padding-right:22px; } }
+@media (max-width:1000px){
+  .topbar{ flex-wrap:wrap; } .topbar .nav-tabs{ order:3; width:100%; overflow-x:auto; flex:none; }
+  .nav-grp{ display:contents; } .nav-gbtn{ display:none; }
+  .nav-menu{ display:contents; } .nav-menu::before{ display:none; }
+  .nav-menu .nav-tab{ padding:0 0 4px; border-radius:0; } .nav-menu .nav-tab.active{ background:none; border-bottom:2px solid var(--amber) !important; }
+  .topbar .nav-tabs{ justify-content:flex-start; flex:none; }
+}
+@media print{ .nav-menu{ display:none !important; } }
+</style>
+<script>
+(function(){
+  var bar = document.querySelector('.topbar .nav-tabs'); if(!bar || bar.getAttribute('data-grouped')) return; bar.setAttribute('data-grouped', '1');
+  var GROUPS = [
+    { label:'รายงานและแผน', pos:'gecc-notifications.html', hrefs:['gecc-report.html','gecc-innovation.html','gecc-calendar.html','gecc-plan.html'] },
+    { label:'ผู้ดูแลระบบ', pos:'gecc-guide.html', hrefs:['gecc-users.html','gecc-forecast.html','gecc-activity-log.html'] }
+  ];
+  var all = [].slice.call(bar.querySelectorAll('a.nav-tab')), byHref = {};
+  all.forEach(function(a){ byHref[(a.getAttribute('href') || '').split('?')[0]] = a; });
+  var made = [];
+  GROUPS.forEach(function(g){
+    var items = g.hrefs.map(function(h){ return byHref[h]; }).filter(Boolean); if(items.length < 2) return;
+    var wrap = document.createElement('div'); wrap.className = 'nav-grp';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'nav-gbtn'; btn.textContent = g.label; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+    var menu = document.createElement('div'); menu.className = 'nav-menu'; menu.setAttribute('role', 'menu');
+    wrap.appendChild(btn); wrap.appendChild(menu);
+    bar.insertBefore(wrap, items[0]); items.forEach(function(a){ menu.appendChild(a); });
+    made.push({ wrap:wrap, btn:btn, menu:menu, items:items, pos:g.pos });
+    btn.addEventListener('click', function(e){ e.stopPropagation(); var o = !wrap.classList.contains('open'); closeAll(); if(o){ wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); } });
+  });
+  // วางกลุ่มตามลำดับที่ต้องการ: กลุ่ม 1 ก่อนแจ้งเตือน, กลุ่ม 2 ก่อนคู่มือ (ถ้ามี)
+  made.forEach(function(m){ var ref = byHref[m.pos]; if(ref && ref.parentNode === bar) bar.insertBefore(m.wrap, ref); });
+  function closeAll(){ made.forEach(function(m){ m.wrap.classList.remove('open'); m.btn.setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
+  function sync(){
+    made.forEach(function(m){
+      var act = m.items.some(function(a){ return a.classList.contains('active'); });
+      m.btn.classList.toggle('active', act);
+      var allR = m.items.every(function(a){ return a.classList.contains('nav-restricted'); });
+      m.wrap.style.display = allR ? 'none' : '';
+    });
+  }
+  sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
+  try{ new MutationObserver(sync).observe(bar, { attributes:true, subtree:true, attributeFilter:['class'] }); }catch(e){}
+})();
+</script>
+<!--GECC_NAV_END-->
 <!--GECC_CHAT_START-->
 <script>
 /* ===================== GECC chat (Messenger-style) ===================== */
