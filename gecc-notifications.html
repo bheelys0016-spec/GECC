@@ -728,6 +728,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <button class="filter-btn active" data-f="all" onclick="setFilter('all',this)">ทั้งหมด</button>
     <button class="filter-btn" data-f="urgent" onclick="setFilter('urgent',this)">ด่วน</button>
     <button class="filter-btn" data-f="audit" onclick="setFilter('audit',this)">ตรวจประเมิน</button>
+    <button class="filter-btn" data-f="appt" onclick="setFilter('appt',this)">📅 นัดหมาย</button>
     <button class="filter-btn" data-f="feedback" onclick="setFilter('feedback',this)">ข้อร้องเรียน</button>
     <button class="filter-btn" data-f="system" onclick="setFilter('system',this)">ระบบ</button>
     <button class="filter-btn" data-f="stale" onclick="setFilter('stale',this)">ไม่อัปเดต 1 เดือน</button>
@@ -830,7 +831,7 @@ function markAllRead(){
 function updateBadges(){
   const read = getReadIds();
   const unread = allNotifs().filter(n => read.indexOf(n.id) === -1).length;
-  try{ localStorage.setItem('gecc-notif-unread', String(unread)); }catch(e){}
+  try{ localStorage.setItem('gecc-notif-unread', String(unread)); localStorage.setItem('gecc-notif-unread-other', String(allNotifs().filter(n => n.cat !== 'appt' && read.indexOf(n.id) === -1).length)); }catch(e){}
   document.querySelectorAll('.notif-badge').forEach(b => {
     if(unread > 0){ b.textContent = unread; b.style.display = 'inline-flex'; }
     else{ b.style.display = 'none'; }
@@ -844,7 +845,7 @@ function setFilter(f, btn){
   render();
 }
 
-const FILTER_LABELS = { all:'ทั้งหมด', urgent:'ด่วน', audit:'ตรวจประเมิน', feedback:'ข้อร้องเรียน', system:'ระบบ', stale:'ไม่อัปเดต 1 เดือน' };
+const FILTER_LABELS = { all:'ทั้งหมด', urgent:'ด่วน', audit:'ตรวจประเมิน', appt:'📅 นัดหมาย', feedback:'ข้อร้องเรียน', system:'ระบบ', stale:'ไม่อัปเดต 1 เดือน' };
 function matchF(n, f){ return f === 'all' || n.type === f || n.cat === f; }
 function updateChips(){
   const read = getReadIds();
@@ -1099,7 +1100,7 @@ async function fetchAppts(){
   if(dbOn()){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
   else arr = readLS('gecc-appointments') || [];
   return arr.map(function(r){ return { id:r.id, title:r.title || '', kind:r.kind, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10),
-    scope:r.scope || 'stations', codes:r.station_codes || r.codes || [], label:r.target_label || r.label || '' }; }).filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
+    scope:r.scope || 'stations', codes:r.station_codes || r.codes || [], label:r.target_label || r.label || '', at:String(r.start_time || '').slice(0, 5) }; }).filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
 }
 async function fetchRatings(){
   var since = Date.now() - 30 * 86400000;
@@ -1133,15 +1134,15 @@ async function buildMore(){
   try{
     var ap = (await fetchAppts()).filter(function(a){
       if(a.end < today) return false;
-      if(dayDiff(a.start, today) > 14) return false;
+      if(dayDiff(a.start, today) > 7) return false;
       if(staff){ return a.scope === 'all' || a.codes.indexOf(ownCode()) > -1; }
       if(a.scope === 'all') return true;
       return !a.codes.length || a.codes.some(function(c){ return inScope(c); });
-    }).sort(function(a, b){ return a.start < b.start ? -1 : 1; }).slice(0, 6);
+    }).sort(function(a, b){ return a.start < b.start ? -1 : 1; }).slice(0, 15);
     ap.forEach(function(a){
-      var d = dayDiff(a.start, today), when = d <= 0 ? 'กำลังดำเนินการ/วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน';
-      out.push({ id:'appt:' + a.id + ':' + a.start, type:d <= 3 ? 'urgent' : 'audit', cat:'audit', icon:KIND_IC[a.kind] || '📅', title:(KIND_TH[a.kind] || 'นัดหมาย') + ': ' + (a.title || 'ไม่ระบุชื่อ') + ' (' + when + ')',
-        desc:'วันที่ ' + thDate(new Date(a.start + 'T00:00:00')) + (a.end !== a.start ? ' – ' + thDate(new Date(a.end + 'T00:00:00')) : '') + (a.label ? ' · ' + a.label : a.scope === 'all' ? ' · ทุกสถานี' : ''), time:stamp, link:'gecc-calendar.html', linkLabel:'เปิดปฏิทิน →' });
+      var d = dayDiff(a.start, today), when = d < 0 ? 'กำลังดำเนินการ' : d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน', stage = d <= 0 ? 't' : d === 1 ? 'n' : d <= 3 ? 'w' : 'f';
+      out.push({ id:'appt:' + a.id + ':' + a.start + ':' + stage, type:d <= 1 ? 'urgent' : 'audit', cat:'appt', icon:KIND_IC[a.kind] || '📅', title:(KIND_TH[a.kind] || 'นัดหมาย') + ': ' + (a.title || 'ไม่ระบุชื่อ') + ' (' + when + ')',
+        desc:'วันที่ ' + thDate(new Date(a.start + 'T00:00:00')) + (a.end !== a.start ? ' – ' + thDate(new Date(a.end + 'T00:00:00')) : '') + (a.at ? ' · เวลา ' + a.at + ' น.' : '') + (a.label ? ' · ' + a.label : a.scope === 'all' ? ' · ทุกสถานี' : ''), time:when, link:'gecc-calendar.html', linkLabel:'เปิดปฏิทิน →' });
     });
   }catch(e){}
   // --- ความพึงพอใจ ---
@@ -1257,6 +1258,43 @@ setInterval(function(){ if(!document.hidden && window.GeccDB && window.GeccDB.en
     return true;
   }
   var n = 0, t = setInterval(function(){ if(dock() || ++n > 40) clearInterval(t); }, 150);
+})();
+
+/* ===== ตัวเลขแจ้งเตือนนัดหมาย (ทุกหน้า) ===== */
+(function(){
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function diff(a, b){ var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) / 86400000); }
+  var staff = ls('gecc-role') === 'staff', own = (ls('gecc-station-code') || 'BKK-004').toUpperCase(); own = LEG[own] || own;
+  function inScope(c){ if(staff) return c === own; return !window.GeccScope || window.GeccScope.allows(c); }
+  async function load(){
+    var arr;
+    try{
+      if(window.GeccDB && window.GeccDB.enabled){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
+      else arr = JSON.parse(ls('gecc-appointments') || '[]');
+    }catch(e){ arr = []; }
+    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [] }; })
+      .filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
+  }
+  async function refresh(){
+    var today = ymd(new Date()), arr = await load(), read = []; try{ read = JSON.parse(ls('gecc-notif-read') || '[]'); }catch(e){}
+    var n = 0;
+    arr.forEach(function(a){
+      if(a.end < today) return; var d = diff(a.start, today); if(d > 7) return;
+      var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
+      if(!ok) return;
+      var stage = d <= 0 ? 't' : d === 1 ? 'n' : d <= 3 ? 'w' : 'f';
+      if(read.indexOf('appt:' + a.id + ':' + a.start + ':' + stage) === -1) n++;
+    });
+    var other = parseInt(ls('gecc-notif-unread-other') || '0', 10) || 0, total = other + n;
+    try{ localStorage.setItem('gecc-appt-unread', String(n)); }catch(e){}
+    document.querySelectorAll('.notif-badge').forEach(function(b){ if(total > 0){ b.textContent = total; b.style.display = 'inline-flex'; b.title = n ? 'มีนัดหมายใกล้ถึง ' + n + ' รายการ' : ''; } else b.style.display = 'none'; });
+  }
+  if(/gecc-notifications\.html$/.test(location.pathname)) return;   // หน้าแจ้งเตือนคำนวณเองอยู่แล้ว
+  setTimeout(refresh, 700); setInterval(refresh, 300000);
+  window.addEventListener('storage', function(e){ if(e.key === 'gecc-notif-read' || e.key === 'gecc-appointments') refresh(); });
 })();
 </script>
 <!--GECC_NAV_END-->

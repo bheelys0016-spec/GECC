@@ -1975,6 +1975,43 @@ async function pickStation(code){
   }
   var n = 0, t = setInterval(function(){ if(dock() || ++n > 40) clearInterval(t); }, 150);
 })();
+
+/* ===== ตัวเลขแจ้งเตือนนัดหมาย (ทุกหน้า) ===== */
+(function(){
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function diff(a, b){ var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) / 86400000); }
+  var staff = ls('gecc-role') === 'staff', own = (ls('gecc-station-code') || 'BKK-004').toUpperCase(); own = LEG[own] || own;
+  function inScope(c){ if(staff) return c === own; return !window.GeccScope || window.GeccScope.allows(c); }
+  async function load(){
+    var arr;
+    try{
+      if(window.GeccDB && window.GeccDB.enabled){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
+      else arr = JSON.parse(ls('gecc-appointments') || '[]');
+    }catch(e){ arr = []; }
+    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [] }; })
+      .filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
+  }
+  async function refresh(){
+    var today = ymd(new Date()), arr = await load(), read = []; try{ read = JSON.parse(ls('gecc-notif-read') || '[]'); }catch(e){}
+    var n = 0;
+    arr.forEach(function(a){
+      if(a.end < today) return; var d = diff(a.start, today); if(d > 7) return;
+      var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
+      if(!ok) return;
+      var stage = d <= 0 ? 't' : d === 1 ? 'n' : d <= 3 ? 'w' : 'f';
+      if(read.indexOf('appt:' + a.id + ':' + a.start + ':' + stage) === -1) n++;
+    });
+    var other = parseInt(ls('gecc-notif-unread-other') || '0', 10) || 0, total = other + n;
+    try{ localStorage.setItem('gecc-appt-unread', String(n)); }catch(e){}
+    document.querySelectorAll('.notif-badge').forEach(function(b){ if(total > 0){ b.textContent = total; b.style.display = 'inline-flex'; b.title = n ? 'มีนัดหมายใกล้ถึง ' + n + ' รายการ' : ''; } else b.style.display = 'none'; });
+  }
+  if(/gecc-notifications\.html$/.test(location.pathname)) return;   // หน้าแจ้งเตือนคำนวณเองอยู่แล้ว
+  setTimeout(refresh, 700); setInterval(refresh, 300000);
+  window.addEventListener('storage', function(e){ if(e.key === 'gecc-notif-read' || e.key === 'gecc-appointments') refresh(); });
+})();
 </script>
 <!--GECC_NAV_END-->
 <!--GECC_CHAT_START-->
