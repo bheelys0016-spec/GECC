@@ -941,3 +941,88 @@ as $$
 $$;
 revoke all on function public.stale_stations(int) from public, anon;
 grant execute on function public.stale_stations(int) to authenticated;
+
+-- ---------- 5.98) ระบบส่งผลประเมิน/ตรวจรับรอง · รอบและกำหนดส่ง · งานแก้ไข (รันซ้ำได้ ไม่กระทบข้อมูลเดิม) ----------
+-- รอบประเมิน: เจ้าหน้าที่สร้าง/แก้/ลบ, ทุกคนอ่านได้
+create table if not exists public.flow_rounds (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  due_date date not null,
+  note text,
+  closed boolean not null default false,
+  created_by_name text,
+  created_at timestamptz not null default now()
+);
+alter table public.flow_rounds enable row level security;
+drop policy if exists flow_rounds_select on public.flow_rounds;
+create policy flow_rounds_select on public.flow_rounds for select to authenticated using (true);
+drop policy if exists flow_rounds_write on public.flow_rounds;
+create policy flow_rounds_write on public.flow_rounds for all to authenticated
+  using (public.my_role() = 'officer') with check (public.my_role() = 'officer');
+
+-- การส่งผลประเมิน: 1 สถานี / 1 รอบ / 1 แถว
+create table if not exists public.flow_submissions (
+  id uuid primary key default gen_random_uuid(),
+  round_id uuid not null references public.flow_rounds(id) on delete cascade,
+  station_code text not null,
+  status text not null default 'submitted' check (status in ('submitted', 'approved', 'returned')),
+  score numeric,
+  level int,
+  passed boolean not null default false,
+  submitted_at timestamptz,
+  submitted_by_name text,
+  reviewed_at timestamptz,
+  reviewed_by_name text,
+  review_note text,
+  resubmits int not null default 0,
+  unique (round_id, station_code)
+);
+alter table public.flow_submissions enable row level security;
+drop policy if exists flow_sub_select on public.flow_submissions;
+create policy flow_sub_select on public.flow_submissions for select to authenticated
+  using (public.my_role() = 'officer' or station_code = public.my_station());
+-- นายสถานีส่ง/ส่งซ้ำได้เฉพาะสถานีตัวเอง และตั้งได้แค่สถานะ "submitted" (รับรอง/ส่งกลับ ทำได้เฉพาะเจ้าหน้าที่)
+drop policy if exists flow_sub_insert on public.flow_submissions;
+create policy flow_sub_insert on public.flow_submissions for insert to authenticated
+  with check (public.my_role() = 'officer' or (station_code = public.my_station() and status = 'submitted'));
+drop policy if exists flow_sub_update on public.flow_submissions;
+create policy flow_sub_update on public.flow_submissions for update to authenticated
+  using (public.my_role() = 'officer' or (station_code = public.my_station() and status in ('returned', 'submitted')))
+  with check (public.my_role() = 'officer' or (station_code = public.my_station() and status = 'submitted'));
+drop policy if exists flow_sub_delete on public.flow_submissions;
+create policy flow_sub_delete on public.flow_submissions for delete to authenticated
+  using (public.my_role() = 'officer');
+
+-- งานแก้ไขหลังตรวจ: เจ้าหน้าที่สร้าง, นายสถานีอัปเดตสถานะ/แนบรูปของสถานีตัวเอง
+create table if not exists public.flow_actions (
+  id uuid primary key default gen_random_uuid(),
+  station_code text not null,
+  round_id uuid references public.flow_rounds(id) on delete set null,
+  item_key text not null,
+  item_label text,
+  reason text,
+  owner text,
+  due_date date,
+  status text not null default 'open' check (status in ('open', 'doing', 'done', 'verified')),
+  photo text,
+  done_note text,
+  created_by_name text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  verified_at timestamptz
+);
+create index if not exists flow_actions_station_idx on public.flow_actions (station_code);
+alter table public.flow_actions enable row level security;
+drop policy if exists flow_act_select on public.flow_actions;
+create policy flow_act_select on public.flow_actions for select to authenticated
+  using (public.my_role() = 'officer' or station_code = public.my_station());
+drop policy if exists flow_act_insert on public.flow_actions;
+create policy flow_act_insert on public.flow_actions for insert to authenticated
+  with check (public.my_role() = 'officer');
+drop policy if exists flow_act_update on public.flow_actions;
+create policy flow_act_update on public.flow_actions for update to authenticated
+  using (public.my_role() = 'officer' or station_code = public.my_station())
+  with check (public.my_role() = 'officer' or (station_code = public.my_station() and status <> 'verified'));
+drop policy if exists flow_act_delete on public.flow_actions;
+create policy flow_act_delete on public.flow_actions for delete to authenticated
+  using (public.my_role() = 'officer');

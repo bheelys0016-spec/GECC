@@ -945,6 +945,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <a class="nav-tab" href="gecc-dashboard.html">ภาพรวมประเทศ</a>
     <a class="nav-tab" href="gecc-station.html">รายสถานี</a>
     <a class="nav-tab active" href="gecc-audit.html">ตรวจประเมิน</a>
+    <a class="nav-tab" href="gecc-review.html">ตรวจรับรอง</a>
     <a class="nav-tab" href="gecc-feedback.html">ข้อร้องเรียน</a>
     <a class="nav-tab" href="gecc-satisfaction.html">ความพึงพอใจ</a>
     <a class="nav-tab" href="gecc-report.html">รายงาน</a>
@@ -2149,6 +2150,7 @@ function runAudit(){
       <a class="qn-link" href="gecc-dashboard.html">📊 ภาพรวมประเทศ</a>
       <a class="qn-link" href="gecc-station.html">🚉 รายสถานี</a>
       <a class="qn-link active" href="gecc-audit.html">📋 ตรวจประเมิน</a>
+      <a class="qn-link" href="gecc-review.html">✅ ตรวจรับรอง</a>
       <a class="qn-link" href="gecc-feedback.html">💬 ข้อร้องเรียน</a>
       <a class="qn-link" href="gecc-satisfaction.html">⭐ ความพึงพอใจ</a>
       <a class="qn-link" href="gecc-report.html">🧾 รายงาน</a>
@@ -2207,6 +2209,7 @@ const SEARCH_PAGES = [
   { label:'ภาพรวมประเทศ', sub:'แดชบอร์ดสรุประดับประเทศ', href:'gecc-dashboard.html', icon:'📊', restricted:true },
   { label:'รายสถานี', sub:'ค้นหาและดูโปรไฟล์สถานี', href:'gecc-station.html', icon:'🚉', restricted:false },
   { label:'ตรวจประเมิน', sub:'เช็กลิสต์และหลักฐาน GECC', href:'gecc-audit.html', icon:'📋', restricted:false },
+  { label:'ตรวจรับรอง', sub:'ส่งผลประเมิน ตรวจรับรอง งานแก้ไข รายงานสรุป', href:'gecc-review.html', icon:'✅', restricted:false },
   { label:'ข้อร้องเรียน', sub:'รับเรื่องและติดตามสถานะ', href:'gecc-feedback.html', icon:'💬', restricted:false },
   { label:'ความพึงพอใจ', sub:'คะแนนประเมินและ QR Code ประจำสถานี', href:'gecc-satisfaction.html', icon:'⭐', restricted:false },
   { label:'รายงาน', sub:'สร้างรายงาน PDF อัตโนมัติ', href:'gecc-report.html', icon:'🧾', restricted:false },
@@ -2301,6 +2304,28 @@ document.addEventListener('keydown', function(e){
   }
 });
 </script>
+<!--GECC_FLOW_START-->
+<style>
+  .flow-bar{ max-width:1180px; margin:0 auto 14px; padding:12px 18px; border:1px solid var(--border); border-radius:14px; background:var(--surface); display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font-size:13.5px; }
+  .flow-bar[hidden]{ display:none; }
+  .flow-bar .fb-main{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .flow-bar .fb-due{ color:var(--text-dim); }
+  .flow-bar .fb-note{ flex:1 1 100%; background:var(--surface-alt); border-left:3px solid var(--amber); padding:8px 12px; border-radius:8px; }
+  .flow-bar .fb-act{ margin-left:auto; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .flow-bar .fb-pill{ font-size:12px; font-weight:600; padding:3px 11px; border-radius:20px; background:var(--divider); color:var(--text-dim); }
+  .flow-bar .fb-ok{ background:#D6F5E8; color:#0A6B49; } .flow-bar .fb-bad{ background:#FDE3E1; color:#A8261B; } .flow-bar .fb-warn{ background:#FFEFC7; color:#7A4E00; } .flow-bar .fb-info{ background:#DCE6FF; color:#1D3F9E; }
+  html[data-theme="dark"] .flow-bar .fb-ok{ background:#0F3A2B; color:#7BE0B6; } html[data-theme="dark"] .flow-bar .fb-bad{ background:#4A1B18; color:#FFA9A1; } html[data-theme="dark"] .flow-bar .fb-warn{ background:#4A3508; color:#FFD27A; } html[data-theme="dark"] .flow-bar .fb-info{ background:#1B2A5C; color:#A9C0FF; }
+  .flow-bar .fb-btn{ font-family:inherit; font-size:13.5px; font-weight:600; padding:9px 18px; border-radius:22px; border:1px solid var(--amber); background:var(--amber); color:var(--ink); cursor:pointer; min-height:40px; }
+  .flow-bar .fb-btn[disabled]{ opacity:.6; }
+  .flow-bar .fb-link{ color:var(--amber-dim); font-weight:600; text-decoration:none; }
+  .flow-bar .fb-hint{ color:var(--text-dim); }
+  @media print{ .flow-bar{ display:none !important; } }
+</style>
+<script src="gecc-flow.js"></script>
+<script>
+if(window.GeccFlow){ window.GeccFlow.mountAuditBar({ station:function(){ try{ return auditStation; }catch(e){ return null; } } }); }
+</script>
+<!--GECC_FLOW_END-->
 <!--GECC_NAV_START-->
 <style>
 /* ===== เมนูบนแบบจัดกลุ่ม (ไม่ตัดบรรทัดคำไทย) ===== */
@@ -2319,7 +2344,10 @@ document.addEventListener('keydown', function(e){
 .nav-menu .nav-tab.active{ background:rgba(255,176,32,.14); color:var(--cream); }
 @media (hover:hover) and (min-width:1001px){ .nav-grp:hover .nav-menu{ display:flex; } }
 @media (max-width:1480px){ .topbar .user-chip .who{ display:none; } .topbar .brand-label{ display:none; } }
+@media (max-width:1380px){ .topbar .nav-tabs{ gap:14px; } .topbar{ padding-left:28px; padding-right:28px; } }
+@media (max-width:1200px){ .topbar .nav-tabs{ gap:12px; } }
 @media (max-width:1150px){ .topbar .nav-tabs{ gap:11px; } .topbar .nav-tab,.nav-gbtn{ font-size:12.5px; } .topbar{ padding-left:22px; padding-right:22px; } }
+@media (min-width:1001px) and (max-width:1100px){ .topbar{ padding-left:14px; padding-right:14px; } .topbar .nav-tabs{ gap:7px; } .topbar .nav-tab,.nav-gbtn{ font-size:12px; } }
 @media (max-width:1000px){
   .topbar{ flex-wrap:wrap; } .topbar .nav-tabs{ order:3; width:100%; overflow-x:auto; flex:none; }
   .nav-grp{ display:contents; } .nav-gbtn{ display:none; }
@@ -2353,6 +2381,7 @@ document.addEventListener('keydown', function(e){
 (function(){
   var bar = document.querySelector('.topbar .nav-tabs'); if(!bar || bar.getAttribute('data-grouped')) return; bar.setAttribute('data-grouped', '1');
   var GROUPS = [
+    { label:'ตรวจประเมิน', pos:'gecc-feedback.html', hrefs:['gecc-audit.html','gecc-review.html'] },
     { label:'รายงานและแผน', pos:'gecc-notifications.html', hrefs:['gecc-report.html','gecc-innovation.html','gecc-calendar.html','gecc-plan.html'] },
     { label:'ผู้ดูแลระบบ', pos:'gecc-guide.html', hrefs:['gecc-users.html','gecc-forecast.html','gecc-activity-log.html'] }
   ];
@@ -2429,8 +2458,18 @@ document.addEventListener('keydown', function(e){
     document.querySelectorAll('.notif-badge').forEach(function(b){ if(total > 0){ b.textContent = total; b.style.display = 'inline-flex'; b.title = n ? 'มีนัดหมายใกล้ถึง ' + n + ' รายการ' : ''; } else b.style.display = 'none'; });
   }
   /* ===== ป๊อปอัปแจ้งนัดหมายตอนเข้าสู่ระบบ (ครั้งเดียวต่อการล็อกอิน) ===== */
+  /* ดึงข้อความเตือนจากโมดูล gecc-flow.js (ถ้ามีไฟล์) — ไม่มีไฟล์/ตารางยังไม่สร้าง = ข้ามเงียบๆ */
+  function flowN(){
+    return new Promise(function(res){
+      var done = false; function fin(v){ if(!done){ done = true; res(v || []); } }
+      setTimeout(function(){ fin([]); }, 6000);
+      function run(){ try{ window.GeccFlow.notices().then(fin, function(){ fin([]); }); }catch(e){ fin([]); } }
+      if(window.GeccFlow) return run();
+      var sc = document.createElement('script'); sc.src = 'gecc-flow.js'; sc.onload = run; sc.onerror = function(){ fin([]); }; document.head.appendChild(sc);
+    });
+  }
   async function greet(){
-    if(/gecc-(notifications|calendar|guide)\.html$/.test(location.pathname) || !ls('gecc-role')) return;
+    if(/gecc-(notifications|calendar|guide|review)\.html$/.test(location.pathname) || !ls('gecc-role')) return;
     try{ if(sessionStorage.getItem('gecc-appt-greeted') === '1') return; }catch(e){}
     var today = ymd(new Date()), arr = await load(), list = [];
     arr.forEach(function(a){
@@ -2439,7 +2478,9 @@ document.addEventListener('keydown', function(e){
       if(ok) list.push({ a:a, d:Math.max(d, 0) });
     });
     try{ sessionStorage.setItem('gecc-appt-greeted', '1'); }catch(e){}
-    if(!list.length) return;
+    var fl = [];
+    try{ fl = await flowN(); }catch(e){ fl = []; }
+    if(!list.length && !fl.length) return;
     try{ sessionStorage.setItem('gecc-ai-hinted', '1'); }catch(e){}
     list.sort(function(x, y){ return x.d - y.d; });
     var TH = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
@@ -2452,12 +2493,13 @@ document.addEventListener('keydown', function(e){
       + '.ag-b{display:flex;gap:8px;margin-top:10px;} .ag-b button{flex:1;min-height:40px;border-radius:999px;font:700 14px var(--font-th,"Noto Sans Thai",sans-serif);cursor:pointer;border:1.5px solid #2563EB;} .ag-go{background:#2563EB;color:#fff;} .ag-no{background:transparent;color:#2563EB;}'
       + '@keyframes agIn{from{opacity:0;transform:translateX(24px) scale(.94)}to{opacity:1;transform:none}} @media (max-width:700px){.ag-card{right:12px;left:12px;width:auto;max-width:none;bottom:200px}.ag-card:after{display:none}} @media print{.ag-card{display:none}}';
     document.head.appendChild(st);
-    var c = document.createElement('div'); c.className = 'ag-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'แจ้งเตือนนัดหมาย');
+    var c = document.createElement('div'); c.className = 'ag-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'แจ้งเตือน');
     var shown = list.slice(0, 3);
-    c.innerHTML = '<div class="ag-h">📅 มีนัดหมายใกล้ถึง ' + list.length + ' รายการค่ะ</div>' + shown.map(function(x){ return '<div class="ag-li"><b>' + esc(x.a.title) + '</b><span>' + when(x) + '</span></div>'; }).join('')
+    c.innerHTML = '<div class="ag-h">' + (list.length ? '📅 มีนัดหมายใกล้ถึง ' + list.length + ' รายการค่ะ' : '🔔 มีเรื่องที่ต้องดำเนินการ ' + fl.length + ' รายการค่ะ') + '</div>' + shown.map(function(x){ return '<div class="ag-li"><b>' + esc(x.a.title) + '</b><span>' + when(x) + '</span></div>'; }).join('')
+      + (list.length ? fl.slice(0, 2) : fl.slice(0, 3)).map(function(n){ return '<div class="ag-li"><b>' + esc(n.icon + ' ' + n.title) + '</b><span>' + esc(n.text) + '</span></div>'; }).join('')
       + (list.length > 3 ? '<div class="ag-li" style="color:var(--text-dim,#777)">และอีก ' + (list.length - 3) + ' รายการ</div>' : '')
-      + '<div class="ag-b"><button class="ag-go" type="button">ดูปฏิทิน</button><button class="ag-no" type="button">รับทราบ</button></div>';
-    c.querySelector('.ag-go').onclick = function(){ location.href = 'gecc-calendar.html'; };
+      + '<div class="ag-b"><button class="ag-go" type="button">' + (list.length ? 'ดูปฏิทิน' : 'ดูรายละเอียด') + '</button><button class="ag-no" type="button">รับทราบ</button></div>';
+    c.querySelector('.ag-go').onclick = function(){ location.href = list.length ? 'gecc-calendar.html' : fl[0].href; };
     c.querySelector('.ag-no').onclick = function(){ c.remove(); };
     document.body.appendChild(c);
     var ch = document.querySelector('.ai-char'); if(ch){ ch.classList.add('pop'); setTimeout(function(){ ch.classList.remove('pop'); }, 5000); }
@@ -3975,6 +4017,8 @@ window.geccAI = { open:open, close:close, ask:ask, tour:startTour };
 })();
 </script>
 <!--GECC_AI_END-->
+
+
 
 
 

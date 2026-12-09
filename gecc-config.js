@@ -5,6 +5,7 @@
 //  ดูวิธีหาค่าได้ในไฟล์ "คู่มือติดตั้งฐานข้อมูลกลาง.md"
 // ===================================================================
 window.GECC_CONFIG = {
-supabaseUrl:'https://wolmzbffnhuujlsmjkxw.supabase.co',      
-supabaseKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvbG16YmZmbmh1dWpsc21qa3h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NDA2MjEsImV4cCI6MjEwOTAxNjYyMX0.JKCxb22b8AP0soF9gQVTLwGEZSaZHD5sk2vmcUNXk7M'    
+  supabaseUrl: '',   // เช่น 'https://abcdefghijkl.supabase.co'
+  aiEndpoint: '',    // (ไม่บังคับ) URL ของ Edge Function ผู้ช่วย AI — ว่างไว้ = ตอบจากคู่มือในระบบ (ดู supabase-ai-function.ts)
+  supabaseKey: ''    // ค่า "anon public" (ยาวๆ ขึ้นต้น eyJ... หรือ sb_publishable_...) ห้ามใช้ service_role
 };
