@@ -726,9 +726,9 @@ function mountChip(){
   var pop = document.createElement('div'); pop.id = 'gecc-db-pop';
   wrap.appendChild(pop); wrap.appendChild(chip); document.body.appendChild(wrap);
   function paint(){
-    if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
-    else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลกลางไม่ทำงาน (คลิกดูสาเหตุ)'; chip.style.background = '#b42318'; }
-    else{ chip.textContent = '💾 โหมดเครื่องนี้ · ยังไม่ซิงค์ข้ามเครื่อง'; chip.style.background = '#E08E00'; }
+    if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง'; chip.title = 'เชื่อมต่อฐานข้อมูลกลางแล้ว' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
+    else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลมีปัญหา'; chip.title = 'ฐานข้อมูลกลางไม่ทำงาน — คลิกดูสาเหตุ'; chip.style.background = '#b42318'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#E08E00'; }
   }
   function draw(){
     var m = GeccDB.me, h = '';
@@ -2016,6 +2016,17 @@ document.addEventListener('keydown', function(e){
   .nav-menu .nav-tab{ padding:0 0 4px; border-radius:0; } .nav-menu .nav-tab.active{ background:none; border-bottom:2px solid var(--amber) !important; }
   .topbar .nav-tabs{ justify-content:flex-start; flex:none; }
 }
+
+/* ===== ป้ายสถานะฐานข้อมูล: ย้ายขึ้นแถบบน ===== */
+.topbar #gecc-db-wrap{ position:relative !important; left:auto !important; bottom:auto !important; z-index:520; }
+.topbar #gecc-db-chip{ padding:4px 10px !important; font-size:11px !important; box-shadow:none !important; border:1px solid rgba(255,255,255,.28); max-width:none !important; }
+.topbar #gecc-db-pop{ bottom:auto !important; top:36px; right:0; left:auto !important; }
+@media (max-width:700px){
+  .topbar #gecc-db-chip{ font-size:0 !important; padding:0 !important; width:14px; height:14px; border-radius:50% !important; }
+  .topbar #gecc-db-chip::after{ content:''; position:absolute; inset:-14px; }
+  .topbar #gecc-db-pop{ right:-40px; width:min(290px, calc(100vw - 24px)) !important; }
+  .page{ padding-bottom:120px !important; }
+}
 @media print{ .nav-menu{ display:none !important; } }
 </style>
 <script>
@@ -2053,6 +2064,16 @@ document.addEventListener('keydown', function(e){
   }
   sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
   try{ new MutationObserver(sync).observe(bar, { attributes:true, subtree:true, attributeFilter:['class'] }); }catch(e){}
+})();
+
+(function(){
+  function dock(){
+    var w = document.getElementById('gecc-db-wrap'), uc = document.querySelector('.topbar .user-chip');
+    if(!w || !uc) return false;
+    if(w.parentNode !== uc) uc.insertBefore(w, uc.firstChild);
+    return true;
+  }
+  var n = 0, t = setInterval(function(){ if(dock() || ++n > 40) clearInterval(t); }, 150);
 })();
 </script>
 <!--GECC_NAV_END-->
@@ -2616,12 +2637,12 @@ function seed(){
   function msg(from, name, text, ago){ id++; return { id:'s' + id, from:from, name:name, text:text, ts:now - ago }; }
   return { v:1, threads:{
     '2114': { readStaff:now - 4 * h, readOfficer:0, messages:[
-      msg('staff','สถานีนครราชสีมา','สวัสดีครับ ขอสอบถามการแนบหลักฐานข้อ ๒.๔ คู่มือการปฏิบัติงาน ต้องแนบเป็นไฟล์ PDF ได้ไหมครับ', 35 * m),
+      msg('staff','สถานีนครราชสีมา','สวัสดีครับ ขอสอบถามการแนบหลักฐานข้อ 2.4 คู่มือการปฏิบัติงาน ต้องแนบเป็นไฟล์ PDF ได้ไหมครับ', 35 * m),
       msg('staff','สถานีนครราชสีมา','หรือแนบเป็นลิงก์ Google Drive ได้เลยครับ', 33 * m) ] },
     '4347': { readStaff:0, readOfficer:0, messages:[
       msg('staff','สถานีหาดใหญ่','ห้องน้ำชายที่สถานีหาดใหญ่ซ่อมเสร็จแล้ว ขออัปเดตสถานะข้อร้องเรียนครับ', 3 * h) ] },
     '2290': { readStaff:now - 20 * h, readOfficer:now - 20 * h, messages:[
-      msg('officer','เจ้าหน้าที่ GECC','กรุณาส่งหลักฐานข้อ ๑.๓ ภายในวันศุกร์นี้นะครับ', 26 * h),
+      msg('officer','เจ้าหน้าที่ GECC','กรุณาส่งหลักฐานข้อ 1.3 ภายในวันศุกร์นี้นะครับ', 26 * h),
       msg('staff','สถานีอุบลราชธานี','รับทราบครับ จะส่งให้ภายในวันพฤหัสบดี', 25 * h) ] },
     '1001': { readStaff:0, readOfficer:now - 9 * m, messages:[
       msg('officer','เจ้าหน้าที่ GECC','ยินดีต้อนรับสู่ช่องแชท GECC ครับ หากมีข้อสงสัยเรื่องการประเมินตนเอง พิมพ์ถามเจ้าหน้าที่ได้ที่นี่', 10 * m) ] }
@@ -3134,8 +3155,8 @@ var FAQ = [
  { r:'*', t:'ลืมรหัสผ่าน / เปลี่ยนรหัสผ่าน', k:['ลืมรหัส','เปลี่ยนรหัส','รีเซ็ต','รหัสผ่าน','password','เข้าไม่ได้','ล็อกอินไม่ได้','เข้าสู่ระบบไม่ได้'],
    a:'ถ้าลืมรหัสผ่าน ให้ติดต่อเจ้าหน้าที่ GECC เพื่อรีเซ็ตให้ค่ะ\nถ้ายังจำรหัสเดิมได้ เข้าสู่ระบบก่อน แล้วกดแถบสถานะมุมซ้ายล่างเพื่อเปลี่ยนรหัสผ่านเอง', p:null },
  { r:'*', t:'ออกจากระบบ', k:['ออกจากระบบ','logout','ล็อกเอาท์','สลับบัญชี'], a:'กด "ออกจากระบบ" มุมขวาบนของเมนูได้เลยค่ะ ถ้าใช้เครื่องร่วมกับคนอื่น ควรออกจากระบบทุกครั้ง', p:null },
- { r:'*', t:'GECC คืออะไร', k:['gecc คืออะไร','gecc คือ','ศูนย์ราชการสะดวก','เกณฑ์ gecc','มาตรฐาน gecc'], a:'GECC คือมาตรฐานศูนย์ราชการสะดวก ระบบนี้ใช้ให้สถานีประเมินตนเอง แนบหลักฐาน แล้วให้เจ้าหน้าที่ตรวจ คะแนนเต็ม 300 แบ่งเป็น ๑ ด้านกายภาพ (ต้องผ่านครบ 15 ข้อ), ๒.๑ แบบประเมินคุณภาพการบริการ, ๒.๒ การเขียนบรรยายผลงาน และ ๓ ผลลัพธ์', p:'gecc-audit.html' },
- { r:'*', t:'คะแนนผ่านเกณฑ์เท่าไร', k:['ผ่านเกณฑ์','คะแนนผ่าน','เต็ม 300','ระดับเป็นเลิศ','ก้าวหน้า','พื้นฐาน','กี่คะแนน'], a:'คะแนนรวมเต็ม 300 โดยต้องผ่านเกณฑ์ที่ ๑ ด้านกายภาพครบก่อน ระดับที่ระบบแสดง: เป็นเลิศ 280–300, ก้าวหน้า 260–279, พื้นฐาน 240–259 คะแนน', p:'gecc-audit.html' },
+ { r:'*', t:'GECC คืออะไร', k:['gecc คืออะไร','gecc คือ','ศูนย์ราชการสะดวก','เกณฑ์ gecc','มาตรฐาน gecc'], a:'GECC คือมาตรฐานศูนย์ราชการสะดวก ระบบนี้ใช้ให้สถานีประเมินตนเอง แนบหลักฐาน แล้วให้เจ้าหน้าที่ตรวจ คะแนนเต็ม 300 แบ่งเป็น 1 ด้านกายภาพ (ต้องผ่านครบ 15 ข้อ), 2.1 แบบประเมินคุณภาพการบริการ, 2.2 การเขียนบรรยายผลงาน และ 3 ผลลัพธ์', p:'gecc-audit.html' },
+ { r:'*', t:'คะแนนผ่านเกณฑ์เท่าไร', k:['ผ่านเกณฑ์','คะแนนผ่าน','เต็ม 300','ระดับเป็นเลิศ','ก้าวหน้า','พื้นฐาน','กี่คะแนน'], a:'คะแนนรวมเต็ม 300 โดยต้องผ่านเกณฑ์ที่ 1 ด้านกายภาพครบก่อน ระดับที่ระบบแสดง: เป็นเลิศ 280–300, ก้าวหน้า 260–279, พื้นฐาน 240–259 คะแนน', p:'gecc-audit.html' },
  { r:'*', t:'ข้อมูลหายไหม / บันทึกอัตโนมัติ', k:['บันทึก','หาย','ข้อมูลหาย','save','บันทึกอัตโนมัติ','ซิงค์','ฐานข้อมูลกลาง','โหมดเครื่องนี้'], a:'ระบบบันทึกอัตโนมัติทุกครั้งที่ติ๊กหรืออัปโหลด\nถ้าแถบมุมซ้ายล่างเขียนว่า "โหมดเครื่องนี้ · ยังไม่ซิงค์ข้ามเครื่อง" แปลว่าข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์จะหาย ต้องให้ผู้ดูแลตั้งค่าฐานข้อมูลกลางเพื่อใช้ร่วมกันทุกเครื่อง', p:null },
  { r:'*', t:'ติดต่อเจ้าหน้าที่ / แชท', k:['ติดต่อ','แชท','คุยกับ','ถามเจ้าหน้าที่','chat','ส่งข้อความ'], a:'กดปุ่มแชทสีม่วงมุมขวาล่าง เลือกเจ้าหน้าที่หรือสถานีที่ต้องการคุยได้เลยค่ะ นายสถานีติดต่อได้ทั้งเจ้าหน้าที่ส่วนกลางและเจ้าหน้าที่ที่ดูแลสายของตัวเอง', p:null },
  { r:'*', t:'ค้นหาในระบบ', k:['ค้นหา','หาหน้า','ไปหน้า','search','ค้นหาสถานี'], a:'กดไอคอนแว่นขยายบนเมนูด้านบน แล้วพิมพ์ชื่อหน้าหรือชื่อสถานีได้เลย ระบบจะพาไปให้ค่ะ', p:null },
@@ -3216,7 +3237,7 @@ css.textContent =
 '.ai-f input:focus{border-color:#2563EB;}' +
 '.ai-f button{border:none;background:#2563EB;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer;}' +
 '.ai-foot{font-size:11px;color:var(--text-dim,#777);text-align:center;padding:0 10px 8px;background:var(--surface,#fff);} .ai-foot a{color:inherit;}' +
-'@media (max-width:700px){.ai-char{width:80px;bottom:96px;} .ai-char.open{width:90px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:50px;bottom:206px;}}' +
+'@media (max-width:700px){.ai-char{width:80px;bottom:110px;} .ai-char.open{width:90px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:50px;bottom:206px;}}' +
 '@media print{.ai-char,.ai-hint,.ai-panel{display:none!important;}}' +
 '@media (prefers-reduced-motion:reduce){.ai-char{animation:none!important;}}';
 document.head.appendChild(css);
@@ -3393,6 +3414,7 @@ window.geccAI = { open:open, close:close, ask:ask };
 })();
 </script>
 <!--GECC_AI_END-->
+
 
 
 
