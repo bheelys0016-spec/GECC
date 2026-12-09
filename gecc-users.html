@@ -1887,7 +1887,7 @@ window.ac = {
     if(!r0.ok){ geccErr('สร้างบัญชีไม่สำเร็จ', r0.error || 'ไม่ทราบสาเหตุ'); return; }
     lastCreds = { title:'สร้างบัญชีแล้ว — จดรหัสผ่านไว้ (ดูย้อนหลังไม่ได้)', text:(role === 'officer' ? 'ขอบเขต: <b>' + esc(GeccScope.label(lv.lines)) + '</b> · ' : '') + 'รหัสผู้ใช้ <b>' + esc(user.toUpperCase()) + '</b> · รหัสผ่าน <b style="font-family:var(--font-mono)">' + esc(pw) + '</b>', csv:[{ username:user.toUpperCase(), station:stCode, name:name, abbr:'', password:pw, ok:true }] };
     if(isExec){
-      try{ await reload(); var na = ACCTS.filter(function(x){ return x.username === user; })[0]; if(!na) throw new Error('ไม่พบบัญชีที่เพิ่งสร้าง'); await window.GeccDB.setReadonly(na.id, true); }
+      try{ await reload(); var na = ACCTS.filter(function(x){ return String(x.username || '').toUpperCase() === user.trim().toUpperCase(); })[0]; if(!na) throw new Error('ไม่พบบัญชีที่เพิ่งสร้าง'); await window.GeccDB.setReadonly(na.id, true); }
       catch(e){ geccErr('สร้างบัญชีแล้ว แต่ตั้งเป็นผู้บริหารไม่สำเร็จ (กดปุ่ม "ตั้งเป็นผู้บริหาร" ที่แถวบัญชีอีกครั้ง; ตรวจว่ารัน supabase-setup.sql ส่วน 5.99 แล้ว)', e); }
     }
     await reload();
@@ -2239,6 +2239,9 @@ window.ac = {
     else if(/เปลี่ยนสถานะ/.test(t)) h = 'ยังไม่ได้เปลี่ยนสถานะ ลองอีกครั้ง';
     else h = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
     if(/row-level|policy|permission|forbidden|403|not allowed|denied/i.test(d)) h += ' · บัญชีนี้อาจไม่มีสิทธิ์ทำรายการนี้';
+    else if(/could not find the function|schema cache|PGRST202|admin_set_readonly|column .*readonly/i.test(d)) h += ' · ฐานข้อมูลยังไม่มีฟังก์ชันตั้งผู้บริหาร ให้รันไฟล์ SQL "ตั้งค่าบทบาทผู้บริหาร.sql" ใน Supabase (SQL Editor) หนึ่งครั้ง';
+    else if(/เฉพาะเจ้าหน้าที่ที่ดูแลทุกสาย/.test(d)) h += ' · ต้องเข้าสู่ระบบด้วยเจ้าหน้าที่ที่ดูแลทุกสาย (ไม่ใช่บัญชีผู้บริหารหรือเจ้าหน้าที่เฉพาะสาย)';
+    else if(/ไม่สามารถเปลี่ยนสิทธิ์ของบัญชีตัวเอง/.test(d)) h += ' · ตั้งสิทธิ์ของบัญชีที่ล็อกอินอยู่เองไม่ได้ ให้ใช้บัญชีเจ้าหน้าที่อื่น';
     else if(/fetch|network|timeout|offline|load failed/i.test(d)) h += ' · ดูเหมือนการเชื่อมต่ออินเทอร์เน็ตมีปัญหา';
     return h;
   }
