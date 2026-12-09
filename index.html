@@ -962,6 +962,8 @@ function mountChip(){
   var pop = document.createElement('div'); pop.id = 'gecc-db-pop';
   wrap.appendChild(pop); wrap.appendChild(chip); document.body.appendChild(wrap);
   function paint(){
+    /* หน้าล็อกอิน: ซ่อนป้ายสถานะตอนปกติ แสดงเฉพาะตอนเชื่อมต่อไม่ได้ */
+    wrap.style.display = (!enabled && cfg.supabaseUrl) ? '' : 'none';
     if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
     else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลกลางไม่ทำงาน (คลิกดูสาเหตุ)'; chip.style.background = '#b42318'; }
     else{ chip.textContent = '💾 โหมดเครื่องนี้ · ยังไม่ซิงค์ข้ามเครื่อง'; chip.style.background = '#B45309'; }
