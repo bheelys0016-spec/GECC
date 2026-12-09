@@ -3461,6 +3461,7 @@ function answerHTML(e){
 }
 function send(q){
   inp.value = ''; add('me', esc(q)); setFace('surprised'); setTimeout(function(){ setFace('joy'); }, 600);
+  if(/พาชม|ทัวร์|พาดู|แนะนำหน้านี้|สอนใช้หน้านี้/.test(q)){ startTour(); return; }
   var typing = add('bot', '…');
   loadKB();
   var res = ask(q);
@@ -3513,6 +3514,104 @@ setInterval(function(){ aim(); if(!raf) raf = requestAnimationFrame(step); }, 12
 aim(); step();
 
 
+/* ---------- ทัวร์พาชมหน้า: พิธีกรชี้ทีละจุดบนหน้าจริง (ไม่ใช้เสียง) ---------- */
+var tourData = null, tourOn = false;
+function tourKey(){ return ROLE + ':' + PAGE.replace(/\.html$/, ''); }
+function loadTours(cb){
+  if(tourData) return cb(tourData);
+  try{ fetch('ai-tours.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ tourData = j || {}; cb(tourData); }).catch(function(){ tourData = {}; cb(tourData); }); }catch(e){ tourData = {}; cb(tourData); }
+}
+function vis(e){ if(!e || e.closest('.ai-panel,.ai-char,.ai-tour')) return false; var r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none'; }
+function byText(t, scope){
+  var all = [].slice.call((scope || document.body).querySelectorAll('*')), out = [];
+  all.forEach(function(e){
+    if(e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || (e.textContent || '').indexOf(t) < 0) return;
+    for(var i = 0; i < e.children.length; i++){ if((e.children[i].textContent || '').indexOf(t) > -1) return; }
+    out.push(e);
+  });
+  return out;
+}
+function resolve(sel){
+  if(!sel) return null;
+  try{
+    var parts = sel.split(' >> '), c;
+    if(parts[0].indexOf('text=') === 0) c = byText(parts[0].slice(5));
+    else c = [].slice.call(document.querySelectorAll(parts[0]));
+    for(var i = 1; i < parts.length; i++){
+      var p = parts[i];
+      if(p.indexOf('nth=') === 0){ var n = +p.slice(4); c = c[n] ? [c[n]] : []; }
+      else if(p.indexOf('text=') === 0){ var t = p.slice(5); c = c.filter(function(e){ return (e.textContent || '').indexOf(t) > -1; }); }
+    }
+    for(var j = 0; j < c.length; j++){ if(vis(c[j])) return c[j]; }
+  }catch(e){}
+  return null;
+}
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.ai-tour-sp{position:fixed;z-index:9500;border:3px solid #FFB020;border-radius:10px;box-shadow:0 0 0 9999px rgba(8,10,28,.62);pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s,opacity .2s;}' +
+  '.ai-tour-dim{position:fixed;inset:0;z-index:9490;background:rgba(8,10,28,.62);}' +
+  '.ai-tour-card{position:fixed;z-index:9600;width:372px;max-width:calc(100vw - 24px);background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:2px solid #FFB020;border-radius:18px;box-shadow:0 16px 44px rgba(8,10,28,.45);padding:14px 16px 12px;display:flex;gap:12px;font-family:var(--font-th,"Noto Sans Thai",sans-serif);animation:aiTin .3s ease-out;}' +
+  '@keyframes aiTin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
+  '.ai-tour-av{flex:none;width:70px;height:70px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #FFB020;background:#fff7e2 url(mascot-a-body.webp) 50% 4%/118% auto no-repeat;animation:aiTbob 2.2s ease-in-out infinite;}' +
+  '@keyframes aiTbob{50%{transform:translateY(-4px)}}' +
+  '.ai-tour-tx{min-width:0;flex:1;} .ai-tour-n{font-size:12px;font-weight:700;color:#2563EB;} .ai-tour-t{font-size:16px;font-weight:800;margin:2px 0 4px;} .ai-tour-d{font-size:14px;line-height:1.65;}' +
+  '.ai-tour-b{display:flex;gap:8px;margin-top:10px;} .ai-tour-b button{flex:1;min-height:42px;border-radius:999px;border:1.5px solid #2563EB;background:transparent;color:#2563EB;font:700 14px var(--font-th,"Noto Sans Thai",sans-serif);cursor:pointer;} .ai-tour-b .nx{background:#2563EB;color:#fff;} .ai-tour-b .x{flex:none;width:42px;border-color:#9aa0c0;color:#6a6f8f;} .ai-tour-b button:disabled{opacity:.4;cursor:default;}' +
+  '@media (max-width:700px){.ai-tour-card{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;}}' +
+  '@media print{.ai-tour-sp,.ai-tour-card,.ai-tour-dim{display:none!important;}} @media (prefers-reduced-motion:reduce){.ai-tour-av{animation:none}}';
+  document.head.appendChild(st);
+})();
+function startTour(){
+  if(tourOn) return;
+  loadTours(function(all){
+    var T = all[tourKey()]; if(!T || !T.steps || !T.steps.length){ add('bot', 'หน้านี้ยังไม่มีทัวร์พาชมค่ะ ลองถามฉันเป็นข้อความได้เลยนะคะ'); return; }
+    tourOn = true; close(); ch.style.visibility = 'hidden'; hint.classList.remove('show'); hint.style.visibility = 'hidden';
+    var steps = T.steps, i = 0, sp = document.createElement('div'), dim = document.createElement('div'), card = document.createElement('div'), target = null, raf2 = 0;
+    sp.className = 'ai-tour-sp ai-tour'; dim.className = 'ai-tour-dim ai-tour'; card.className = 'ai-tour-card ai-tour'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'พิธีกรพาชมหน้านี้');
+    document.body.appendChild(dim); document.body.appendChild(sp); document.body.appendChild(card);
+    function end(){ tourOn = false; cancelAnimationFrame(raf2); [sp, dim, card].forEach(function(e){ e.remove(); }); window.removeEventListener('keydown', key); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); ch.style.visibility = ''; hint.style.visibility = ''; }
+    function key(e){ if(e.key === 'Escape') end(); else if(e.key === 'ArrowRight' || e.key === 'Enter') go(1); else if(e.key === 'ArrowLeft') go(-1); }
+    function place(){
+      cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(function(){
+        var narrow = innerWidth <= 700, ch2 = card.offsetHeight, w = card.offsetWidth;
+        if(target && document.body.contains(target)){
+          var r = target.getBoundingClientRect(), pad = 6;
+          sp.style.display = 'block'; dim.style.display = 'none';
+          sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px'; sp.style.width = (r.width + pad * 2) + 'px'; sp.style.height = (r.height + pad * 2) + 'px';
+          if(!narrow){
+            var left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)), top;
+            if(r.bottom + ch2 + 18 < innerHeight) top = r.bottom + 14; else if(r.top - ch2 - 18 > 0) top = r.top - ch2 - 14; else top = Math.max(12, innerHeight - ch2 - 12);
+            if(top < r.bottom && top + ch2 > r.top && r.top < innerHeight && r.bottom > 0){ left = (r.left > innerWidth / 2) ? Math.max(12, r.left - w - 16) : Math.min(innerWidth - w - 12, r.right + 16); }
+            card.style.left = left + 'px'; card.style.top = top + 'px';
+          }
+        } else {
+          sp.style.display = 'none'; dim.style.display = 'block';
+          if(!narrow){ card.style.left = Math.max(12, (innerWidth - w) / 2) + 'px'; card.style.top = Math.max(12, (innerHeight - ch2) / 2) + 'px'; }
+        }
+      });
+    }
+    function show(){
+      var s = steps[i]; target = resolve(s.sel);
+      card.innerHTML = '<div class="ai-tour-av" aria-hidden="true"></div><div class="ai-tour-tx"><div class="ai-tour-n">ขั้นที่ ' + (i + 1) + ' จาก ' + steps.length + '</div><div class="ai-tour-t">' + esc(s.label) + '</div><div class="ai-tour-d">' + esc(s.desc) + '</div>' +
+        '<div class="ai-tour-b"><button class="x" type="button" aria-label="จบทัวร์" data-t="x">✕</button><button type="button" data-t="p"' + (i ? '' : ' disabled') + '>ก่อนหน้า</button><button class="nx" type="button" data-t="n">' + (i === steps.length - 1 ? 'เสร็จแล้วค่ะ' : 'ถัดไป') + '</button></div></div>';
+      if(target){
+        var r0 = target.getBoundingClientRect(), want = innerWidth <= 700 ? innerHeight * 0.22 : innerHeight * 0.3;
+        if(r0.top < 70 || r0.bottom > innerHeight - 20 || r0.height > innerHeight * 0.8) window.scrollBy({ top: r0.top - want, behavior: 'auto' });
+      }
+      place(); setTimeout(place, 120);
+      var nx = card.querySelector('.nx'); if(nx) nx.focus({ preventScroll:true });
+    }
+    function go(d){ var n = i + d; if(n < 0) return; if(n >= steps.length){ end(); return; } i = n; show(); }
+    card.addEventListener('click', function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-t'); if(t === 'x') end(); else if(t === 'p') go(-1); else if(t === 'n') go(1); });
+    window.addEventListener('keydown', key); window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+    show();
+  });
+}
+var tourBtn = document.createElement('div'); tourBtn.className = 'ai-chips'; tourBtn.style.cssText = 'padding:8px 10px 0;background:var(--surface,#fff);display:none;';
+tourBtn.innerHTML = '<button type="button">🎬 พาชมหน้านี้</button>';
+tourBtn.firstChild.onclick = function(){ startTour(); };
+form.parentNode.insertBefore(tourBtn, form);
+loadTours(function(all){ if(all[tourKey()]) tourBtn.style.display = 'flex'; });
+
 /* ---------- หลบหน้าต่างแชท: ไม่ให้ผู้ช่วยขวาง ---------- */
 function chatBox(){
   var minL = 1e9, minT = 1e9, any = false;
@@ -3548,10 +3647,11 @@ setTimeout(function(){
   if(!seen && !panel.classList.contains('on')){ hint.classList.add('show'); ch.classList.add('pop'); setTimeout(function(){ hint.classList.remove('show'); ch.classList.remove('pop'); }, 4500); }
 }, 2500);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && panel.classList.contains('on')) close(); });
-window.geccAI = { open:open, close:close, ask:ask };
+window.geccAI = { open:open, close:close, ask:ask, tour:startTour };
 })();
 </script>
 <!--GECC_AI_END-->
+
 
 
 
