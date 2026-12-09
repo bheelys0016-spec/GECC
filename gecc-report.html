@@ -2289,6 +2289,16 @@ document.addEventListener('keydown', function(e){
   .topbar #gecc-db-pop{ right:-40px; width:min(290px, calc(100vw - 24px)) !important; }
   .page{ padding-bottom:120px !important; }
 }
+/* GECC_MOBILE_TAP: จอมือถือ — ขนาดปุ่ม/ช่องกรอกให้พอดีนิ้ว (ไม่แตะสี/ธีม) */
+@media (max-width:700px){
+  .topbar .nav-tab,.topbar .nav-gbtn{ min-height:40px; display:inline-flex; align-items:center; }
+  .page button:not(.ai-tab),.page .btn,main button,.chip,.filter-btn,.cl-line,.upload-btn,.icon-btn,.as-refresh{ min-height:40px; }
+  .page input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),
+  .page select,.page textarea,main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),main select,main textarea{ font-size:16px !important; min-height:42px; }
+  .page input[type=checkbox],.page input[type=radio]{ width:20px; height:20px; }
+  .role-select{ font-size:16px !important; min-height:40px; }
+  .page table{ font-size:13px; }
+}
 @media print{ .nav-menu{ display:none !important; } }
 </style>
 <script>
