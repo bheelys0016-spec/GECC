@@ -9,7 +9,7 @@
   var LINES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
   var LEVELS = ['พื้นฐาน', 'ก้าวหน้า', 'เป็นเลิศ'];
   var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
-  var K = { rounds:'gecc-flow:rounds', subs:'gecc-flow:subs', actions:'gecc-flow:actions' };
+  var K = { rounds:'gecc-flow:rounds', subs:'gecc-flow:subs', actions:'gecc-flow:actions', hist:'gecc-flow:hist' };
 
   function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
@@ -26,6 +26,7 @@
     var d = DB(); if(d && d.me && !d.me.noProfile) return d.me.role === 'officer' ? 'officer' : 'staff';
     return ls('gecc-role') === 'staff' ? 'staff' : 'officer';
   }
+  function isRO(){ var d = DB(); return !!(d && d.me && d.me.readonly); }
   function myName(){ var d = DB(); if(d && d.me && d.me.name) return d.me.name; return role() === 'staff' ? 'นายสถานี' : 'เจ้าหน้าที่'; }
   function ownCode(){
     var d = DB(); if(d && d.me && d.me.station) return d.me.station;
@@ -122,7 +123,7 @@
   function fail(r){ if(r && r.error) throw r.error; return r; }
 
   var F = {};
-  F.role = role; F.ownCode = ownCode; F.stName = stName; F.stRow = stRow; F.stations = stations; F.ready = ready;
+  F.role = role; F.readonly = isRO; F.ownCode = ownCode; F.stName = stName; F.stRow = stRow; F.stations = stations; F.ready = ready;
   F.LINES = LINES; F.LEVELS = LEVELS; F.today = today; F.daysTo = daysTo; F.thDate = thDate; F.esc = esc;
   F.eval = evalItems; F.sectionOf = function(k){ return k.split('_')[0]; }; F.loadItems = loadItems; F.loadAll = loadAll; F.failing = failing; F.labelOf = function(k){ return LABELS[k] || k; };
   F.isDB = function(){ return !!DB(); };
@@ -153,6 +154,31 @@
     lsSet(K.subs, JSON.stringify(jget(K.subs).filter(function(x){ return x.roundId !== id; })));
   };
 
+  /* ประวัติการส่ง/ตรวจ (เก็บทุกครั้ง ใช้ดูคะแนนก่อน-หลังแก้) — ถ้าตารางยังไม่ถูกสร้าง จะข้ามเงียบๆ ไม่กระทบการส่งผล */
+  async function addHist(roundId, code, event, score, level, passed){
+    var d = DB(), now = new Date().toISOString();
+    try{
+      if(d){ var r = await d.client.from('flow_history').insert({ round_id:roundId, station_code:code, event:event, score:score, level:level, passed:!!passed, by_name:myName(), at:now }); if(r.error) throw r.error; }
+      else{ var a = jget(K.hist); a.push({ id:uid(), roundId:roundId, code:code, event:event, score:score, level:level, passed:!!passed, by:myName(), at:now }); lsSet(K.hist, JSON.stringify(a)); }
+    }catch(e){ /* ignore */ }
+  }
+  F.listHist = async function(code, roundId){
+    var d = DB(), a = [];
+    try{
+      if(d){ var q = d.client.from('flow_history').select('*').order('at', { ascending:true }); if(code) q = q.eq('station_code', code); if(roundId) q = q.eq('round_id', roundId); var r = await q; if(r.error) throw r.error;
+        a = (r.data || []).map(function(x){ return { roundId:x.round_id, code:x.station_code, event:x.event, score:x.score == null ? null : Number(x.score), level:x.level == null ? -1 : x.level, passed:!!x.passed, by:x.by_name || '', at:x.at }; }); }
+      else a = jget(K.hist).filter(function(x){ return (!code || x.code === code) && (!roundId || x.roundId === roundId); }).sort(function(x, y){ return String(x.at).localeCompare(String(y.at)); });
+    }catch(e){ a = []; }
+    return a;
+  };
+  /* คะแนนครั้งแรก → ล่าสุด ของการส่งในรอบ */
+  F.progress = function(hist, roundId, code){
+    var sub = hist.filter(function(h){ return h.event === 'submitted' && h.roundId === roundId && h.code === code && h.score != null; });
+    if(!sub.length) return null;
+    var f0 = sub[0].score, l0 = sub[sub.length - 1].score;
+    return { first:f0, last:l0, delta:Math.round((l0 - f0) * 10) / 10, count:sub.length };
+  };
+
   /* การส่งผล */
   F.listSubs = async function(roundId){
     var d = DB();
@@ -173,9 +199,13 @@
     if(ex){ rec.id = ex.id; rec.resubmits = (ex.resubmits || 0) + 1; a = a.map(function(x){ return x === ex ? rec : x; }); } else { rec.id = uid(); rec.resubmits = 0; a.push(rec); }
     lsSet(K.subs, JSON.stringify(a));
   };
+  var _submit = F.submit;
+  F.submit = async function(roundId, code, ev){ await _submit(roundId, code, ev); await addHist(roundId, code, 'submitted', ev.total, ev.level, ev.status === 'pass'); };
   /* decision: 'approved' | 'returned' ; actions: [{key,label,reason}] */
   F.review = async function(roundId, code, decision, note, acts){
     var d = DB(), now = new Date().toISOString();
+    var prev = (await F.listSubs(roundId)).filter(function(x){ return x.code === code; })[0];
+    await addHist(roundId, code, decision, prev ? prev.score : null, prev ? prev.level : -1, prev ? prev.passed : false);
     if(d){
       fail(await d.client.from('flow_submissions').update({ status:decision, review_note:note || null, reviewed_at:now, reviewed_by_name:myName() }).eq('round_id', roundId).eq('station_code', code));
     }else{
@@ -394,7 +424,7 @@ function buildXlsx(sheets){
               (open ? '\nยังมีงานแก้ไขค้าง ' + open + ' รายการ' : '') + '\n\nยืนยันส่งให้เจ้าหน้าที่ตรวจ?';
             if(!confirm(msg)) return;
             await F.submit(rd.id, code, ev);
-          }catch(e){ if(window.geccErr) window.geccErr('ส่งผลประเมิน', e); else alert('ส่งไม่สำเร็จ: ' + (e && e.message || e)); }
+          }catch(e){ if(window.geccErr) window.geccErr('ส่งผลประเมิน', e, function(){ var bb = document.getElementById('fb-send'); if(bb) bb.click(); }); else alert('ส่งไม่สำเร็จ: ' + (e && e.message || e)); }
           finally{ busy = false; draw(); }
         };
       }catch(e){ bar.hidden = true; }

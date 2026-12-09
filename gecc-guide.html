@@ -376,7 +376,7 @@ GeccDB.loadMe = async function(){
   if(!s){ GeccDB.me = null; return null; }
   var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
   if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
-  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', readonly:(p.data.role === 'officer' && !!p.data.readonly), lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
   return GeccDB.me;
 };
 
@@ -536,7 +536,8 @@ GeccDB.chatSubscribe = function(onMsg, onRead){
 
 /* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
 GeccDB.listAccounts = async function(){
-  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines,readonly').order('username', { ascending:true }).limit(3000);
+  if(r.error) r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);   // ยังไม่ได้รัน SQL ส่วน 5.99
   if(r.error) throw r.error;
   return r.data || [];
 };
@@ -544,6 +545,10 @@ GeccDB.createAccounts = async function(items){
   var r = await sb.rpc('admin_create_accounts', { items:items });
   if(r.error) throw r.error;
   return r.data || [];
+};
+GeccDB.setReadonly = async function(id, ro){
+  var r = await sb.rpc('admin_set_readonly', { p_user:id, p_readonly:!!ro });
+  if(r.error) throw r.error;
 };
 GeccDB.setOfficerLines = async function(id, lines){
   var r = await sb.rpc('admin_set_officer_lines', { p_user:id, p_lines:(lines && lines.length) ? lines : null });
@@ -634,6 +639,7 @@ GeccDB.listAppointments = async function(){
 GeccDB.saveAppointment = async function(a){
   var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
     location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  if(a.remind_days !== undefined){ row.remind_days = a.remind_days; row.remind_time = a.remind_time || null; }   // ใส่เฉพาะเมื่อกำหนดเอง (ต้องรัน supabase-setup.sql ส่วน 5.99 แล้ว)
   var r;
   if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
   else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
@@ -1171,12 +1177,46 @@ setTimeout(fit, 300);
   var n = 0, t = setInterval(function(){ if(dock() || ++n > 40) clearInterval(t); }, 150);
 })();
 
+
+/* ===== บทบาทผู้บริหาร (ดูอย่างเดียว): บล็อกการเขียนฝั่งหน้าเว็บ + ป้ายแจ้ง (ฐานข้อมูลบล็อกซ้ำอีกชั้นด้วย policy) ===== */
+(function(){
+  if(window.__geccRO) return; window.__geccRO = true;
+  var MSG = 'บัญชีผู้บริหารดูข้อมูลได้อย่างเดียว ไม่สามารถเพิ่ม แก้ไข หรือลบข้อมูลได้';
+  function apply(me){
+    if(!me || !me.readonly || !window.GeccDB || !window.GeccDB.client) return;
+    var c = window.GeccDB.client; if(c.__ro) return; c.__ro = true;
+    var ro = new Proxy(function(){}, { get:function(t, k){ if(k === 'then') return function(res){ res({ data:null, error:{ message:MSG, code:'READONLY' } }); }; return ro; }, apply:function(){ return ro; } });
+    var of = c.from.bind(c);
+    c.from = function(t){ var b = of(t); ['insert', 'update', 'upsert', 'delete'].forEach(function(m){ if(b[m]) b[m] = function(){ return ro; }; }); return b; };
+    var orpc = c.rpc.bind(c);
+    c.rpc = function(n, a, o){ if(/^admin_/.test(n)) return ro(); return orpc(n, a, o); };
+    try{ var os = c.storage.from.bind(c.storage); c.storage.from = function(b){ var x = os(b); ['upload', 'remove', 'update', 'move', 'copy'].forEach(function(m){ if(x[m]) x[m] = function(){ return Promise.resolve({ data:null, error:{ message:MSG } }); }; }); return x; }; }catch(e){}
+    document.documentElement.setAttribute('data-ro', '1');
+    var p = document.createElement('div'); p.id = 'gecc-ro-pill'; p.setAttribute('role', 'status');
+    p.style.cssText = 'position:fixed;top:78px;right:14px;z-index:480;background:#1D3F9E;color:#fff;font:600 12.5px var(--font-th,"Noto Sans Thai",sans-serif);padding:6px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none';
+    p.textContent = '👁 ผู้บริหาร · ดูอย่างเดียว';
+    if(document.body) document.body.appendChild(p); else document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(p); });
+  }
+  function boot(){
+    if(!window.GeccDB || !window.GeccDB.ready) return;
+    window.GeccDB.ready.then(apply, function(){});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
 /* ===== ตัวเลขแจ้งเตือนนัดหมาย (ทุกหน้า) ===== */
 (function(){
   var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
   function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  /* เตือนล่วงหน้าตามที่ตั้งไว้ต่อนัด: rd = วัน (ว่าง = 7, -1 = ไม่เตือน), rt = เวลาเริ่มเตือนในวันนั้น */
+  function remindOK(a, d){
+    var rd = a.rd; if(rd === -1) return false;
+    var days = rd == null ? 7 : rd; if(d > days) return false;
+    if(d === days && a.rt){ var n = new Date(); if(pad(n.getHours()) + ':' + pad(n.getMinutes()) < a.rt) return false; }
+    return true;
+  }
   function diff(a, b){ var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) / 86400000); }
   var staff = ls('gecc-role') === 'staff', own = (ls('gecc-station-code') || 'BKK-004').toUpperCase(); own = LEG[own] || own;
   function inScope(c){ if(staff) return c === own; return !window.GeccScope || window.GeccScope.allows(c); }
@@ -1186,14 +1226,14 @@ setTimeout(fit, 300);
       if(window.GeccDB && window.GeccDB.enabled){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
       else arr = JSON.parse(ls('gecc-appointments') || '[]');
     }catch(e){ arr = []; }
-    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), title:r.title || 'นัดหมายตรวจประเมิน', time:String(r.start_time || r.at || '').slice(0, 5), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [] }; })
+    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), title:r.title || 'นัดหมายตรวจประเมิน', time:String(r.start_time || r.at || '').slice(0, 5), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [], rd:(r.remind_days == null ? null : Number(r.remind_days)), rt:String(r.remind_time || '').slice(0, 5) }; })
       .filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
   }
   async function refresh(){
     var today = ymd(new Date()), arr = await load(), read = []; try{ read = JSON.parse(ls('gecc-notif-read') || '[]'); }catch(e){}
     var n = 0;
     arr.forEach(function(a){
-      if(a.end < today) return; var d = diff(a.start, today); if(d > 7) return;
+      if(a.end < today) return; var d = diff(a.start, today); if(!remindOK(a, d)) return;
       var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
       if(!ok) return;
       var stage = d <= 0 ? 't' : d === 1 ? 'n' : d <= 3 ? 'w' : 'f';
@@ -1219,7 +1259,7 @@ setTimeout(fit, 300);
     try{ if(sessionStorage.getItem('gecc-appt-greeted') === '1') return; }catch(e){}
     var today = ymd(new Date()), arr = await load(), list = [];
     arr.forEach(function(a){
-      if(a.end < today) return; var d = diff(a.start, today); if(d > 7) return;
+      if(a.end < today) return; var d = diff(a.start, today); if(!remindOK(a, d)) return;
       var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
       if(ok) list.push({ a:a, d:Math.max(d, 0) });
     });
@@ -1312,7 +1352,7 @@ setTimeout(fit, 300);
     else if(/fetch|network|timeout|offline|load failed/i.test(d)) h += ' · ดูเหมือนการเชื่อมต่ออินเทอร์เน็ตมีปัญหา';
     return h;
   }
-  window.geccErr = function(title, e){
+  window.geccErr = function(title, e, retry){
     var d = (e && e.message) ? e.message : (e == null ? '' : String(e));
     var box = document.querySelector('.gerr-box');
     if(!box){ box = document.createElement('div'); box.className = 'gerr-box'; document.body.appendChild(box); }
@@ -1321,6 +1361,11 @@ setTimeout(fit, 300);
     function esc(x){ return String(x).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
     el.innerHTML = '<b>' + esc(title) + '</b><p>' + esc(hint(title, d)) + '</p><button type="button">ปิด</button>' + (d ? '<details><summary>รายละเอียดสำหรับเจ้าหน้าที่</summary><code>' + esc(d) + '</code></details>' : '');
     el.querySelector('button').onclick = function(){ el.remove(); };
+    if(typeof retry === 'function'){
+      var rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'ลองใหม่'; rb.style.fontWeight = '700';
+      rb.onclick = function(){ el.remove(); try{ retry(); }catch(x){} };
+      el.querySelector('button').before(rb);
+    }
     box.appendChild(el);
     try{ console.error('[GECC]', title, e); }catch(x){}
   };
@@ -2763,6 +2808,10 @@ window.geccAI = { open:open, close:close, ask:ask, tour:startTour };
 })();
 </script>
 <!--GECC_AI_END-->
+
+
+
+
 
 
 

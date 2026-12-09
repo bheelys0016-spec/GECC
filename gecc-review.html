@@ -286,6 +286,7 @@
     .rv-pr-only{ display:block; margin-bottom:10px; }
     .rv-pill{ background:none !important; color:#000 !important; padding:0; }
   }
+  html[data-ro="1"] .rv-w{ display:none !important; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
@@ -412,7 +413,7 @@ GeccDB.loadMe = async function(){
   if(!s){ GeccDB.me = null; return null; }
   var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
   if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
-  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', readonly:(p.data.role === 'officer' && !!p.data.readonly), lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
   return GeccDB.me;
 };
 
@@ -572,7 +573,8 @@ GeccDB.chatSubscribe = function(onMsg, onRead){
 
 /* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
 GeccDB.listAccounts = async function(){
-  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines,readonly').order('username', { ascending:true }).limit(3000);
+  if(r.error) r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);   // ยังไม่ได้รัน SQL ส่วน 5.99
   if(r.error) throw r.error;
   return r.data || [];
 };
@@ -580,6 +582,10 @@ GeccDB.createAccounts = async function(items){
   var r = await sb.rpc('admin_create_accounts', { items:items });
   if(r.error) throw r.error;
   return r.data || [];
+};
+GeccDB.setReadonly = async function(id, ro){
+  var r = await sb.rpc('admin_set_readonly', { p_user:id, p_readonly:!!ro });
+  if(r.error) throw r.error;
 };
 GeccDB.setOfficerLines = async function(id, lines){
   var r = await sb.rpc('admin_set_officer_lines', { p_user:id, p_lines:(lines && lines.length) ? lines : null });
@@ -670,6 +676,7 @@ GeccDB.listAppointments = async function(){
 GeccDB.saveAppointment = async function(a){
   var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
     location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  if(a.remind_days !== undefined){ row.remind_days = a.remind_days; row.remind_time = a.remind_time || null; }   // ใส่เฉพาะเมื่อกำหนดเอง (ต้องรัน supabase-setup.sql ส่วน 5.99 แล้ว)
   var r;
   if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
   else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
@@ -825,7 +832,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   var ST_OK = {};
 
   function toast(t){ var d = document.createElement('div'); d.className = 'rv-toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2600); }
-  function err(title, e){ if(window.geccErr) window.geccErr(title, e); else alert(title + ' ไม่สำเร็จ: ' + (e && e.message || e)); }
+  function err(title, e){ if(window.geccErr) window.geccErr(title, e, function(){ draw(); }); else alert(title + ' ไม่สำเร็จ: ' + (e && e.message || e)); }
   function pill(cls, t){ return '<span class="rv-pill ' + cls + '">' + esc(t) + '</span>'; }
   function lineText(r){ return (r[5] || []).map(function(i){ return F.LINES[i]; }).join(', '); }
   function addDays(n){ var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -873,7 +880,8 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       else if(TAB === 'report') await drawReport();
     }catch(e){
       var m = String(e && (e.message || e.code) || e);
-      $('p-' + TAB).innerHTML = '<div class="rv-card rv-empty"><b>โหลดข้อมูลไม่สำเร็จ</b>' + (/flow_|relation|does not exist|schema cache/i.test(m) ? 'ยังไม่ได้สร้างตารางในฐานข้อมูลกลาง — เปิด supabase-setup.sql แล้วกด Run อีกครั้ง (รันซ้ำได้ ไม่กระทบข้อมูลเดิม)' : esc(m)) + '</div>';
+      $('p-' + TAB).innerHTML = '<div class="rv-card rv-empty"><b>โหลดข้อมูลไม่สำเร็จ</b>' + (/flow_|relation|does not exist|schema cache/i.test(m) ? 'ยังไม่ได้สร้างตารางในฐานข้อมูลกลาง — เปิด supabase-setup.sql แล้วกด Run อีกครั้ง (รันซ้ำได้ ไม่กระทบข้อมูลเดิม)' : esc(m)) + '<br><br><button class="rv-btn" type="button" id="rv-retry">ลองใหม่</button></div>';
+      var rt = $('rv-retry'); if(rt) rt.onclick = function(){ draw(); };
     }
   }
 
@@ -894,7 +902,11 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       if(!sub || sub.status === 'returned') h += '<button class="rv-btn" id="rv-send" type="button">📤 ' + (sub ? 'ส่งผลประเมินอีกครั้ง' : 'ส่งผลประเมิน') + '</button> <a class="rv-btn g" style="text-decoration:none;display:inline-block" href="gecc-audit.html">ไปแก้ในหน้าตรวจประเมิน</a>';
       if(sub && sub.status === 'approved') h += '<p class="rv-sub">✅ รับรองเมื่อ ' + F.thDate(sub.reviewedAt) + ' โดย ' + esc(sub.reviewedBy) + '</p>';
       h += '</div>';
-      var hist = ROUNDS.slice().reverse();
+      var hist = ROUNDS.slice().reverse(), hh = await F.listHist(code);
+      var hl = hh.filter(function(x){ return x.roundId === rd.id; }), prevS = null;
+      if(hl.length) h += '<div class="rv-card"><h2>ประวัติการส่งและตรวจของรอบนี้</h2><p class="rv-sub">ดูคะแนนก่อน-หลังแก้ไขได้จากที่นี่</p>' + hl.map(function(x){
+        var d = ''; if(x.event === 'submitted' && x.score != null){ if(prevS != null){ var dd = Math.round((x.score - prevS) * 10) / 10; d = ' (' + (dd > 0 ? '+' : '') + dd + ' จากครั้งก่อน)'; } prevS = x.score; }
+        return '<div style="padding:6px 0;border-top:1px solid var(--divider);font-size:13.5px">' + F.thDate(x.at) + ' · ' + ({ submitted:'ส่งผลประเมิน', returned:'เจ้าหน้าที่ส่งกลับแก้', approved:'เจ้าหน้าที่รับรอง' })[x.event] + (x.event === 'submitted' ? ' · คะแนน ' + x.score + d : '') + '</div>'; }).join('') + '</div>';
       h += '<div class="rv-card"><h2>ประวัติรอบประเมินของสถานี</h2><div class="rv-scroll" style="max-height:none"><table class="rv-tbl"><thead><tr><th>รอบ</th><th>กำหนดส่ง</th><th>สถานะ</th><th class="n">คะแนนที่ส่ง</th></tr></thead><tbody>' +
         hist.map(function(r){ var s = cr.by[r.id], t = F.stateOf(r, s); return '<tr><td>' + esc(r.title) + (r.closed ? ' ' + pill('dim', 'ปิดรอบ') : '') + '</td><td>' + F.thDate(r.due) + '</td><td>' + pill(t.cls, t.text) + '</td><td class="n">' + (s && s.score != null ? s.score : '–') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
     }
@@ -914,7 +926,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   /* ===== เจ้าหน้าที่: รอบประเมิน ===== */
   function drawRounds(){
     var sts = F.stations(), h = '';
-    h += '<div class="rv-card"><h2>ตั้งรอบประเมินใหม่</h2><p class="rv-sub">เช่น "ไตรมาสที่ 2/2569 ส่งภายใน 30 มิ.ย." ระบบจะเตือนสถานีที่ยังไม่ส่งในศูนย์แจ้งเตือนและป๊อปอัปเมื่อเข้าสู่ระบบ</p>' +
+    h += '<div class="rv-card rv-w"><h2>ตั้งรอบประเมินใหม่</h2><p class="rv-sub">เช่น "ไตรมาสที่ 2/2569 ส่งภายใน 30 มิ.ย." ระบบจะเตือนสถานีที่ยังไม่ส่งในศูนย์แจ้งเตือนและป๊อปอัปเมื่อเข้าสู่ระบบ</p>' +
       '<div class="rv-row"><label class="rv-f">ชื่อรอบ<input id="rd-title" maxlength="80" placeholder="เช่น ไตรมาสที่ 2/2569"></label>' +
       '<label class="rv-f s">กำหนดส่ง<input id="rd-due" type="date" value="' + addDays(30) + '"></label>' +
       '<label class="rv-f">หมายเหตุ (ไม่บังคับ)<input id="rd-note" maxlength="120" placeholder="เช่น ส่งเฉพาะเกณฑ์ที่ 1–2"></label>' +
@@ -930,7 +942,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
         '<div class="rv-bar" role="img" aria-label="รับรอง ' + ap + ' รอตรวจ ' + wt + ' ส่งกลับ ' + rt + ' ยังไม่ส่ง ' + miss.length + '"><i class="a" style="width:' + ap / n * 100 + '%"></i><i class="b" style="width:' + wt / n * 100 + '%"></i><i class="c" style="width:' + rt / n * 100 + '%"></i></div>' +
         '<div class="rv-legend"><span><i style="background:#10B981"></i>รับรองแล้ว ' + ap + '</span><span><i style="background:#3B82F6"></i>รอตรวจ ' + wt + '</span><span><i style="background:#EF4444"></i>ส่งกลับแก้ ' + rt + '</span><span><i style="background:var(--divider);border:1px solid var(--border)"></i>ยังไม่ส่ง ' + miss.length + '</span></div>' +
         '<div class="rv-row" style="margin-top:12px"><button class="rv-btn g" data-a="miss" type="button">ดูสถานีที่ยังไม่ส่ง (' + miss.length + ')</button>' +
-        '<button class="rv-btn g" data-a="due" type="button">เลื่อนกำหนดส่ง</button><button class="rv-btn g" data-a="close" type="button">' + (r.closed ? 'เปิดรอบอีกครั้ง' : 'ปิดรอบ') + '</button><button class="rv-btn g" data-a="del" type="button">ลบรอบ</button></div><div class="rv-missing" hidden></div></div>';
+        '<button class="rv-btn g rv-w" data-a="due" type="button">เลื่อนกำหนดส่ง</button><button class="rv-btn g rv-w" data-a="close" type="button">' + (r.closed ? 'เปิดรอบอีกครั้ง' : 'ปิดรอบ') + '</button><button class="rv-btn g rv-w" data-a="del" type="button">ลบรอบ</button></div><div class="rv-missing" hidden></div></div>';
     });
     $('p-rounds').innerHTML = h;
     $('rd-add').onclick = async function(){
@@ -987,7 +999,11 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     var host = $('rv-modal-host'), rd = ROUNDS.filter(function(r){ return r.id === rid; })[0], sub = subOf(rid, code);
     host.innerHTML = '<div class="rv-modal" role="dialog" aria-modal="true" aria-label="ตรวจผลประเมิน"><div class="rv-box"><p class="rv-sub">กำลังโหลดผลประเมิน…</p></div></div>';
     var items, ev, fails;
-    try{ items = await F.loadItems(code); ev = F.eval(items); fails = F.failing(items); }catch(e){ host.innerHTML = ''; err('โหลดผลประเมินของสถานี', e); return; }
+    var hist = []; try{ hist = await F.listHist(code, rid); items = await F.loadItems(code); ev = F.eval(items); fails = F.failing(items); }catch(e){ host.innerHTML = ''; err('โหลดผลประเมินของสถานี', e); return; }
+    var EV = { submitted:'ส่งผลประเมิน', returned:'ส่งกลับแก้', approved:'รับรอง' }, lastSc = null;
+    var histHtml = hist.length ? '<div class="rv-note" style="margin-top:0"><b>ประวัติของสถานีในรอบนี้</b><br>' + hist.map(function(h){
+      var d = ''; if(h.event === 'submitted' && h.score != null){ if(lastSc != null){ var x = Math.round((h.score - lastSc) * 10) / 10; d = ' <b style="color:' + (x >= 0 ? '#0A6B49' : '#A8261B') + '">(' + (x > 0 ? '+' : '') + x + ' จากครั้งก่อน)</b>'; } lastSc = h.score; }
+      return F.thDate(h.at) + ' · ' + EV[h.event] + (h.event === 'submitted' ? ' คะแนน ' + (h.score == null ? '–' : h.score) + d : '') + ' · ' + esc(h.by || ''); }).join('<br>') + '</div>' : '';
     var openActs = ACTS.filter(function(a){ return a.code === code && (a.status === 'open' || a.status === 'doing' || a.status === 'done'); });
     var actBy = {}; ACTS.filter(function(a){ return a.code === code; }).forEach(function(a){ if(!actBy[a.key] || String(a.createdAt) > String(actBy[a.key].createdAt)) actBy[a.key] = a; });
     var SEC = { '11':'เกณฑ์ 1', '12':'เกณฑ์ 2.1', '13':'เกณฑ์ 2.2', '14':'เกณฑ์ 3' }, secN = {};
@@ -996,10 +1012,10 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     var h = '<div class="rv-modal" role="dialog" aria-modal="true" aria-label="ตรวจผลประเมิน"><div class="rv-box">' +
       '<h2>' + esc(F.stName(code)) + ' · ' + esc(rd ? rd.title : '') + '</h2><p class="rv-sub">ส่งเมื่อ ' + F.thDate(sub && sub.submittedAt) + ' (คะแนนตอนส่ง ' + (sub && sub.score != null ? sub.score : '–') + ') · <a href="gecc-audit.html" target="_blank" rel="noopener" id="rv-open-audit">เปิดหน้าตรวจประเมินของสถานีนี้</a></p>' +
       '<div class="rv-grid"><div class="rv-kpi"><b>' + ev.total + '</b><span>คะแนนล่าสุด (เต็ม 300)</span></div><div class="rv-kpi"><b>' + (ev.level >= 0 ? F.LEVELS[ev.level] : '–') + '</b><span>' + (ev.level >= 0 ? 'ระดับที่ได้' : 'ยังไม่ถึงเกณฑ์') + '</span></div><div class="rv-kpi"><b>' + fails.length + '</b><span>ข้อที่ยังไม่ผ่าน</span></div><div class="rv-kpi"><b>' + openActs.length + '</b><span>งานแก้ไขค้างอยู่</span></div></div>' +
-      '<h2 style="font-size:15px;margin-top:6px">ข้อที่ยังไม่ผ่าน — ติ๊กข้อที่ต้องให้แก้ แล้วใส่เหตุผล</h2><p class="rv-sub" style="margin:0 0 8px">แยกตามหมวด: ' + esc(secTxt || '–') + ' · ป้ายสีที่ท้ายข้อ = เคยส่งให้แก้ไปแล้ว</p><div class="rv-row"><button class="rv-btn g" id="rv-all" type="button">เลือกทั้งหมด (ที่ยังไม่เคยส่งแก้)</button><button class="rv-btn g" id="rv-none" type="button">ไม่เลือก</button><label class="rv-f s" style="min-width:170px">กำหนดแก้ไข<input id="rv-due" type="date" value="' + addDays(14) + '"></label></div>' +
+      histHtml + '<h2 style="font-size:15px;margin-top:6px">ข้อที่ยังไม่ผ่าน — ติ๊กข้อที่ต้องให้แก้ แล้วใส่เหตุผล</h2><p class="rv-sub" style="margin:0 0 8px">แยกตามหมวด: ' + esc(secTxt || '–') + ' · ป้ายสีที่ท้ายข้อ = เคยส่งให้แก้ไปแล้ว</p><div class="rv-row rv-w"><button class="rv-btn g" id="rv-all" type="button">เลือกทั้งหมด (ที่ยังไม่เคยส่งแก้)</button><button class="rv-btn g" id="rv-none" type="button">ไม่เลือก</button><label class="rv-f s" style="min-width:170px">กำหนดแก้ไข<input id="rv-due" type="date" value="' + addDays(14) + '"></label></div>' +
       '<div class="rv-fail" id="rv-fail">' + (fails.length ? fails.map(function(f, i){ var pa = actBy[f.key], pt = pa ? ACT_TXT[pa.status] : null; return '<div class="rv-fi' + (pa && pa.status !== 'verified' ? ' has' : '') + '" data-k="' + f.key + '"><input type="checkbox" id="rf' + i + '" aria-label="เลือกข้อนี้"><div><label for="rf' + i + '">' + esc(f.label) + (pt ? ' ' + pill(pt[1], pt[0]) : '') + '</label><div class="rs"><input type="text" maxlength="200" placeholder="เหตุผล/สิ่งที่ต้องแก้ (เช่น ขาดรูปหลักฐานป้ายบอกทาง)" aria-label="เหตุผล"></div></div></div>'; }).join('') : '<div class="rv-empty">ทุกข้อผ่านแล้ว</div>') + '</div>' +
-      '<label class="rv-f">ข้อความถึงสถานี (ภาพรวม)<textarea id="rv-note" maxlength="400" placeholder="เช่น ขอให้แก้ไขภายในกำหนดแล้วส่งกลับมาอีกครั้ง"></textarea></label>' +
-      '<div class="rv-sticky"><button class="rv-btn g" id="rv-x" type="button">ปิด</button><button class="rv-btn no" id="rv-ret" type="button">↩️ ส่งกลับแก้</button><button class="rv-btn ok" id="rv-ok" type="button">✅ รับรอง</button></div></div></div>';
+      '<label class="rv-f rv-w">ข้อความถึงสถานี (ภาพรวม)<textarea id="rv-note" maxlength="400" placeholder="เช่น ขอให้แก้ไขภายในกำหนดแล้วส่งกลับมาอีกครั้ง"></textarea></label>' +
+      '<div class="rv-sticky"><button class="rv-btn g" id="rv-x" type="button">ปิด</button><button class="rv-btn no rv-w" id="rv-ret" type="button">↩️ ส่งกลับแก้</button><button class="rv-btn ok rv-w" id="rv-ok" type="button">✅ รับรอง</button></div></div></div>';
     host.innerHTML = h;
     var modal = host.querySelector('.rv-modal');
     function close(){ host.innerHTML = ''; document.removeEventListener('keydown', onKey); }
@@ -1043,16 +1059,16 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     var h = '<div class="rv-card">';
     h += '<div class="rv-chips">' + [['open', 'ต้องแก้ไข'], ['late', 'เลยกำหนด'], ['done', 'แก้แล้ว รอตรวจ'], ['verified', 'ตรวจยืนยันแล้ว'], ['all', 'ทั้งหมด']].map(function(c){ return '<button type="button" class="rv-chip" data-s="' + c[0] + '" aria-pressed="' + (ACT_F.st === c[0]) + '">' + c[1] + ' (' + cnt(c[0]) + ')</button>'; }).join('') + '</div>';
     if(!STAFF){
-      h += '<div class="rv-row" style="margin-bottom:14px"><label class="rv-f">ค้นหา (สถานี / ข้อ / ผู้รับผิดชอบ)<input id="ac-q" value="' + esc(ACT_F.q) + '" placeholder="พิมพ์เพื่อค้นหา"></label><label class="rv-f s">สาย<select id="ac-line"><option value="">ทุกสาย</option>' + F.LINES.map(function(n, i){ return '<option value="' + i + '"' + (String(ACT_F.line) === String(i) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><button class="rv-btn g" id="ac-new" type="button">+ เพิ่มงานแก้ไขเอง</button></div><div id="ac-form" hidden></div>';
+      h += '<div class="rv-row" style="margin-bottom:14px"><label class="rv-f">ค้นหา (สถานี / ข้อ / ผู้รับผิดชอบ)<input id="ac-q" value="' + esc(ACT_F.q) + '" placeholder="พิมพ์เพื่อค้นหา"></label><label class="rv-f s">สาย<select id="ac-line"><option value="">ทุกสาย</option>' + F.LINES.map(function(n, i){ return '<option value="' + i + '"' + (String(ACT_F.line) === String(i) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><button class="rv-btn g rv-w" id="ac-new" type="button">+ เพิ่มงานแก้ไขเอง</button></div><div id="ac-form" hidden></div>';
     }
     var list = actionsFiltered();
     if(!list.length) h += '<div class="rv-empty"><b>' + (ACTS.length ? 'ไม่มีงานในกลุ่มนี้' : 'ยังไม่มีงานแก้ไข') + '</b>' + (ACTS.length ? 'ลองเลือกกลุ่มอื่นด้านบน' : (STAFF ? 'เมื่อเจ้าหน้าที่ส่งผลประเมินกลับมาให้แก้ ข้อที่ต้องแก้จะแสดงที่นี่' : 'เมื่อกด "ส่งกลับแก้" ในแท็บรอตรวจ ข้อที่ไม่ผ่านจะกลายเป็นงานแก้ไขที่นี่')) + '</div>';
     list.slice(0, 200).forEach(function(a){
       var t = ACT_TXT[a.status] || ['', 'dim'], late = F.actionLate(a), canEdit = STAFF ? a.status !== 'verified' : true;
       h += '<div class="rv-act' + (late ? ' late' : '') + '" data-id="' + a.id + '"><h3>' + esc(a.label || a.key) + '</h3><div class="m"><span>' + esc(F.stName(a.code)) + '</span>' + pill(t[1], t[0]) + (late ? pill('bad', 'เลยกำหนด') : '') + '<span>ผู้รับผิดชอบ: ' + esc(a.owner || 'ยังไม่ระบุ') + '</span><span>กำหนด: ' + F.thDate(a.due) + '</span></div>' +
-        (a.reason ? '<div class="why"><b>เหตุผล/สิ่งที่ต้องแก้:</b> ' + esc(a.reason) + '</div>' : '') + (a.doneNote ? '<div class="why"><b>สถานีแจ้งว่า:</b> ' + esc(a.doneNote) + '</div>' : '') + (a.photo ? '<img class="ph" src="' + a.photo + '" alt="รูปหลังแก้ไข">' : '');
+        (/^plan:/.test(a.key) ? '<div class="m"><span>จากแผนงาน</span><a href="gecc-plan.html" style="color:var(--amber-dim);font-weight:600">เปิดหน้าแผนงาน →</a></div>' : '') + (/^cmp:/.test(a.key) ? '<div class="m"><span>จากข้อร้องเรียนเลขที่ ' + esc(a.key.slice(4)) + '</span><a href="gecc-feedback.html" style="color:var(--amber-dim);font-weight:600">เปิดหน้าข้อร้องเรียน →</a></div>' : '') + (a.reason ? '<div class="why"><b>เหตุผล/สิ่งที่ต้องแก้:</b> ' + esc(a.reason) + '</div>' : '') + (a.doneNote ? '<div class="why"><b>สถานีแจ้งว่า:</b> ' + esc(a.doneNote) + '</div>' : '') + (a.photo ? '<img class="ph" src="' + a.photo + '" alt="รูปหลังแก้ไข">' : '');
       if(canEdit){
-        h += '<div class="rv-edit">' +
+        h += '<div class="rv-edit rv-w">' +
           (STAFF ? '<label class="rv-f">สถานะ<select data-f="status"><option value="open"' + (a.status === 'open' ? ' selected' : '') + '>ต้องแก้ไข</option><option value="doing"' + (a.status === 'doing' ? ' selected' : '') + '>กำลังแก้ไข</option><option value="done"' + (a.status === 'done' ? ' selected' : '') + '>แก้แล้ว (ขอให้ตรวจ)</option></select></label>' : '') +
           '<label class="rv-f">ผู้รับผิดชอบ<input data-f="owner" maxlength="60" value="' + esc(a.owner) + '"></label><label class="rv-f">กำหนดเสร็จ<input type="date" data-f="due" value="' + esc(a.due) + '"></label>' +
           (STAFF ? '<label class="rv-f">บันทึกการแก้ไข<input data-f="doneNote" maxlength="200" value="' + esc(a.doneNote) + '" placeholder="เช่น ติดป้ายใหม่แล้ว"></label><label class="rv-f">แนบรูปหลังแก้<input type="file" accept="image/*" data-f="photo"></label>' : '') +
@@ -1114,11 +1130,11 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   async function drawReport(){
     if(!RP.rid || !ROUNDS.some(function(r){ return r.id === RP.rid; })){ var o = ROUNDS.filter(function(r){ return !r.closed; }); RP.rid = (o[o.length - 1] || ROUNDS[ROUNDS.length - 1] || {}).id || ''; }
     $('p-report').innerHTML = '<div class="rv-card"><p class="rv-sub">กำลังรวบรวมผลประเมินทุกสถานี…</p></div>';
-    var data = await F.loadAll();
+    var data = await F.loadAll(), hist = RP.rid ? await F.listHist(null, RP.rid) : [];
     var openBy = {}; ACTS.forEach(function(a){ if(a.status === 'open' || a.status === 'doing' || a.status === 'done') openBy[a.code] = (openBy[a.code] || 0) + 1; });
     var rows = F.stations().map(function(r){
       var e = F.eval(data[r[0]]), s = RP.rid ? subOf(RP.rid, r[0]) : null;
-      return { code:r[0], name:F.stName(r[0]), lines:r[5], cls:r[4], e:e, sub:s, open:openBy[r[0]] || 0 };
+      return { code:r[0], name:F.stName(r[0]), lines:r[5], cls:r[4], e:e, sub:s, open:openBy[r[0]] || 0, pg:RP.rid ? F.progress(hist, RP.rid, r[0]) : null };
     });
     RP.all = rows;
     paintReport();
@@ -1142,8 +1158,8 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       '<div class="rv-pr-only"><h2 style="font-size:18px;margin:0">รายงานสรุปผลการประเมินมาตรฐาน GECC — ' + esc(scopeName) + '</h2><div style="font-size:12px">' + (rd ? 'รอบ: ' + esc(rd.title) + ' · ' : '') + 'ข้อมูล ณ ' + F.thDate(F.today()) + '</div></div>' +
       '<div class="rv-grid"><div class="rv-kpi"><b>' + rows.length + '</b><span>สถานีในขอบเขต</span></div><div class="rv-kpi"><b>' + started.length + '</b><span>เริ่มประเมินแล้ว</span></div><div class="rv-kpi"><b>' + pass.length + '</b><span>ผ่านมาตรฐาน</span></div><div class="rv-kpi"><b>' + (started.length ? avg.toFixed(1) : '–') + '</b><span>คะแนนเฉลี่ย (เต็ม 300)</span></div></div>';
     if(!rows.length) h += '<div class="rv-empty"><b>ไม่มีสถานีในขอบเขตนี้</b></div>';
-    else h += '<div class="rv-scroll"><table class="rv-tbl"><thead><tr><th class="n">อันดับ</th><th class="n">รหัส</th><th>สถานี</th><th>สาย</th><th class="n">ชั้น</th><th class="n">คะแนน</th><th>ระดับ</th><th>สถานะการส่ง</th><th class="n">งานแก้ค้าง</th></tr></thead><tbody>' + rows.map(function(r){
-      return '<tr><td class="n">' + (r.rank == null ? '–' : r.rank) + '</td><td class="n">' + r.code + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.lines.map(function(i){ return F.LINES[i]; }).join(', ')) + '</td><td class="n">' + r.cls + '</td><td class="n">' + (r.e.started ? r.e.total : '–') + '</td><td>' + esc(lvText(r.e)) + '</td><td>' + esc(subText(r)) + '</td><td class="n">' + (r.open || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    else h += '<div class="rv-scroll"><table class="rv-tbl"><thead><tr><th class="n">อันดับ</th><th class="n">รหัส</th><th>สถานี</th><th>สาย</th><th class="n">ชั้น</th><th class="n">คะแนน</th><th>ระดับ</th><th>สถานะการส่ง</th><th class="n" title="คะแนนส่งครั้งล่าสุด เทียบครั้งแรกในรอบ">เปลี่ยนแปลง</th><th class="n">งานแก้ค้าง</th></tr></thead><tbody>' + rows.map(function(r){
+      return '<tr><td class="n">' + (r.rank == null ? '–' : r.rank) + '</td><td class="n">' + r.code + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.lines.map(function(i){ return F.LINES[i]; }).join(', ')) + '</td><td class="n">' + r.cls + '</td><td class="n">' + (r.e.started ? r.e.total : '–') + '</td><td>' + esc(lvText(r.e)) + '</td><td>' + esc(subText(r)) + '</td><td class="n">' + (r.pg && r.pg.count > 1 ? (r.pg.delta > 0 ? '+' : '') + r.pg.delta : '') + '</td><td class="n">' + (r.open || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     h += '</div>';
     $('p-report').innerHTML = h;
     $('rp-line').onchange = function(){ RP.line = this.value; paintReport(); };
@@ -1152,8 +1168,8 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     $('rp-x').onclick = function(){ exportXlsx(rows, scopeName, rd); };
   }
   function exportXlsx(rows, scopeName, rd){
-    var s1 = [['อันดับ', 'รหัสสถานี', 'สถานี', 'สาย', 'ชั้นสถานี', 'คะแนนรวม (เต็ม 300)', 'ระดับ', 'ผ่านมาตรฐาน', 'เกณฑ์ที่ 1 (ข้อที่ผ่านจาก 15)', 'สถานะการส่ง' + (rd ? ' — ' + rd.title : ''), 'งานแก้ไขค้าง']];
-    rows.forEach(function(r){ s1.push([r.rank == null ? '' : r.rank, r.code, r.name, r.lines.map(function(i){ return F.LINES[i]; }).join(', '), r.cls, r.e.started ? r.e.total : '', lvText(r.e), r.e.status === 'pass' ? 'ผ่าน' : (r.e.started ? 'ไม่ผ่าน' : 'ยังไม่เริ่ม'), r.e.c1, subText(r), r.open]); });
+    var s1 = [['อันดับ', 'รหัสสถานี', 'สถานี', 'สาย', 'ชั้นสถานี', 'คะแนนรวม (เต็ม 300)', 'ระดับ', 'ผ่านมาตรฐาน', 'เกณฑ์ที่ 1 (ข้อที่ผ่านจาก 15)', 'สถานะการส่ง' + (rd ? ' — ' + rd.title : ''), 'คะแนนส่งครั้งแรกในรอบ', 'คะแนนส่งล่าสุด', 'เปลี่ยนแปลง', 'งานแก้ไขค้าง']];
+    rows.forEach(function(r){ s1.push([r.rank == null ? '' : r.rank, r.code, r.name, r.lines.map(function(i){ return F.LINES[i]; }).join(', '), r.cls, r.e.started ? r.e.total : '', lvText(r.e), r.e.status === 'pass' ? 'ผ่าน' : (r.e.started ? 'ไม่ผ่าน' : 'ยังไม่เริ่ม'), r.e.c1, subText(r), r.pg ? r.pg.first : '', r.pg ? r.pg.last : '', r.pg && r.pg.count > 1 ? r.pg.delta : '', r.open]); });
     var s2 = [['สาย', 'จำนวนสถานี', 'เริ่มประเมินแล้ว', 'ผ่านมาตรฐาน', 'ระดับพื้นฐาน', 'ระดับก้าวหน้า', 'ระดับเป็นเลิศ', 'คะแนนเฉลี่ย']];
     F.LINES.forEach(function(nm, li){
       var g = (RP.all || []).filter(function(r){ return r.lines.indexOf(li) > -1; }); if(!g.length) return;
@@ -1162,7 +1178,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     });
     var s3 = [['สถานี', 'ข้อประเมิน', 'เหตุผล', 'ผู้รับผิดชอบ', 'กำหนดเสร็จ', 'สถานะ']];
     ACTS.filter(function(a){ return a.status !== 'verified' && (RP.line === '' || (F.stRow(a.code) && F.stRow(a.code)[5].indexOf(Number(RP.line)) > -1)); }).forEach(function(a){ s3.push([F.stName(a.code), a.label || a.key, a.reason, a.owner, a.due, (ACT_TXT[a.status] || [''])[0]]); });
-    var blob = F.xlsx([{ name:'สรุปรายสถานี', rows:s1, widths:[9, 11, 30, 26, 10, 18, 16, 14, 20, 28, 12] }, { name:'สรุปรายสาย', rows:s2, widths:[26, 14, 16, 14, 14, 14, 14, 14] }, { name:'งานแก้ไขค้าง', rows:s3, widths:[30, 60, 40, 22, 14, 18] }]);
+    var blob = F.xlsx([{ name:'สรุปรายสถานี', rows:s1, widths:[9, 11, 30, 26, 10, 18, 16, 14, 20, 28, 16, 14, 12, 12] }, { name:'สรุปรายสาย', rows:s2, widths:[26, 14, 16, 14, 14, 14, 14, 14] }, { name:'งานแก้ไขค้าง', rows:s3, widths:[30, 60, 40, 22, 14, 18] }]);
     var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
     F.download(blob, 'gecc-summary-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.xlsx');
     toast('ส่งออก Excel แล้ว (' + rows.length + ' สถานี)');
@@ -1449,12 +1465,46 @@ document.addEventListener('keydown', function(e){
   var n = 0, t = setInterval(function(){ if(dock() || ++n > 40) clearInterval(t); }, 150);
 })();
 
+
+/* ===== บทบาทผู้บริหาร (ดูอย่างเดียว): บล็อกการเขียนฝั่งหน้าเว็บ + ป้ายแจ้ง (ฐานข้อมูลบล็อกซ้ำอีกชั้นด้วย policy) ===== */
+(function(){
+  if(window.__geccRO) return; window.__geccRO = true;
+  var MSG = 'บัญชีผู้บริหารดูข้อมูลได้อย่างเดียว ไม่สามารถเพิ่ม แก้ไข หรือลบข้อมูลได้';
+  function apply(me){
+    if(!me || !me.readonly || !window.GeccDB || !window.GeccDB.client) return;
+    var c = window.GeccDB.client; if(c.__ro) return; c.__ro = true;
+    var ro = new Proxy(function(){}, { get:function(t, k){ if(k === 'then') return function(res){ res({ data:null, error:{ message:MSG, code:'READONLY' } }); }; return ro; }, apply:function(){ return ro; } });
+    var of = c.from.bind(c);
+    c.from = function(t){ var b = of(t); ['insert', 'update', 'upsert', 'delete'].forEach(function(m){ if(b[m]) b[m] = function(){ return ro; }; }); return b; };
+    var orpc = c.rpc.bind(c);
+    c.rpc = function(n, a, o){ if(/^admin_/.test(n)) return ro(); return orpc(n, a, o); };
+    try{ var os = c.storage.from.bind(c.storage); c.storage.from = function(b){ var x = os(b); ['upload', 'remove', 'update', 'move', 'copy'].forEach(function(m){ if(x[m]) x[m] = function(){ return Promise.resolve({ data:null, error:{ message:MSG } }); }; }); return x; }; }catch(e){}
+    document.documentElement.setAttribute('data-ro', '1');
+    var p = document.createElement('div'); p.id = 'gecc-ro-pill'; p.setAttribute('role', 'status');
+    p.style.cssText = 'position:fixed;top:78px;right:14px;z-index:480;background:#1D3F9E;color:#fff;font:600 12.5px var(--font-th,"Noto Sans Thai",sans-serif);padding:6px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none';
+    p.textContent = '👁 ผู้บริหาร · ดูอย่างเดียว';
+    if(document.body) document.body.appendChild(p); else document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(p); });
+  }
+  function boot(){
+    if(!window.GeccDB || !window.GeccDB.ready) return;
+    window.GeccDB.ready.then(apply, function(){});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
 /* ===== ตัวเลขแจ้งเตือนนัดหมาย (ทุกหน้า) ===== */
 (function(){
   var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
   function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  /* เตือนล่วงหน้าตามที่ตั้งไว้ต่อนัด: rd = วัน (ว่าง = 7, -1 = ไม่เตือน), rt = เวลาเริ่มเตือนในวันนั้น */
+  function remindOK(a, d){
+    var rd = a.rd; if(rd === -1) return false;
+    var days = rd == null ? 7 : rd; if(d > days) return false;
+    if(d === days && a.rt){ var n = new Date(); if(pad(n.getHours()) + ':' + pad(n.getMinutes()) < a.rt) return false; }
+    return true;
+  }
   function diff(a, b){ var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) / 86400000); }
   var staff = ls('gecc-role') === 'staff', own = (ls('gecc-station-code') || 'BKK-004').toUpperCase(); own = LEG[own] || own;
   function inScope(c){ if(staff) return c === own; return !window.GeccScope || window.GeccScope.allows(c); }
@@ -1464,14 +1514,14 @@ document.addEventListener('keydown', function(e){
       if(window.GeccDB && window.GeccDB.enabled){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
       else arr = JSON.parse(ls('gecc-appointments') || '[]');
     }catch(e){ arr = []; }
-    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), title:r.title || 'นัดหมายตรวจประเมิน', time:String(r.start_time || r.at || '').slice(0, 5), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [] }; })
+    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), title:r.title || 'นัดหมายตรวจประเมิน', time:String(r.start_time || r.at || '').slice(0, 5), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [], rd:(r.remind_days == null ? null : Number(r.remind_days)), rt:String(r.remind_time || '').slice(0, 5) }; })
       .filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
   }
   async function refresh(){
     var today = ymd(new Date()), arr = await load(), read = []; try{ read = JSON.parse(ls('gecc-notif-read') || '[]'); }catch(e){}
     var n = 0;
     arr.forEach(function(a){
-      if(a.end < today) return; var d = diff(a.start, today); if(d > 7) return;
+      if(a.end < today) return; var d = diff(a.start, today); if(!remindOK(a, d)) return;
       var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
       if(!ok) return;
       var stage = d <= 0 ? 't' : d === 1 ? 'n' : d <= 3 ? 'w' : 'f';
@@ -1497,7 +1547,7 @@ document.addEventListener('keydown', function(e){
     try{ if(sessionStorage.getItem('gecc-appt-greeted') === '1') return; }catch(e){}
     var today = ymd(new Date()), arr = await load(), list = [];
     arr.forEach(function(a){
-      if(a.end < today) return; var d = diff(a.start, today); if(d > 7) return;
+      if(a.end < today) return; var d = diff(a.start, today); if(!remindOK(a, d)) return;
       var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
       if(ok) list.push({ a:a, d:Math.max(d, 0) });
     });
@@ -1590,7 +1640,7 @@ document.addEventListener('keydown', function(e){
     else if(/fetch|network|timeout|offline|load failed/i.test(d)) h += ' · ดูเหมือนการเชื่อมต่ออินเทอร์เน็ตมีปัญหา';
     return h;
   }
-  window.geccErr = function(title, e){
+  window.geccErr = function(title, e, retry){
     var d = (e && e.message) ? e.message : (e == null ? '' : String(e));
     var box = document.querySelector('.gerr-box');
     if(!box){ box = document.createElement('div'); box.className = 'gerr-box'; document.body.appendChild(box); }
@@ -1599,6 +1649,11 @@ document.addEventListener('keydown', function(e){
     function esc(x){ return String(x).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
     el.innerHTML = '<b>' + esc(title) + '</b><p>' + esc(hint(title, d)) + '</p><button type="button">ปิด</button>' + (d ? '<details><summary>รายละเอียดสำหรับเจ้าหน้าที่</summary><code>' + esc(d) + '</code></details>' : '');
     el.querySelector('button').onclick = function(){ el.remove(); };
+    if(typeof retry === 'function'){
+      var rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'ลองใหม่'; rb.style.fontWeight = '700';
+      rb.onclick = function(){ el.remove(); try{ retry(); }catch(x){} };
+      el.querySelector('button').before(rb);
+    }
     box.appendChild(el);
     try{ console.error('[GECC]', title, e); }catch(x){}
   };
