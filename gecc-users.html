@@ -1786,7 +1786,7 @@ function render(){
     '<div class="ac-bar" id="ac-bar"><i id="ac-bar-i"></i></div></div>' +
     '<button class="ac-btn" id="ac-bulk-btn" onclick="ac.bulk()"' + (miss.length ? '' : ' disabled') + '>สร้างบัญชีทั้งหมด</button></div>';
   if(!RO()) h += '<div class="ac-card ac-form" id="ac-form"><div class="ac-grid">' +
-    '<div><label>บทบาท</label><select class="ac-in" id="ac-role" onchange="ac.roleChange()"><option value="staff">นายสถานี</option><option value="officer">เจ้าหน้าที่</option></select></div>' +
+    '<div><label>บทบาท</label><select class="ac-in" id="ac-role" onchange="ac.roleChange()"><option value="staff">นายสถานี</option><option value="officer">เจ้าหน้าที่</option><option value="exec">ผู้บริหาร (ดูอย่างเดียว)</option></select></div>' +
     '<div id="ac-ln-wrap" style="display:none;grid-column:1 / -1"><label>สายที่เจ้าหน้าที่ดูแล</label>' + linePick('nl', null) + '<div style="font-size:12px;color:var(--text-faint);margin-top:6px">เจ้าหน้าที่เฉพาะสายจะเห็นและค้นหาได้เฉพาะสถานีในสายที่เลือก (สถานีที่คร่อมหลายสายนับด้วย) และจัดการบัญชีไม่ได้ · นายสถานีจะติดต่อได้ทั้งเจ้าหน้าที่ทุกสายและเจ้าหน้าที่สายของสถานีตน</div></div>' +
     '<div id="ac-st-wrap"><label>สถานี (พิมพ์ชื่อ / รหัส / ชื่อย่อ)</label><input class="ac-in" id="ac-st" list="ac-st-list" autocomplete="off" onchange="ac.pickStation()"><datalist id="ac-st-list">' + ST_LIST.map(function(r){ return '<option value="' + esc(stLabel(r)) + '"></option>'; }).join('') + '</datalist></div>' +
     '<div><label>รหัสผู้ใช้ที่ใช้ล็อกอิน</label><input class="ac-in" id="ac-user" placeholder="เช่น 1001"></div>' +
@@ -1873,7 +1873,7 @@ window.ac = {
     await reload();
   },
   create: async function(){
-    var role = document.getElementById('ac-role').value, user = document.getElementById('ac-user').value.trim(), name = document.getElementById('ac-name').value.trim(), pw = document.getElementById('ac-pw').value;
+    var role = document.getElementById('ac-role').value, isExec = role === 'exec'; if(isExec) role = 'officer'; var user = document.getElementById('ac-user').value.trim(), name = document.getElementById('ac-name').value.trim(), pw = document.getElementById('ac-pw').value;
     var stCode = '';
     if(role === 'staff'){ var m = document.getElementById('ac-st').value.match(/^(\d{4})\b/); stCode = m ? m[1] : ''; if(!stCode || !stRow(stCode)){ alert('กรุณาเลือกสถานีจากรายการ'); return; } }
     if(!user){ alert('กรุณาระบุรหัสผู้ใช้'); return; }
@@ -1886,6 +1886,10 @@ window.ac = {
     var r0 = res[0] || {};
     if(!r0.ok){ geccErr('สร้างบัญชีไม่สำเร็จ', r0.error || 'ไม่ทราบสาเหตุ'); return; }
     lastCreds = { title:'สร้างบัญชีแล้ว — จดรหัสผ่านไว้ (ดูย้อนหลังไม่ได้)', text:(role === 'officer' ? 'ขอบเขต: <b>' + esc(GeccScope.label(lv.lines)) + '</b> · ' : '') + 'รหัสผู้ใช้ <b>' + esc(user.toUpperCase()) + '</b> · รหัสผ่าน <b style="font-family:var(--font-mono)">' + esc(pw) + '</b>', csv:[{ username:user.toUpperCase(), station:stCode, name:name, abbr:'', password:pw, ok:true }] };
+    if(isExec){
+      try{ await reload(); var na = ACCTS.filter(function(x){ return x.username === user; })[0]; if(!na) throw new Error('ไม่พบบัญชีที่เพิ่งสร้าง'); await window.GeccDB.setReadonly(na.id, true); }
+      catch(e){ geccErr('สร้างบัญชีแล้ว แต่ตั้งเป็นผู้บริหารไม่สำเร็จ (กดปุ่ม "ตั้งเป็นผู้บริหาร" ที่แถวบัญชีอีกครั้ง; ตรวจว่ารัน supabase-setup.sql ส่วน 5.99 แล้ว)', e); }
+    }
     await reload();
   },
   reset: function(id){
