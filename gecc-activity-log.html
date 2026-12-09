@@ -10,7 +10,7 @@
 <style>
   :root{
     --ink:#111327; --panel:#1B1F3B; --panel-line:#2E3358;
-    --cream:#F4F3FA; --amber:#FFB020; --amber-dim:#E08E00;
+    --cream:#F4F3FA; --amber:#FFB020; --amber-dim:#B45309;
     --signal:#EF4444; --good:#10B981; --teal-grey:#94A3B8;
     --font-th:'Noto Sans Thai', sans-serif; --font-mono:'JetBrains Mono', monospace;
     --page-bg:#F0F1F7;
@@ -21,9 +21,10 @@
     --input-border:#D7D9EA;
     --text-strong:#111327;
     --text-dim:#676B85;
-    --text-faint:#9497AD;
+    --text-faint:#62667F;
   }
   html[data-theme="dark"]{
+    --amber-dim:#E08E00;
     --page-bg:#0A0B16;
     --surface:#181A30;
     --surface-alt:#1E2038;
@@ -32,7 +33,7 @@
     --input-border:#34375C;
     --text-strong:#F4F3FA;
     --text-dim:#A5A8C2;
-    --text-faint:#797C9B;
+    --text-faint:#8A8DAB;
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
@@ -657,7 +658,7 @@ function mountChip(){
   function paint(){
     if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง'; chip.title = 'เชื่อมต่อฐานข้อมูลกลางแล้ว' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
     else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลมีปัญหา'; chip.title = 'ฐานข้อมูลกลางไม่ทำงาน — คลิกดูสาเหตุ'; chip.style.background = '#b42318'; }
-    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#E08E00'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#B45309'; }
   }
   function draw(){
     var m = GeccDB.me, h = '';

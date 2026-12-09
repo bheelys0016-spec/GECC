@@ -10,7 +10,7 @@
 <style>
   :root{
     --ink:#111327; --panel:#1B1F3B; --panel-line:#2E3358;
-    --cream:#F4F3FA; --amber:#FFB020; --amber-dim:#E08E00;
+    --cream:#F4F3FA; --amber:#FFB020; --amber-dim:#B45309;
     --signal:#EF4444; --good:#10B981; --teal-grey:#94A3B8;
     --font-th:'Noto Sans Thai', sans-serif; --font-mono:'JetBrains Mono', monospace;
     --page-bg:#F0F1F7;
@@ -21,9 +21,10 @@
     --input-border:#D7D9EA;
     --text-strong:#111327;
     --text-dim:#676B85;
-    --text-faint:#9497AD;
+    --text-faint:#62667F;
   }
   html[data-theme="dark"]{
+    --amber-dim:#E08E00;
     --page-bg:#0A0B16;
     --surface:#181A30;
     --surface-alt:#1E2038;
@@ -32,7 +33,7 @@
     --input-border:#34375C;
     --text-strong:#F4F3FA;
     --text-dim:#A5A8C2;
-    --text-faint:#797C9B;
+    --text-faint:#8A8DAB;
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
@@ -427,10 +428,10 @@ css.textContent = '.gp-wrap{position:relative;display:inline-block;vertical-alig
   '.gp-all{display:block;width:calc(100% - 24px);margin:4px 12px 8px;text-align:left;border-radius:10px}.gp-all:hover,.gp-tab:hover{border-color:var(--amber-dim,#E08E00)}' +
   '.gp-list{overflow-y:auto;flex:1}.gp-sec{position:sticky;top:0;z-index:1;background:var(--surface-alt,#F6F7FC);font-size:11.5px;font-weight:700;color:var(--text-dim,#676B85);padding:6px 14px;border-top:1px solid var(--divider,#EAECF5)}' +
   '.gp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;cursor:pointer}.gp-row:hover,.gp-row.act{background:var(--surface-alt,#F6F7FC)}.gp-row.cur{box-shadow:inset 3px 0 0 var(--amber,#FFB020)}' +
-  '.gp-main b{display:block;font-size:13.5px;font-weight:600}.gp-main span{font-size:11px;color:var(--text-faint,#9497AD);font-family:var(--font-mono,monospace)}' +
-  '.gp-meta{font-size:11.5px;white-space:nowrap;text-align:right}.gp-has{color:var(--good,#10B981);font-weight:600}.gp-none{color:var(--text-faint,#9497AD)}' +
-  '.gp-empty{padding:26px 16px;text-align:center;font-size:13px;color:var(--text-faint,#9497AD);line-height:1.7}.gp-more{padding:8px 14px;font-size:11.5px;color:var(--text-faint,#9497AD)}' +
-  '.gp-foot{flex:none;font-size:11px;color:var(--text-faint,#9497AD);padding:7px 14px;border-top:1px solid var(--divider,#EAECF5);background:var(--surface-alt,#F6F7FC)}';
+  '.gp-main b{display:block;font-size:13.5px;font-weight:600}.gp-main span{font-size:11px;color:var(--text-faint,#62667F);font-family:var(--font-mono,monospace)}' +
+  '.gp-meta{font-size:11.5px;white-space:nowrap;text-align:right}.gp-has{color:var(--good,#10B981);font-weight:600}.gp-none{color:var(--text-faint,#62667F)}' +
+  '.gp-empty{padding:26px 16px;text-align:center;font-size:13px;color:var(--text-faint,#62667F);line-height:1.7}.gp-more{padding:8px 14px;font-size:11.5px;color:var(--text-faint,#62667F)}' +
+  '.gp-foot{flex:none;font-size:11px;color:var(--text-faint,#62667F);padding:7px 14px;border-top:1px solid var(--divider,#EAECF5);background:var(--surface-alt,#F6F7FC)}';
 document.head.appendChild(css);
 
 window.GeccSummary = Summary;
@@ -881,7 +882,7 @@ function mountChip(){
   function paint(){
     if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง'; chip.title = 'เชื่อมต่อฐานข้อมูลกลางแล้ว' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
     else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลมีปัญหา'; chip.title = 'ฐานข้อมูลกลางไม่ทำงาน — คลิกดูสาเหตุ'; chip.style.background = '#b42318'; }
-    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#E08E00'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#B45309'; }
   }
   function draw(){
     var m = GeccDB.me, h = '';
@@ -1624,7 +1625,7 @@ GeccScope.filterRows(ST);
 var LINE_NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
 var KINDS = [
   { k:'inspect',  t:'ตรวจประเมินหน้างาน',        c:'#E11D48', i:'🔍' },
-  { k:'visit',    t:'เยี่ยมสถานี / ติดตามผล',   c:'#059669', i:'🚉' },
+  { k:'visit',    t:'เยี่ยมสถานี / ติดตามผล',   c:'#047857', i:'🚉' },
   { k:'training', t:'อบรม / สัมมนา',            c:'#2563EB', i:'🎓' },
   { k:'meeting',  t:'ประชุม',                   c:'#7C3AED', i:'👥' },
   { k:'deadline', t:'กำหนดส่งเอกสาร / หลักฐาน', c:'#EA580C', i:'📄' },
