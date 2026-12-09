@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<script>(function(){try{var t=localStorage.getItem('gecc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ภาพรวมผู้บริหาร — Smart Rail GECC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111327; --panel:#1B1F3B; --panel-line:#2E3358;
+    --cream:#F4F3FA; --amber:#FFB020; --amber-dim:#B45309;
+    --signal:#EF4444; --good:#10B981; --teal-grey:#94A3B8;
+    --font-th:'Noto Sans Thai', sans-serif; --font-mono:'JetBrains Mono', monospace;
+    --page-bg:#F0F1F7;
+    --surface:#FFFFFF;
+    --surface-alt:#F6F7FC;
+    --border:#E3E5F0;
+    --divider:#EAECF5;
+    --input-border:#D7D9EA;
+    --text-strong:#111327;
+    --text-dim:#676B85;
+    --text-faint:#62667F;
+  }
+  html[data-theme="dark"]{
+    --amber-dim:#E08E00;
+    --page-bg:#0A0B16;
+    --surface:#181A30;
+    --surface-alt:#1E2038;
+    --border:#2B2E4F;
+    --divider:#252843;
+    --input-border:#34375C;
+    --text-strong:#F4F3FA;
+    --text-dim:#A5A8C2;
+    --text-faint:#8A8DAB;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:var(--font-th); background:var(--page-bg); color:var(--text-strong); min-height:100vh; }
+
+  .topbar{ background:var(--ink); color:var(--cream); padding:16px 40px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--panel-line); }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-dot{ width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px 1px rgba(227,168,87,0.6); }
+  .brand-label{ font-family:var(--font-mono); font-size:12px; letter-spacing:0.12em; color:var(--teal-grey); }
+  .nav-tabs{ display:flex; gap:26px; }
+  .nav-tab{ font-size:13.5px; color:var(--teal-grey); text-decoration:none; padding-bottom:4px; }
+  .nav-tab.active{ color:var(--cream); border-bottom:2px solid var(--amber); }
+  .user-chip{ display:flex; align-items:center; gap:12px; }
+  .avatar{ width:32px; height:32px; border-radius:50%; background:var(--panel); border:1px solid var(--panel-line); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:12px; color:var(--amber); }
+  .logout-link{ font-size:12.5px; color:var(--teal-grey); text-decoration:none; border-left:1px solid var(--panel-line); padding-left:14px; }
+  .notif-badge{ display:none; align-items:center; justify-content:center; min-width:15px; height:15px; padding:0 4px; margin-left:5px; border-radius:20px; background:var(--signal); color:#fff; font-family:var(--font-mono); font-size:12px; font-weight:600; vertical-align:middle; }
+
+  .page{ max-width:1180px; margin:0 auto; padding:32px 40px 60px; }
+  .page-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px; }
+  .page-head h1{ font-size:24px; margin:0 0 5px; }
+  .page-head p{ margin:0; font-size:13px; color:var(--text-dim); }
+  .mark-all-btn{ font-family:var(--font-th); font-size:12.5px; padding:9px 16px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; white-space:nowrap; }
+  .mark-all-btn:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+
+  .filters{ display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .filter-btn{ font-size:12.5px; padding:7px 14px; border-radius:20px; border:1px solid var(--input-border); background:var(--surface); cursor:pointer; color:var(--text-dim); }
+  .filter-btn.active{ background:var(--ink); color:var(--cream); border-color:var(--ink); }
+
+  .notif-list{ display:flex; flex-direction:column; gap:10px; }
+  .notif-card{ display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:10px; padding:16px 18px; cursor:pointer; transition:background-color .2s ease, border-color .2s ease; }
+  .notif-card:hover{ background:var(--divider); }
+  .notif-card.urgent{ border-left-color:var(--signal); }
+  .notif-card.audit{ border-left-color:var(--amber); }
+  .notif-card.feedback{ border-left-color:var(--amber-dim); }
+  .notif-card.system{ border-left-color:var(--good); }
+  .notif-card.is-read{ opacity:0.55; }
+  .notif-icon{ font-size:20px; line-height:1; flex:none; margin-top:2px; }
+  .notif-body{ flex:1; min-width:0; }
+  .notif-top{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+  .notif-title{ font-size:14px; font-weight:600; }
+  .unread-dot{ width:7px; height:7px; border-radius:50%; background:var(--signal); flex:none; }
+  .notif-card.is-read .unread-dot{ display:none; }
+  .notif-desc{ font-size:12.5px; color:var(--text-dim); line-height:1.6; margin:0 0 8px; }
+  .notif-meta{ display:flex; align-items:center; gap:14px; font-size:12px; color:var(--text-faint); }
+  .notif-meta .notif-time{ font-family:var(--font-mono); }
+  .notif-meta a{ color:var(--amber-dim); text-decoration:none; font-weight:600; }
+  .notif-meta a:hover{ text-decoration:underline; }
+
+  .empty-state{ text-align:center; padding:50px 20px; color:var(--text-faint); font-size:13px; }
+  .es{ text-align:center; padding:34px 16px; color:var(--text-dim); font-family:inherit; }
+  .es .es-i{ font-size:34px; line-height:1; } .es b{ display:block; font-size:15px; color:var(--text-strong); margin:8px 0 2px; } .es p{ margin:0 auto 12px; max-width:320px; font-size:13px; line-height:1.7; }
+  .es button{ min-height:44px; padding:0 20px; border-radius:999px; font:700 14px inherit; font-family:inherit; cursor:pointer; border:1.5px solid #2563EB; background:transparent; color:#2563EB; } .es button.pri{ background:#2563EB; color:#fff; }
+
+
+  @media (max-width: 900px){
+    .nav-tabs{ display:none; }
+    .page{ padding:24px 18px 44px; }
+    .page-head{ flex-direction:column; align-items:flex-start; gap:12px; }
+  }
+
+  /* ===== Quick nav (bottom-left) ===== */
+  .quick-nav{ position:fixed; left:20px; bottom:20px; z-index:300; display:flex; flex-direction:column; align-items:flex-start; gap:12px; font-family:var(--font-th); }
+  .qn-fab{ order:2; width:50px; height:50px; border-radius:50%; background:var(--ink); color:var(--cream); border:1px solid var(--panel-line); font-size:19px; cursor:pointer; box-shadow:0 12px 26px -8px rgba(0,0,0,0.45); }
+  .qn-fab:hover{ background:#1E3252; }
+  .qn-panel{ order:1; display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; width:220px; box-shadow:0 20px 40px -14px rgba(0,0,0,0.35); }
+  .qn-panel.open{ display:block; }
+  .qn-theme-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 10px; font-size:12.5px; color:var(--text-dim); }
+  .dn-toggle{ position:relative; width:50px; height:26px; border-radius:20px; border:none; padding:0; cursor:pointer; overflow:hidden; flex:none; background:linear-gradient(180deg,#8ecbf2 0%, #5da6dd 100%); box-shadow:inset 0 1px 4px rgba(0,0,0,.18); transition:background .5s ease; }
+  html[data-theme="dark"] .dn-toggle{ background:linear-gradient(180deg,#0c1730 0%, #16244a 100%); }
+  .dn-cloud{ position:absolute; top:6px; right:7px; width:11px; height:5px; background:#fff; border-radius:10px; box-shadow:3px -2px 0 -0.5px #fff, -3px -1px 0 -1px #fff; opacity:1; transition:opacity .3s ease; }
+  html[data-theme="dark"] .dn-cloud{ opacity:0; }
+  .dn-star{ position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; opacity:0; transition:opacity .4s ease .1s; }
+  html[data-theme="dark"] .dn-star{ opacity:1; animation:dn-twinkle 2.2s ease-in-out infinite; }
+  .dn-star-1{ top:5px; left:7px; animation-delay:.1s; }
+  .dn-star-2{ top:15px; left:13px; width:1.5px; height:1.5px; animation-delay:.6s; }
+  .dn-star-3{ top:9px; left:18px; animation-delay:1.1s; }
+  @keyframes dn-twinkle{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .dn-thumb{ position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #fff6c9, #ffd451); box-shadow:0 0 8px 2px rgba(255,196,64,.7); transition:left .4s cubic-bezier(.65,-0.4,.35,1.4), background .4s ease, box-shadow .4s ease; }
+  html[data-theme="dark"] .dn-thumb{ left:27px; background:radial-gradient(circle at 35% 30%, #f5f6fa, #cfd3dd); box-shadow:0 0 6px 1px rgba(255,255,255,.35); }
+  .dn-thumb::before,.dn-thumb::after{ content:''; position:absolute; border-radius:50%; background:rgba(140,145,160,.55); opacity:0; transition:opacity .3s ease .15s; }
+  .dn-thumb::before{ width:5px; height:5px; top:4px; left:3px; }
+  .dn-thumb::after{ width:3px; height:3px; bottom:3px; right:4px; }
+  html[data-theme="dark"] .dn-thumb::before, html[data-theme="dark"] .dn-thumb::after{ opacity:1; }
+  .qn-divider{ height:1px; background:var(--divider); margin:6px 4px; }
+  .qn-link{ display:block; padding:9px 10px; font-size:13px; color:var(--text-strong); text-decoration:none; border-radius:10px; }
+  .qn-link:hover{ background:var(--divider); }
+  .qn-link.active{ background:var(--amber); color:var(--ink); font-weight:600; }
+  .qn-logout{ color:var(--signal); }
+
+  /* ===== Visual polish: shadows + smooth theme transitions ===== */
+  body, .topbar, .quick-nav *, .kpi-card, .table-block, .chart-block, .form-block,
+  .profile, .directory, .category, .csat-strip, .public-card, .issue-block,
+  .demo-box, .panel, .role-tab, .item, select, input, .status-pill, .badge,
+  .dir-item, .toc, .preview, .notif-card{
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .notif-card{
+    box-shadow:0 2px 8px -2px rgba(20,20,50,0.06), 0 16px 40px -20px rgba(20,20,60,0.18);
+  }
+  .nav-restricted{ opacity:0.35; pointer-events:none; cursor:not-allowed; }
+  .search-trigger{ width:32px; height:32px; border-radius:50%; background:var(--panel); border:1px solid var(--panel-line); color:var(--teal-grey); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .search-trigger:hover{ color:var(--amber); border-color:var(--amber-dim); }
+  .search-overlay{ display:none; position:fixed; inset:0; background:rgba(10,16,26,0.55); z-index:500; align-items:flex-start; justify-content:center; padding-top:12vh; }
+  .search-overlay.open{ display:flex; }
+  .search-modal{ width:92%; max-width:560px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 30px 70px -20px rgba(0,0,0,0.5); overflow:hidden; }
+  .search-input-row{ display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--divider); }
+  .search-icon{ font-size:15px; flex:none; }
+  .search-input-row input{ flex:1; border:none; outline:none; background:transparent; font-family:var(--font-th); font-size:15px; color:var(--text-strong); }
+  .search-esc{ font-family:var(--font-mono); font-size:12px; color:var(--text-faint); border:1px solid var(--border); border-radius:10px; padding:2px 6px; flex:none; }
+  .search-results{ max-height:360px; overflow-y:auto; padding:8px; }
+  .search-group-label{ font-family:var(--font-mono); font-size:12px; color:var(--text-faint); padding:8px 10px 4px; }
+  .search-item{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; cursor:pointer; text-decoration:none; color:var(--text-strong); }
+  .search-item:hover{ background:var(--divider); }
+  .search-item-icon{ font-size:16px; flex:none; width:22px; text-align:center; }
+  .search-item-text .main{ font-size:13.5px; }
+  .search-item-text .sub{ font-size:12px; color:var(--text-faint); }
+  .search-empty{ text-align:center; padding:30px 10px; color:var(--text-faint); font-size:12.5px; }
+
+  /* ===== Modern glass finish ===== */
+  .topbar{
+    background: linear-gradient(135deg, rgba(17,19,39,0.94), rgba(27,31,59,0.94));
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .qn-panel{
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+  html[data-theme="dark"] .qn-panel{
+    background: rgba(24,26,48,0.78);
+  }
+  .search-modal{
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+  html[data-theme="dark"] .search-modal{
+    background: rgba(24,26,48,0.82);
+  }
+  .search-overlay{
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .qn-fab, .search-trigger{
+    box-shadow: 0 10px 26px -8px rgba(0,0,0,0.35);
+  }
+  a, button{ transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease, opacity .2s ease; }
+  .nav-tab.active{ text-shadow: 0 0 14px rgba(255,176,32,0.45); }
+
+  /* ===== Modern gradient primary buttons ===== */
+  .btn-primary, .issue-submit, .gen-btn, .add-user-btn, .rerun-btn, .add-toggle-btn{
+    background: linear-gradient(135deg, var(--ink), #2E3358) !important;
+    box-shadow: 0 10px 24px -10px rgba(17,19,39,0.55);
+  }
+  .btn-primary:hover, .issue-submit:hover, .gen-btn:hover, .add-user-btn:hover, .rerun-btn:hover, .add-toggle-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
+  }
+
+
+  .notif-sample{ font-size:12px; font-weight:600; padding:1px 8px; border-radius:20px; background:var(--divider); color:var(--text-faint); margin-left:8px; vertical-align:middle; }
+  .st-panel{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-top:22px; }
+  .st-head h2{ font-size:15px; margin:0 0 3px; } .st-head p{ font-size:12.5px; color:var(--text-dim); margin:0 0 12px; max-width:760px; }
+  .st-in{ font-family:var(--font-th); font-size:13px; padding:8px 12px; border:1px solid var(--input-border); border-radius:10px; background:var(--surface-alt); color:var(--text-strong); width:100%; max-width:320px; margin-bottom:10px; }
+  .st-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .st-table th{ text-align:left; font-size:12px; color:var(--text-dim); padding:8px 10px; border-bottom:1px solid var(--border); }
+  .st-table td{ padding:10px; border-bottom:1px solid var(--divider); vertical-align:middle; }
+  .st-table .nm b{ display:block; } .st-table .nm span{ font-size:12px; color:var(--text-faint); font-family:var(--font-mono); }
+  .st-days{ font-weight:700; color:var(--signal); font-family:var(--font-mono); }
+  .st-table a{ font-size:12px; font-weight:600; color:var(--amber-dim); text-decoration:none; }
+  .st-pager{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; color:var(--text-dim); gap:10px; }
+  .st-pager button{ font-family:var(--font-th); font-size:12.5px; font-weight:600; padding:6px 14px; border-radius:20px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-strong); cursor:pointer; } .st-pager button:disabled{ opacity:.4; cursor:default; }
+  .st-note{ margin-top:16px; font-size:12px; color:var(--text-dim); padding:10px 14px; border:1px dashed var(--input-border); border-radius:12px; background:var(--surface-alt); }
+  /* ===== หน้า ตรวจรับรองและติดตามแก้ไข ===== */
+  .rv-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px; border-bottom:1px solid var(--border); padding-bottom:12px; }
+  .rv-tab{ font-family:var(--font-th); font-size:13.5px; padding:9px 18px; border-radius:22px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; min-height:40px; }
+  .rv-tab:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .rv-tab[aria-selected="true"]{ background:var(--amber); border-color:var(--amber); color:var(--ink); font-weight:600; }
+  .rv-tab .rv-n{ display:inline-block; min-width:18px; padding:0 5px; margin-left:6px; border-radius:20px; background:var(--signal); color:#fff; font-size:11.5px; line-height:18px; text-align:center; }
+  .rv-panel[hidden]{ display:none; }
+  .rv-card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-bottom:16px; }
+  .rv-card h2{ font-size:16px; margin:0 0 4px; }
+  .rv-card .rv-sub{ font-size:13px; color:var(--text-dim); margin:0 0 14px; }
+  .rv-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .rv-f{ display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--text-dim); min-width:140px; flex:1; }
+  .rv-f.s{ flex:0 0 auto; }
+  .rv-f input, .rv-f select, .rv-f textarea, .rv-in{ font-family:var(--font-th); font-size:14px; padding:9px 12px; border-radius:10px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-strong); min-height:40px; width:100%; }
+  .rv-f textarea{ resize:vertical; min-height:70px; }
+  .rv-btn{ font-family:var(--font-th); font-size:13.5px; font-weight:600; padding:10px 18px; border-radius:22px; border:1px solid var(--amber); background:var(--amber); color:var(--ink); cursor:pointer; min-height:42px; }
+  .rv-btn:hover{ filter:brightness(.95); }
+  .rv-btn.g{ background:var(--surface); color:var(--text-strong); border-color:var(--border); font-weight:500; }
+  .rv-btn.g:hover{ border-color:var(--amber-dim); color:var(--amber-dim); }
+  .rv-btn.ok{ background:#0E8F63; border-color:#0E8F63; color:#fff; }
+  .rv-btn.no{ background:#B42318; border-color:#B42318; color:#fff; }
+  .rv-btn[disabled]{ opacity:.55; cursor:not-allowed; }
+  .rv-pill{ display:inline-block; font-size:12px; font-weight:600; padding:3px 11px; border-radius:20px; white-space:nowrap; }
+  .rv-pill.ok{ background:#D6F5E8; color:#0A6B49; } .rv-pill.bad{ background:#FDE3E1; color:#A8261B; }
+  .rv-pill.warn{ background:#FFEFC7; color:#7A4E00; } .rv-pill.info{ background:#DCE6FF; color:#1D3F9E; } .rv-pill.dim{ background:var(--divider); color:var(--text-dim); }
+  html[data-theme="dark"] .rv-pill.ok{ background:#0F3A2B; color:#7BE0B6; } html[data-theme="dark"] .rv-pill.bad{ background:#4A1B18; color:#FFA9A1; }
+  html[data-theme="dark"] .rv-pill.warn{ background:#4A3508; color:#FFD27A; } html[data-theme="dark"] .rv-pill.info{ background:#1B2A5C; color:#A9C0FF; }
+  .rv-big{ font-size:30px; font-weight:700; font-family:var(--font-mono); }
+  .rv-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:12px 0; }
+  .rv-kpi{ background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .rv-kpi b{ display:block; font-size:24px; font-family:var(--font-mono); } .rv-kpi span{ font-size:12.5px; color:var(--text-dim); }
+  .rv-bar{ height:9px; background:var(--divider); border-radius:8px; overflow:hidden; display:flex; margin:8px 0; }
+  .rv-bar i{ display:block; height:100%; } .rv-bar .a{ background:#10B981; } .rv-bar .b{ background:#3B82F6; } .rv-bar .c{ background:#EF4444; }
+  .rv-legend{ font-size:12.5px; color:var(--text-dim); display:flex; gap:14px; flex-wrap:wrap; }
+  .rv-legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+  .rv-note{ background:var(--surface-alt); border-left:3px solid var(--amber); padding:10px 14px; border-radius:8px; font-size:13.5px; margin:10px 0; }
+  .rv-empty{ text-align:center; padding:34px 16px; color:var(--text-dim); font-size:14px; }
+  .rv-empty b{ display:block; font-size:16px; color:var(--text-strong); margin-bottom:4px; }
+  .rv-tbl{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  .rv-tbl th{ text-align:left; font-size:12.5px; color:var(--text-dim); font-weight:600; padding:9px 10px; border-bottom:1px solid var(--border); background:var(--surface-alt); position:sticky; top:0; }
+  .rv-tbl td{ padding:9px 10px; border-bottom:1px solid var(--divider); vertical-align:middle; }
+  .rv-tbl td.n, .rv-tbl th.n{ text-align:right; font-family:var(--font-mono); }
+  .rv-scroll{ overflow:auto; max-height:70vh; border:1px solid var(--border); border-radius:12px; }
+  .rv-act{ border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:10px; background:var(--surface); }
+  .rv-act.late{ border-color:#E5776E; }
+  .rv-act h3{ font-size:14.5px; margin:0 0 4px; line-height:1.5; }
+  .rv-act .m{ font-size:12.5px; color:var(--text-dim); display:flex; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .rv-act .why{ font-size:13.5px; background:var(--surface-alt); padding:8px 12px; border-radius:8px; margin:6px 0; }
+  .rv-act img.ph{ max-width:180px; max-height:130px; border-radius:8px; border:1px solid var(--border); display:block; margin:6px 0; cursor:zoom-in; }
+  .rv-edit{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:10px; align-items:end; }
+  .rv-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .rv-chip{ font-family:var(--font-th); font-size:13px; padding:7px 14px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; min-height:36px; }
+  .rv-chip[aria-pressed="true"]{ background:var(--amber); border-color:var(--amber); color:var(--ink); font-weight:600; }
+  .rv-modal{ position:fixed; inset:0; background:rgba(8,9,20,.62); z-index:200; display:flex; align-items:flex-start; justify-content:center; padding:4vh 14px; overflow:auto; }
+  .rv-box{ background:var(--surface); color:var(--text-strong); border-radius:18px; width:min(880px,100%); padding:22px 24px; border:1px solid var(--border); }
+  .rv-box h2{ margin:0 0 4px; font-size:18px; } .rv-box a{ color:var(--amber-dim); font-weight:600; }
+  .rv-fail{ border:1px solid var(--border); border-radius:12px; max-height:320px; overflow:auto; margin:8px 0 12px; }
+  .rv-fi{ display:grid; grid-template-columns:24px 1fr; gap:8px; padding:8px 12px; border-bottom:1px solid var(--divider); font-size:13.5px; align-items:start; }
+  .rv-fi:last-child{ border-bottom:0; }
+  .rv-fi input[type=checkbox]{ width:18px; height:18px; margin-top:2px; }
+  .rv-fi .rs{ margin-top:6px; display:none; } .rv-fi.on .rs{ display:block; }
+  .rv-fi .rs input{ min-height:36px; font-size:13.5px; }
+  .rv-sticky{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; margin-top:14px; }
+  .rv-toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 20px; border-radius:24px; z-index:300; font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .rv-pr-only{ display:none; }
+  @media (max-width:760px){ .rv-card{ padding:16px; } .rv-tab{ flex:1 1 auto; text-align:center; } .rv-box{ padding:16px; } }
+  @media print{
+    body{ background:#fff !important; color:#000 !important; }
+    .topbar, .qn-fab, .quick-nav, .rv-tabs, .page-head, .rv-noprint, .rv-panel:not(#p-report), #gecc-scope-bar, #gecc-db-wrap, .gecc-skip, [id^="gecc-chat"], [class*="ai-"] { display:none !important; }
+    .page{ padding:0 !important; max-width:none !important; }
+    #p-report .rv-card{ border:0; padding:0; }
+    .rv-scroll{ max-height:none !important; overflow:visible !important; border:0; }
+    .rv-tbl th{ position:static; background:#eee !important; color:#000 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .rv-tbl td, .rv-tbl th{ border:1px solid #bbb; padding:4px 6px; font-size:11px; }
+    .rv-pr-only{ display:block; margin-bottom:10px; }
+    .rv-pill{ background:none !important; color:#000 !important; padding:0; }
+  }
+  html[data-ro="1"] .rv-w{ display:none !important; }
+  /* ===== หน้าภาพรวมผู้บริหาร (ใหม่ — ไม่กระทบหน้าอื่น) ===== */
+  .ex-ctl{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .ex-ctl select{ font-family:var(--font-th); font-size:13.5px; padding:8px 14px; border:1.5px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text, var(--ink)); min-height:40px; }
+  .ex-sum{ background:var(--panel); color:#F4F3FA; border-radius:16px; padding:18px 22px; margin-bottom:14px; border-left:5px solid var(--amber); }
+  .ex-sum small{ color:var(--amber); font-weight:700; font-size:12px; letter-spacing:.04em; }
+  .ex-sum p{ margin:4px 0 0; font-size:17px; line-height:1.7; } .ex-sum b{ color:var(--amber); }
+  .ex-kp{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+  .ex-k{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .ex-k span{ font-size:12.5px; color:var(--text-dim); } .ex-k b{ display:block; font:500 30px 'JetBrains Mono',monospace; margin:2px 0; }
+  .ex-k em{ font-style:normal; font-size:12.5px; font-weight:600; } .ex-up{ color:#059669; } .ex-dn{ color:#DC2626; } .ex-fl{ color:var(--text-dim); }
+  .ex-k.al b{ color:#E11D48; }
+  .ex-g2{ display:grid; grid-template-columns:1.25fr 1fr; gap:14px; margin-bottom:14px; } .ex-g3{ display:grid; grid-template-columns:1fr 1.15fr; gap:14px; }
+  .ex-card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px 18px; min-width:0; }
+  .ex-card h2{ font-size:15.5px; margin:0 0 2px; } .ex-card .s{ font-size:12.5px; color:var(--text-dim); margin:0 0 10px; }
+  .ex-ch{ width:100%; height:auto; display:block; } .ex-ch text{ fill:var(--text-dim); }
+  .ex-lg{ display:flex; gap:14px; font-size:12.5px; color:var(--text-dim); margin-top:6px; flex-wrap:wrap; } .ex-lg i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+  .ex-ln{ padding:9px 0; border-top:1px solid var(--divider, var(--border)); } .ex-ln:first-child{ border:0; }
+  .ex-ln .t{ display:flex; justify-content:space-between; font-size:13.5px; } .ex-ln .d{ font-size:12.5px; color:var(--text-dim); }
+  .ex-bg{ height:10px; background:var(--divider, #EAECF5); border-radius:6px; overflow:hidden; display:flex; margin:5px 0 2px; } .ex-bg i{ display:block; }
+  .ex-tb{ width:100%; border-collapse:collapse; font-size:13.5px; } .ex-tb td{ padding:9px 6px; border-top:1px solid var(--divider, var(--border)); vertical-align:top; } .ex-tb tr:first-child td{ border:0; }
+  .ex-tag{ display:inline-block; font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px; margin:0 0 3px 4px; white-space:nowrap; }
+  .ex-t1{ background:#FFE4E8; color:#9F1239; } .ex-t2{ background:#FEF3C7; color:#92400E; } .ex-t3{ background:#E0E7FF; color:#3730A3; }
+  .ex-map{ background:radial-gradient(ellipse at 40% 30%,#232850,#161a33); border-radius:12px; overflow:hidden; } .ex-map svg{ display:block; width:100%; height:520px; }
+  .ex-empty{ text-align:center; color:var(--text-dim); padding:30px 10px; }
+  @media (max-width:900px){ .ex-kp{ grid-template-columns:1fr 1fr; } .ex-g2, .ex-g3{ grid-template-columns:1fr; } }
+  @media (max-width:640px){ .ex-sum p{ font-size:15.5px; } .ex-k b{ font-size:25px; } .ex-map svg{ height:400px; } .ex-ctl{ width:100%; } .ex-ctl select{ flex:1; min-width:0; } }
+  @media print{ .ex-ctl{ display:none !important; } .ex-card, .ex-k{ break-inside:avoid; } .ex-sum{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+<!--GECC_BACKEND_START-->
+<script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
+<script>
+/* ===================== GECC central database (Supabase) =====================
+   Inactive until gecc-config.js contains the Supabase URL + anon key.
+   Without it every page keeps working in local (browser-only) mode.            */
+(function(){
+'use strict';
+if(window.GeccDB) return;
+
+var cfg = window.GECC_CONFIG || {};
+var enabled = !!(cfg.supabaseUrl && cfg.supabaseKey && /^https?:\/\//.test(cfg.supabaseUrl) && window.supabase && window.supabase.createClient);
+var BUCKET = 'gecc-files';
+var sb = null;
+if(enabled){
+  try{ sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth:{ persistSession:true, autoRefreshToken:true } }); }
+  catch(e){ enabled = false; sb = null; }
+}
+
+if(cfg.supabaseUrl && cfg.supabaseKey && !enabled){
+  document.addEventListener('DOMContentLoaded', function(){
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b42318;color:#fff;padding:8px 14px;font:13px sans-serif;text-align:center';
+    d.textContent = '⚠ เชื่อมต่อฐานข้อมูลกลางไม่ได้: โหลดไลบรารี Supabase ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต) — ตอนนี้ข้อมูลจะถูกเก็บในเครื่องนี้เท่านั้น';
+    document.body.appendChild(d);
+  });
+}
+
+var GeccDB = { enabled:enabled, me:null, BUCKET:BUCKET, client:sb };
+window.GeccDB = GeccDB;
+
+/* username -> pseudo e-mail used by Supabase Auth (accounts are created by the admin) */
+function emailOf(u){ return String(u || '').trim().toLowerCase().replace(/\s+/g, '') + '@gecc.app'; }
+GeccDB.emailOf = emailOf;
+
+/* ---------- line scope: เจ้าหน้าที่เฉพาะสาย (null = ดูแลทุกสาย) ---------- */
+var GeccScope = (function(){
+  var MAP = {};
+  '1001:02,1004:0,1007:03,1000:0,1011:0,1015:0,1017:0,1021:0,1022:0,1024:0,1026:0,1028:0,1029:0,1031:0,1032:0,1033:0,1035:0,1036:01,1037:0,1039:0,1041:0,1045:0,1047:0,1048:0,1050:0,1051:0,1053:0,1055:0,1056:0,1058:0,1061:0,1063:0,1066:0,1067:0,1069:0,1070:0,1072:0,1074:0,1076:0,1079:0,1082:0,1083:0,1226:0,1084:0,1086:0,1088:0,1091:0,1093:0,1095:0,1097:0,1099:0,1101:0,1103:0,1105:0,1107:0,1109:0,1111:0,1112:0,1114:0,1116:0,1118:0,1119:0,1121:0,1122:0,1125:0,1127:0,1130:0,1131:0,1134:0,1136:0,1137:0,1144:0,1146:0,1148:0,1150:0,1151:0,1154:0,1157:0,1160:0,1164:0,1165:0,1167:0,1172:0,1176:0,1180:0,1182:0,1184:0,1187:0,1189:0,1192:0,1193:0,1196:0,1198:0,1201:0,1204:0,1206:0,1208:0,1212:0,1216:0,1218:0,1220:0,1222:0,1139:0,1143:0,2001:1,2002:1,2004:1,2005:1,2007:1,2009:1,2011:12,2082:1,2083:1,2084:1,2086:1,2088:1,2089:1,2091:1,2093:1,2095:1,2096:1,2097:1,2100:1,2101:1,2102:1,2103:1,2105:1,2107:1,2109:1,2111:1,2113:1,2114:1,2115:1,2211:1,2213:1,2215:1,2217:1,2220:1,2222:1,2224:1,2227:1,2229:1,2231:1,2233:1,2234:1,2236:1,2239:1,2243:1,2244:1,2246:1,2248:1,2250:1,2252:1,2254:1,2256:1,2258:1,2261:1,2264:1,2267:1,2270:1,2273:1,2277:1,2279:1,2281:1,2285:1,2288:1,2290:1,2117:1,2120:1,2121:1,2122:1,2124:1,2126:1,2128:1,2129:1,2131:1,2133:1,2136:1,2139:1,2142:1,2144:1,2149:1,2152:1,2156:1,2160:1,2163:1,2166:1,2170:1,2172:1,2174:1,2177:1,2181:1,2183:1,2186:1,2188:1,2190:1,2194:1,2195:1,2201:1,2207:1,2209:1,2012:1,2017:1,2020:1,2024:1,2026:1,2033:1,2038:1,2042:1,2045:1,2049:1,2052:1,2057:1,2062:1,2066:1,2072:1,2076:1,3001:2,3009:2,3010:2,3012:2,3014:2,3015:2,3017:2,3019:2,3021:2,3023:2,3055:2,3057:2,3059:2,3061:2,3064:2,3066:2,3068:2,3070:2,3072:2,3075:2,3078:2,3083:2,3087:2,3094:2,3100:2,3130:2,3118:2,3120:2,3121:2,3122:2,3026:2,3029:2,3032:2,3034:2,3036:2,3039:2,3041:2,3043:2,3045:2,3047:2,3048:2,3049:2,3110:2,3115:2,3002:2,4005:3,4004:3,4002:3,4008:3,4009:3,4010:3,4012:3,4013:3,4014:3,4015:3,4016:3,4018:3,4019:3,4020:3,4079:3,4081:3,4082:3,4083:3,4085:3,4087:3,4089:3,4090:3,4091:3,4093:3,4095:3,4097:3,4098:3,4099:3,4101:3,4104:3,4105:3,4107:3,4108:3,4111:3,4114:3,4115:3,4118:3,4119:3,4120:3,4121:3,4123:3,4124:3,4126:3,4128:3,4130:3,4133:3,4135:3,4138:3,4140:3,4142:3,4146:3,4149:3,4153:3,4158:3,4161:3,4163:3,4165:3,4167:3,4169:3,4172:3,4175:3,4178:3,4179:3,4181:3,4182:3,4184:3,4186:3,4187:3,4189:3,4191:3,4194:3,4196:3,4199:3,4201:3,4203:3,4205:3,4208:3,4210:3,4212:3,4213:3,4215:3,4218:3,4221:3,4224:3,4226:3,4227:3,4229:3,4239:3,4241:3,4245:3,4247:3,4249:3,4250:3,4253:3,4255:3,4257:3,4258:3,4259:3,4261:3,4262:3,4264:3,4266:3,4268:3,4269:3,4270:3,4295:3,4297:3,4299:3,4300:3,4310:3,4312:3,4315:3,4317:3,4318:3,4319:3,4321:3,4325:3,4328:3,4330:3,4331:3,4334:3,4336:3,4338:3,4340:3,4342:3,4344:3,4345:3,4347:3,4377:3,4381:3,4384:3,4386:3,4388:3,4391:3,4393:3,4395:3,4397:3,4437:3,4399:3,4400:3,4402:3,4405:3,4408:3,4409:3,4411:3,4414:3,4416:3,4419:3,4421:3,4423:3,4424:3,4427:3,4428:3,4432:3,4368:3,4373:3,4374:3,4042:3,4044:3,4045:3,4048:3,4051:3,4057:3,4063:3,4069:3,4073:3,4077:3,4238:3,4272:3,4281:3,4289:3,4294:3,4302:3,4303:3,4308:3,5001:4,5003:4,5008:4,5012:4,5018:4,5019:4,5032:4'.split(',').forEach(function(p){ var a = p.split(':'); MAP[a[0]] = a[1].split('').map(Number); });
+  var NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function clean(v){
+    if(!Array.isArray(v)) return null;
+    var o = []; v.forEach(function(x){ x = Number(x); if(x >= 0 && x <= 4 && o.indexOf(x) < 0) o.push(x); });
+    o.sort();
+    return (o.length && o.length < 5) ? o : null;
+  }
+  function lines(){
+    var me = window.GeccDB && window.GeccDB.me;
+    if(me && !me.noProfile) return me.role === 'officer' ? clean(me.lines) : null;
+    var role = ''; try{ role = localStorage.getItem('gecc-role') || ''; }catch(e){}
+    if(role !== 'auditor') return null;
+    try{ return clean(JSON.parse(localStorage.getItem('gecc-officer-lines') || 'null')); }catch(e){ return null; }
+  }
+  function custom(code){
+    try{
+      var a = JSON.parse(localStorage.getItem('gecc-custom-stations') || '[]') || [];
+      for(var i = 0; i < a.length; i++){ if(a[i] && a[i].code === code) return a[i].lines || null; }
+    }catch(e){}
+    return null;
+  }
+  function stLines(code){ code = LEG[code] || code; return MAP[code] || custom(code) || null; }
+  function hit(sl, L){ return !!sl && sl.some(function(x){ return L.indexOf(x) > -1; }); }
+  var S = {
+    NAMES: NAMES, MAP: MAP, clean: clean, lines: lines,
+    scoped: function(){ return !!lines(); },
+    stationLines: stLines,
+    allows: function(code){ var L = lines(); return !L || hit(stLines(code), L); },
+    allowsLines: function(sl){ var L = lines(); return !L || hit(sl, L); },
+    filterRows: function(arr, get){
+      var L = lines(); if(!L || !arr) return arr;
+      for(var i = arr.length - 1; i >= 0; i--){ var c = get ? get(arr[i]) : arr[i][0]; if(!hit(stLines(c), L)) arr.splice(i, 1); }
+      return arr;
+    },
+    filterMap: function(obj){
+      var L = lines(); if(!L || !obj) return obj;
+      Object.keys(obj).forEach(function(k){ if(!hit(stLines(k), L)) delete obj[k]; });
+      return obj;
+    },
+    label: function(L){ L = L === undefined ? lines() : L; return L ? L.map(function(i){ return NAMES[i]; }).join(' · ') : 'ทุกสาย'; }
+  };
+  function bar(){
+    var L = lines(); if(!L || document.getElementById('gecc-scope-bar')) return;
+    var d = document.createElement('div'); d.id = 'gecc-scope-bar';
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;white-space:nowrap;max-width:calc(100vw - 180px);overflow:hidden;text-overflow:ellipsis;padding:7px 13px;border-radius:999px;background:#0d2a4a;color:#fff;font:600 12px/1.35 "Sarabun","Noto Sans Thai",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none';
+    d.textContent = '🛤 คุณดูแล: ' + S.label(L) + ' (เห็นเฉพาะสถานีในสายนี้)';
+    document.body.appendChild(d);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
+  S.bar = bar;
+  return S;
+})();
+window.GeccScope = GeccScope;
+
+
+var LEGACY_OF = { '1001':'BKK-004', '1031':'AYA-011', '1118':'PLK-018', '2114':'NMA-022', '2290':'UBN-030', '4101':'PBI-014', '4239':'SRT-027', '4347':'HDY-033' };
+GeccDB.syncLocal = function(m){
+  try{
+    localStorage.setItem('gecc-role', m.role === 'officer' ? 'auditor' : 'staff');
+    if(m.role === 'staff'){ localStorage.setItem('gecc-station-code', LEGACY_OF[m.station] || m.station); }
+    else{ localStorage.removeItem('gecc-station-code'); }
+    if(m.role === 'officer' && m.lines && m.lines.length){ localStorage.setItem('gecc-officer-lines', JSON.stringify(m.lines)); } else { localStorage.removeItem('gecc-officer-lines'); }
+  }catch(e){}
+};
+
+function uuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for(var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.prototype.map.call(b, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+GeccDB.uuid = uuid;
+
+/* ---------- auth ---------- */
+GeccDB.loadMe = async function(){
+  if(!enabled) return null;
+  var r = await sb.auth.getSession();
+  var s = r && r.data && r.data.session;
+  if(!s){ GeccDB.me = null; return null; }
+  var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
+  if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', readonly:(p.data.role === 'officer' && !!p.data.readonly), lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
+  return GeccDB.me;
+};
+
+GeccDB.signIn = async function(username, password, expectRole){
+  if(!enabled) return { ok:false, error:'disabled' };
+  var r = await sb.auth.signInWithPassword({ email: emailOf(username), password: password });
+  if(r.error) return { ok:false, error:'invalid' };
+  var m = await GeccDB.loadMe();
+  if(!m || m.noProfile){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'noprofile' }; }
+  if(expectRole && m.role !== expectRole){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'role' }; }
+  GeccDB.syncLocal(m);
+  try{ await sb.rpc('log_login', { p_agent:String(navigator.userAgent || '').slice(0, 300) }); }catch(e){}
+  return { ok:true, me:m };
+};
+
+GeccDB.signOut = async function(){
+  try{ if(enabled) await sb.auth.signOut(); }catch(e){}
+  try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
+  GeccDB.me = null;
+};
+
+/* ready: resolves after the session check; content pages bounce to the login page when not signed in */
+GeccDB.ready = (async function(){
+  if(!enabled) return null;
+  var m = null;
+  try{ m = await GeccDB.loadMe(); }catch(e){ m = null; }
+  if(!m || m.noProfile){
+    try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
+    if(!window.__geccNoGuard) location.replace('index.html');
+    return null;
+  }
+  var before = '', after = '';
+  try{ before = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
+  GeccDB.syncLocal(m);
+  try{ after = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
+  try{
+    if(before !== after && !sessionStorage.getItem('gecc-rl')){ sessionStorage.setItem('gecc-rl', '1'); location.reload(); }
+    else if(before === after){ sessionStorage.removeItem('gecc-rl'); }
+  }catch(e){}
+  return m;
+})();
+
+document.addEventListener('click', function(ev){
+  if(!enabled) return;
+  var a = ev.target.closest && ev.target.closest('a[href="index.html"]');
+  if(a && /ออกจากระบบ/.test(a.textContent)){
+    ev.preventDefault();
+    GeccDB.signOut().then(function(){ location.href = 'index.html'; });
+  }
+});
+
+/* ---------- images / storage ---------- */
+GeccDB.toBlob = function(file, maxSide, quality){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function(){
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function(b){ if(b) resolve(b); else reject(new Error('toBlob failed')); }, 'image/jpeg', quality || 0.78);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
+GeccDB.uploadImage = async function(blob, folder, name){
+  var safe = String(name || 'photo').replace(/[^\w.\-]+/g, '_').slice(-40);
+  var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + safe;
+  var up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert:false });
+  if(up.error) throw up.error;
+  var pub = sb.storage.from(BUCKET).getPublicUrl(path);
+  return { path:path, url:pub.data.publicUrl };
+};
+GeccDB.removeFiles = async function(paths){
+  if(!paths || !paths.length) return;
+  await sb.storage.from(BUCKET).remove(paths);
+};
+
+/* ---------- station photos ---------- */
+GeccDB.listStationPhotos = async function(code){
+  var r = await sb.from('station_photos').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.addStationPhoto = async function(code, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'stations/' + code, name);
+  var r = await sb.from('station_photos').insert({ station_code:code, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteStationPhoto = async function(row){
+  var r = await sb.from('station_photos').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- audit (self-assessment) ---------- */
+GeccDB.loadAudit = async function(code){
+  var a = await sb.from('audit_items').select('*').eq('station_code', code);
+  var b = await sb.from('audit_images').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  var c = await sb.from('audit_meta').select('*').eq('station_code', code).maybeSingle();
+  if(a.error) throw a.error; if(b.error) throw b.error; if(c.error) throw c.error;
+  return { items:a.data || [], images:b.data || [], meta:c.data || null };
+};
+GeccDB.saveAuditItem = async function(code, crit, no, f){
+  var row = { station_code:code, crit:crit, item_no:no, checked:!!f.checked, auto_checked:!!f.autoChecked,
+    note:f.note || '', drive_link:f.driveLink || '', evidence_time:f.evidenceTime || '', sub_checks:f.subChecks || {}, updated_at:new Date().toISOString() };
+  var r = await sb.from('audit_items').upsert(row, { onConflict:'station_code,crit,item_no' });
+  if(r.error) throw r.error;
+};
+GeccDB.saveAuditMeta = async function(code, agencyIdx){
+  var r = await sb.from('audit_meta').upsert({ station_code:code, agency_idx:agencyIdx, updated_at:new Date().toISOString() }, { onConflict:'station_code' });
+  if(r.error) throw r.error;
+};
+GeccDB.addAuditImage = async function(code, crit, no, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'audit/' + code, crit + '_' + no + '_' + name);
+  var r = await sb.from('audit_images').insert({ station_code:code, crit:crit, item_no:no, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteAuditImage = async function(row){
+  var r = await sb.from('audit_images').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- chat ---------- */
+GeccDB.chatLoad = async function(){
+  var m = await sb.from('chat_messages').select('*').order('created_at', { ascending:false }).limit(1000);
+  var r = await sb.from('chat_reads').select('*');
+  if(m.error) throw m.error; if(r.error) throw r.error;
+  return { messages:(m.data || []).slice().reverse(), reads:r.data || [] };
+};
+GeccDB.chatSend = async function(msg){
+  var r = await sb.from('chat_messages').insert({ id:msg.id, station_code:msg.station_code, sender_role:msg.sender_role, text:msg.text });
+  if(r.error) throw r.error;
+};
+GeccDB.chatRead = async function(code, side, iso){
+  var r = await sb.from('chat_reads').upsert({ station_code:code, side:side, read_at:iso }, { onConflict:'station_code,side' });
+  if(r.error) throw r.error;
+};
+GeccDB.chatSubscribe = function(onMsg, onRead){
+  var ch = sb.channel('gecc-chat');
+  ch.on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, function(p){ if(p && p.new) onMsg(p.new); });
+  ch.on('postgres_changes', { event:'*', schema:'public', table:'chat_reads' }, function(p){ if(p && p.new) onRead(p.new); });
+  ch.subscribe();
+  return ch;
+};
+
+
+/* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
+GeccDB.listAccounts = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines,readonly').order('username', { ascending:true }).limit(3000);
+  if(r.error) r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);   // ยังไม่ได้รัน SQL ส่วน 5.99
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.createAccounts = async function(items){
+  var r = await sb.rpc('admin_create_accounts', { items:items });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.setReadonly = async function(id, ro){
+  var r = await sb.rpc('admin_set_readonly', { p_user:id, p_readonly:!!ro });
+  if(r.error) throw r.error;
+};
+GeccDB.setOfficerLines = async function(id, lines){
+  var r = await sb.rpc('admin_set_officer_lines', { p_user:id, p_lines:(lines && lines.length) ? lines : null });
+  if(r.error) throw r.error;
+};
+/* เจ้าหน้าที่ที่ดูแลสถานีของฉัน (นายสถานีเห็นได้ตามสิทธิ์ใน profiles_select) */
+GeccDB.listMyOfficers = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,lines').eq('role', 'officer').order('username', { ascending:true }).limit(500);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.resetPassword = async function(id, password){
+  var r = await sb.rpc('admin_reset_password', { p_user:id, p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.deleteAccount = async function(id){
+  var r = await sb.rpc('admin_delete_account', { p_user:id });
+  if(r.error) throw r.error;
+};
+GeccDB.changeMyPassword = async function(password){
+  var r = await sb.rpc('change_my_password', { p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.listPasswords = async function(){
+  var r = await sb.from('account_passwords').select('user_id,password,updated_by,updated_at').limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.clearPasswords = async function(){
+  var r = await sb.rpc('admin_clear_passwords');
+  if(r.error) throw r.error;
+};
+/* all audit items of all stations (officers only) — pages through the 1000-row limit of the API */
+/* number of evidence photos per station (officers only) */
+GeccDB.loadAuditImageCounts = async function(){
+  var counts = {}, from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    d.forEach(function(x){ counts[x.station_code] = (counts[x.station_code] || 0) + 1; });
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return counts;
+};
+/* login history, newest first (officers see everyone, a station user only sees their own) */
+GeccDB.loadLogins = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('login_events').select('*').order('logged_in_at', { ascending:false }).order('id', { ascending:false }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 5000) break;
+    from += size;
+  }
+  return out;
+};
+/* stations with no criteria update for N days (officers: all stations, station users: their own) */
+GeccDB.staleStations = async function(days){
+  var r = await sb.rpc('stale_stations', { p_days:days || 30 });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+/* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
+GeccDB.loadAllAuditHistory = async function(withCheckedAt){
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 200000) break;
+    from += size;
+  }
+  return out;
+};
+/* calendar appointments (officers write, station users only read their own) */
+GeccDB.listAppointments = async function(){
+  var r = await sb.from('appointments').select('*').order('start_date', { ascending:true }).limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.saveAppointment = async function(a){
+  var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
+    location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  if(a.remind_days !== undefined){ row.remind_days = a.remind_days; row.remind_time = a.remind_time || null; }   // ใส่เฉพาะเมื่อกำหนดเอง (ต้องรัน supabase-setup.sql ส่วน 5.99 แล้ว)
+  var r;
+  if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
+  else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
+  if(r.error) throw r.error;
+  return r.data;
+};
+GeccDB.deleteAppointment = async function(id){
+  var r = await sb.from('appointments').delete().eq('id', id);
+  if(r.error) throw r.error;
+};
+GeccDB.loadAllAudit = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return out;
+};
+
+/* ---------- bell badge on every page: +1 while a "no update for 1 month" alert is unread ---------- */
+if(enabled){
+  GeccDB.ready.then(async function(m){
+    if(!m || m.noProfile || window.__geccOwnsBadge) return;
+    try{
+      var rows = await GeccDB.staleStations(30);
+      GeccDB.stale = rows;
+      if(!rows.length) return;
+      var id = m.role === 'officer' ? 'stale-sum:' + rows.length : 'stale:' + rows[0].station_code + ':' + (rows[0].last_update || rows[0].baseline);
+      var read = []; try{ read = JSON.parse(localStorage.getItem('gecc-notif-read') || '[]'); }catch(e){}
+      if(read.indexOf(id) > -1) return;
+      document.querySelectorAll('.notif-badge').forEach(function(b){ var n = parseInt(b.textContent, 10) || 0; b.textContent = n + 1; b.style.display = 'inline-flex'; });
+    }catch(e){}
+  });
+}
+
+/* ---------- connection chip (bottom-left) + account popover ---------- */
+function mountChip(){
+  if(document.getElementById('gecc-db-chip')) return;
+  var css = document.createElement('style');
+  css.textContent = '#gecc-db-wrap{position:fixed;left:84px;bottom:24px;z-index:440;font-family:"Noto Sans Thai",Sarabun,sans-serif}' +
+    '#gecc-db-chip{display:inline-block;padding:5px 12px;border-radius:16px;font:600 11.5px/1.3 "Noto Sans Thai",Sarabun,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap;color:#fff;max-width:60vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:none}' +
+    '#gecc-db-pop{display:none;position:absolute;left:0;bottom:36px;width:290px;background:#fff;color:#111327;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:12px 14px;font-size:12.5px;line-height:1.55}' +
+    '#gecc-db-pop.open{display:block}#gecc-db-pop .gp-h{font-weight:700;font-size:13px}#gecc-db-pop .gp-u{color:#676B85;margin:2px 0 8px}' +
+    '#gecc-db-pop input{width:100%;font:inherit;padding:7px 10px;border:1px solid #D7D9EA;border-radius:8px;margin:3px 0}' +
+    '#gecc-db-pop button,#gecc-db-pop a.gp-b{display:block;width:100%;text-align:center;font:600 12.5px "Noto Sans Thai",Sarabun,sans-serif;padding:7px 10px;border-radius:16px;border:1px solid #D7D9EA;background:#fff;color:#111327;cursor:pointer;margin-top:6px;text-decoration:none}' +
+    '#gecc-db-pop button.gp-pri{background:#111327;color:#fff;border-color:#111327}#gecc-db-pop .gp-msg{margin-top:5px;font-size:12px}';
+  document.head.appendChild(css);
+  var wrap = document.createElement('div'); wrap.id = 'gecc-db-wrap';
+  var chip = document.createElement('button'); chip.id = 'gecc-db-chip'; chip.type = 'button'; chip.title = 'สถานะการเชื่อมต่อฐานข้อมูลกลาง';
+  var pop = document.createElement('div'); pop.id = 'gecc-db-pop';
+  wrap.appendChild(pop); wrap.appendChild(chip); document.body.appendChild(wrap);
+  function paint(){
+    if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง'; chip.title = 'เชื่อมต่อฐานข้อมูลกลางแล้ว' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
+    else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลมีปัญหา'; chip.title = 'ฐานข้อมูลกลางไม่ทำงาน — คลิกดูสาเหตุ'; chip.style.background = '#b42318'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#B45309'; }
+  }
+  function draw(){
+    var m = GeccDB.me, h = '';
+    if(enabled && m){
+      h += '<div class="gp-h">☁ เชื่อมต่อฐานข้อมูลกลางแล้ว</div><div class="gp-u">' + (m.name || m.username || '') + ' · ' + (m.role === 'officer' ? 'เจ้าหน้าที่' : 'นายสถานี ' + (m.station || '')) + '</div>' +
+        '<div style="font-weight:600;margin-top:4px">เปลี่ยนรหัสผ่านของฉัน</div>' +
+        '<div style="font-size:12px;color:#8a5a00;background:#FFF6E5;border-radius:8px;padding:5px 8px;margin:4px 0">หมายเหตุ: เจ้าหน้าที่ผู้ดูแลระบบสามารถดูรหัสผ่านของบัญชีนี้ได้ (เพื่อจัดทำทะเบียนบัญชี) จึงไม่ควรใช้รหัสผ่านเดียวกับบริการอื่น</div>' +
+        '<input id="gp-pw1" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><input id="gp-pw2" type="password" placeholder="พิมพ์ซ้ำอีกครั้ง" autocomplete="new-password">' +
+        '<button class="gp-pri" id="gp-save" type="button">บันทึกรหัสผ่านใหม่</button><div class="gp-msg" id="gp-msg"></div>' +
+        '<a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a><button id="gp-out" type="button">ออกจากระบบ</button>';
+    }else if(cfg.supabaseUrl){
+      h += '<div class="gp-h">⚠ ฐานข้อมูลกลางไม่ทำงาน</div><div class="gp-u">ใส่ค่าใน gecc-config.js แล้ว แต่เชื่อมต่อไม่สำเร็จ</div><a class="gp-b" href="gecc-check.html">เปิดหน้าตรวจสอบการเชื่อมต่อ</a>';
+    }else{
+      h += '<div class="gp-h">💾 โหมดเครื่องนี้</div><div class="gp-u">ยังไม่ได้ใส่ค่าใน gecc-config.js ข้อมูลจึงเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ซิงค์ข้ามเครื่อง</div><a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a>';
+    }
+    pop.innerHTML = h;
+    var save = document.getElementById('gp-save'), out = document.getElementById('gp-out');
+    if(save) save.onclick = async function(){
+      var p1 = document.getElementById('gp-pw1').value, p2 = document.getElementById('gp-pw2').value, msg = document.getElementById('gp-msg');
+      if(p1.length < 6){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร'; return; }
+      if(p1 !== p2){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+      save.disabled = true; msg.style.color = '#676B85'; msg.textContent = 'กำลังบันทึก...';
+      try{ await GeccDB.changeMyPassword(p1); msg.style.color = '#0b6b4a'; msg.textContent = '✓ เปลี่ยนรหัสผ่านแล้ว ใช้รหัสใหม่ในการล็อกอินครั้งถัดไป'; document.getElementById('gp-pw1').value = ''; document.getElementById('gp-pw2').value = ''; }
+      catch(e){ msg.style.color = '#b42318'; msg.textContent = 'เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (e && e.message || e); }
+      save.disabled = false;
+    };
+    if(out) out.onclick = function(){ GeccDB.signOut().then(function(){ location.href = 'index.html'; }); };
+  }
+  chip.onclick = function(ev){ ev.stopPropagation(); if(!pop.classList.contains('open')) draw(); pop.classList.toggle('open'); };
+  document.addEventListener('click', function(ev){ if(!wrap.contains(ev.target)) pop.classList.remove('open'); });
+  paint();
+  GeccDB.ready.then(paint, paint);
+}
+if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded', mountChip);
+
+})();
+
+</script>
+<!--GECC_BACKEND_END-->
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img class="brand-logo" src="logo.png" alt="โรงเรียนวิศวกรรมรถไฟ" style="height:40px;width:40px;max-height:100%;object-fit:contain;flex:none;display:block"><span class="brand-label">SMART RAIL · GECC PLATFORM</span></div>
+  <div class="nav-tabs">
+    <a class="nav-tab" href="gecc-dashboard.html">ภาพรวมประเทศ</a>
+    <a class="nav-tab active" href="gecc-executive.html">ภาพรวมผู้บริหาร</a>
+    <a class="nav-tab" href="gecc-station.html">รายสถานี</a>
+    <a class="nav-tab" href="gecc-audit.html">ตรวจประเมิน</a>
+    <a class="nav-tab" href="gecc-review.html">ตรวจรับรอง</a>
+    <a class="nav-tab" href="gecc-feedback.html">ข้อร้องเรียน</a>
+    <a class="nav-tab" href="gecc-satisfaction.html">ความพึงพอใจ</a>
+    <a class="nav-tab" href="gecc-report.html">รายงาน</a>
+    <a class="nav-tab" href="gecc-innovation.html">นวัตกรรม</a>
+    <a class="nav-tab" href="gecc-notifications.html">แจ้งเตือน<span class="notif-badge"></span></a>
+    <a class="nav-tab" href="gecc-users.html">ผู้ใช้งาน</a>
+    <a class="nav-tab" href="gecc-forecast.html">พยากรณ์</a>
+    <a class="nav-tab" href="gecc-activity-log.html">ประวัติ</a>
+    <a class="nav-tab" href="gecc-calendar.html">ปฏิทิน</a>
+    <a class="nav-tab" href="gecc-plan.html">แผนงาน</a>
+    <a class="nav-tab" href="gecc-guide.html">คู่มือ</a>
+  </div>
+  <div class="user-chip">
+    <button class="search-trigger" onclick="openSearch()" title="ค้นหา (Ctrl+K)">🔍</button>
+    <div class="avatar">ก</div>
+    <a class="logout-link" href="index.html">ออกจากระบบ</a>
+  </div>
+</div>
+
+<div class="page ex-page">
+  <div class="page-head">
+    <div>
+      <h1>ภาพรวมผู้บริหาร</h1>
+      <p id="ex-asof">กำลังโหลดข้อมูล…</p>
+    </div>
+    <div class="ex-ctl"><select id="ex-round" aria-label="เลือกรอบประเมิน"></select><button class="rv-btn" id="ex-print" type="button">🖨 พิมพ์ / PDF</button></div>
+  </div>
+  <div id="ex-root"></div>
+</div>
+<div id="rv-modal-host"></div>
+<script src="gecc-flow.js"></script>
+<script>
+(function(){
+  var F = window.GeccFlow, $ = function(id){ return document.getElementById(id); };
+  if(!F){ $('ex-root').innerHTML = '<div class="ex-card ex-empty"><b>ไม่พบไฟล์ gecc-flow.js</b><br>กรุณาอัปโหลด gecc-flow.js ไว้โฟลเดอร์เดียวกับหน้านี้</div>'; return; }
+  var esc = F.esc, ROUNDS = [], SUBS = [], ACTS = [], STS = [], COORD = null, sel = '';
+  var COL = ['#8A8FB0', '#10B981', '#FFB020'];
+  function f1(x){ return (Math.round(x * 10) / 10).toFixed(1); }
+  function lineName(i){ return F.LINES[i]; }
+  function stat(sub){ return !sub ? 0 : (sub.passed ? 1 : 2); }
+  /* สรุปของรอบหนึ่ง: นับเฉพาะสถานีในขอบเขตที่ผู้ใช้เห็น */
+  function sum(rid){
+    var by = {}; SUBS.forEach(function(s){ if(s.roundId === rid) by[s.code] = s; });
+    var p = 0, st = 0, t = 0, ap = 0;
+    STS.forEach(function(x){ var s = by[x[0]]; if(!s) return; st++; if(s.score != null) t += s.score; if(s.passed) p++; if(s.status === 'approved') ap++; });
+    return { by:by, p:p, st:st, ap:ap, avg:st ? t / st : 0, n:STS.length };
+  }
+  function delta(a, b, pct){
+    var d = a - b; if(Math.abs(d) < 0.05) return '<em class="ex-fl">คงเดิม</em>';
+    var up = d > 0; return '<em class="' + (up ? 'ex-up' : 'ex-dn') + '">' + (up ? '▲ +' : '▼ ') + (pct ? f1(d) + ' จุด' : (Number.isInteger(d) ? d : f1(d))) + ' จากรอบก่อน</em>';
+  }
+  function draw(){
+    var root = $('ex-root');
+    if(!ROUNDS.length){ $('ex-asof').textContent = 'ยังไม่มีรอบประเมิน'; root.innerHTML = '<div class="ex-card ex-empty"><b>ยังไม่มีรอบประเมิน</b><br>เมื่อเจ้าหน้าที่ตั้งรอบประเมินและมีสถานีส่งผล ข้อมูลจะแสดงที่นี่</div>'; return; }
+    var idx = ROUNDS.findIndex(function(r){ return r.id === sel; }), r = ROUNDS[idx], prev = idx > 0 ? ROUNDS[idx - 1] : null;
+    var c = sum(r.id), pc = prev ? sum(prev.id) : null, dl = F.daysTo(r.due);
+    $('ex-asof').textContent = r.title + ' · กำหนดส่ง ' + F.thDate(r.due) + (r.closed ? ' · ปิดรอบแล้ว' : '') + ' · ขอบเขต ' + c.n + ' สถานี';
+    var openActs = ACTS.filter(function(a){ return F.actionLate(a); }), lateCnt = openActs.length;
+    /* รายสาย */
+    var L = F.LINES.map(function(n, k){ var a = [0, 0, 0], t = 0; STS.forEach(function(x){ if((x[5] || []).indexOf(k) > -1){ a[stat(c.by[x[0]])]++; t++; } }); return { n:n, a:a, t:t, pp:t ? a[1] / t * 100 : 0 }; }).filter(function(l){ return l.t; });
+    var started = L.filter(function(l){ return l.a[1] + l.a[2] > 0; }), best = started.slice().sort(function(x, y){ return y.pp - x.pp; })[0], worst = started.slice().sort(function(x, y){ return x.pp - y.pp; })[0];
+    var pct = c.n ? c.p / c.n * 100 : 0, sub = c.n ? c.st / c.n * 100 : 0;
+    var sm = 'ใน <b>' + esc(r.title) + '</b> มีสถานีส่งผลแล้ว <b>' + c.st + ' จาก ' + c.n + ' สถานี (' + f1(sub) + '%)</b> ผ่านมาตรฐาน <b>' + c.p + ' สถานี</b>';
+    if(pc) sm += ' (' + (c.p >= pc.p ? 'เพิ่มขึ้น ' : 'ลดลง ') + '<b>' + Math.abs(c.p - pc.p) + ' สถานี</b> จาก' + esc(prev.title) + ')';
+    if(best && worst && best !== worst) sm += ' · <b>' + best.n + '</b> ผ่านสูงสุด ' + f1(best.pp) + '% ส่วน <b>' + worst.n + '</b> ต่ำสุด ' + f1(worst.pp) + '%';
+    sm += ' · งานแก้ไขเลยกำหนด <b>' + lateCnt + ' รายการ</b>';
+    if(!r.closed && dl != null) sm += dl < 0 ? ' · รอบนี้เลยกำหนดส่งมา <b>' + (-dl) + ' วัน</b>' : ' · เหลือเวลาส่งอีก <b>' + dl + ' วัน</b>';
+    var K = [['สถานีผ่านมาตรฐาน', c.p + '<small style="font-size:14px;color:var(--text-dim)"> / ' + c.n + '</small>', pc ? delta(c.p, pc.p) : '<em class="ex-fl">รอบแรก</em>'],
+      ['ส่งผลแล้ว', f1(sub) + '%', pc ? delta(sub, pc.n ? pc.st / pc.n * 100 : 0, true) : '<em class="ex-fl">รอบแรก</em>'],
+      ['คะแนนเฉลี่ย (เต็ม 300)', c.st ? f1(c.avg) : '–', pc && pc.st && c.st ? delta(c.avg, pc.avg) : '<em class="ex-fl">–</em>'],
+      ['งานแก้ไขเลยกำหนด', lateCnt, lateCnt ? '<em class="ex-dn">ต้องติดตาม</em>' : '<em class="ex-up">ไม่มีค้าง</em>']];
+    var h = '<section class="ex-sum" aria-live="polite"><small>สรุปอัตโนมัติ</small><p>' + sm + '</p></section><div class="ex-kp">' + K.map(function(k, i){ return '<div class="ex-k' + (i === 3 && lateCnt ? ' al' : '') + '"><span>' + k[0] + '</span><b>' + k[1] + '</b>' + k[2] + '</div>'; }).join('') + '</div>';
+    h += '<div class="ex-g2"><div class="ex-card"><h2>แนวโน้มรายรอบ</h2><p class="s">สถานีผ่านมาตรฐาน (แท่ง) และคะแนนเฉลี่ย (เส้น)</p><svg class="ex-ch" id="ex-tr" viewBox="0 0 600 330" role="img" aria-label="กราฟแนวโน้มรายรอบ"></svg><div class="ex-lg"><span><i style="background:#10B981"></i>สถานีผ่านมาตรฐาน</span><span><i style="background:#FFB020"></i>คะแนนเฉลี่ย (เต็ม 300)</span></div></div>';
+    h += '<div class="ex-card"><h2>เปรียบเทียบรายสาย</h2><p class="s">สัดส่วนสถานะของแต่ละสาย</p>' + L.map(function(l){ return '<div class="ex-ln"><div class="t"><b>' + esc(l.n) + '</b><b>' + f1(l.pp) + '%</b></div><div class="ex-bg" role="img" aria-label="ผ่าน ' + l.a[1] + ' ไม่ผ่าน ' + l.a[2] + ' ยังไม่ส่ง ' + l.a[0] + '"><i style="width:' + l.a[1] / l.t * 100 + '%;background:#10B981"></i><i style="width:' + l.a[2] / l.t * 100 + '%;background:#FFB020"></i><i style="width:' + l.a[0] / l.t * 100 + '%;background:#8A8FB0"></i></div><div class="d">' + l.t + ' สถานี · ผ่าน ' + l.a[1] + ' · ไม่ผ่าน ' + l.a[2] + ' · ยังไม่ส่ง ' + l.a[0] + '</div></div>'; }).join('') + '<div class="ex-lg"><span><i style="background:#10B981"></i>ผ่าน</span><span><i style="background:#FFB020"></i>ไม่ผ่านเกณฑ์</span><span><i style="background:#8A8FB0"></i>ยังไม่ส่ง</span></div></div></div>';
+    /* ต้องสนใจ */
+    var M = {}; function add(code, sev, cls, txt, key){ var m = M[code] || (M[code] = { code:code, sev:0, key:0, tags:[] }); m.sev = Math.max(m.sev, sev); m.key = Math.max(m.key, key || 0); m.tags.push([cls, txt]); }
+    STS.forEach(function(x){ var s = c.by[x[0]];
+      if(!s){ if(dl != null && dl < 0 && !r.closed) add(x[0], 3, 't1', 'ยังไม่ส่ง · เลยกำหนด ' + (-dl) + ' วัน', 1); }
+      else if(s.status === 'returned') add(x[0], 2, 't1', 'ส่งกลับแก้', 1);
+      else if(!s.passed && s.score != null) add(x[0], 1, 't2', 'ไม่ผ่านเกณฑ์ · คะแนน ' + s.score, 300 - s.score); });
+    var ob = {}; openActs.forEach(function(a){ ob[a.code] = (ob[a.code] || 0) + 1; });
+    Object.keys(ob).forEach(function(k){ if(F.stRow(k)) add(k, 2, 't3', 'งานแก้ไขเลยกำหนด ' + ob[k] + ' รายการ', ob[k]); });
+    var A = Object.keys(M).map(function(k){ return M[k]; }).sort(function(a, b){ return b.sev - a.sev || b.key - a.key; });
+    h += '<div class="ex-g3"><div class="ex-card"><h2>แผนที่สถานะสถานี</h2><p class="s">แต่ละจุดคือ 1 สถานี</p><div class="ex-map"><svg id="ex-mp" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="แผนที่สถานะสถานี"></svg></div></div>';
+    h += '<div class="ex-card"><h2>ต้องสนใจเป็นพิเศษ</h2><p class="s">เรียงตามความเร่งด่วน (แสดง 8 รายการ)</p>' + (A.length ? '<table class="ex-tb"><tbody>' + A.slice(0, 8).map(function(a){ var row = F.stRow(a.code); return '<tr><td><b>' + esc(F.stName(a.code)) + '</b><br><span style="font-size:12px;color:var(--text-dim)">' + esc(row ? (row[5] || []).map(lineName).join(', ') : '') + '</span></td><td style="text-align:right">' + a.tags.map(function(t){ return '<span class="ex-tag ex-' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</td></tr>'; }).join('') + '<tr><td colspan="2" style="color:var(--text-dim);font-size:12.5px">รวมสถานีที่ต้องติดตามทั้งหมด ' + A.length + ' แห่ง</td></tr></tbody></table>' : '<div class="ex-empty">ไม่มีรายการที่ต้องติดตาม 🎉</div>') + '</div></div>';
+    if(pc && !r.closed) h = h.replace('</div><div class="ex-g2">', '</div><p class="s" style="margin:-4px 2px 12px">* ' + esc(r.title) + ' ยังเปิดรับผลอยู่ ตัวเลขเทียบกับรอบก่อนจึงอาจต่ำกว่าจริงชั่วคราวจนกว่าจะปิดรอบ</p><div class="ex-g2">');
+    root.innerHTML = h;
+    trend(); map(c);
+  }
+  function trend(){
+    var svg = $('ex-tr'); if(!svg) return;
+    var S = ROUNDS.slice(-6).map(function(r){ var s = sum(r.id); s.t = r.title; s.id = r.id; return s; });
+    var W = 600, H = 330, pl = 40, pr = 42, pt = 16, pb = 38, iw = W - pl - pr, ih = H - pt - pb, bw = iw / S.length;
+    var mp = Math.max(5, Math.max.apply(0, S.map(function(s){ return s.p; })) * 1.15), o = '';
+    for(var g = 0; g <= 4; g++){ var y = pt + ih * g / 4; o += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" opacity=".12"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11">' + Math.round(mp * (1 - g / 4)) + '</text>'; }
+    var pts = [];
+    S.forEach(function(s, i){ var x = pl + bw * i + bw / 2, h = ih * s.p / mp, on = s.id === sel, bwid = Math.min(bw * .6, 70);
+      o += '<rect x="' + (x - bwid / 2) + '" y="' + (pt + ih - h) + '" width="' + bwid + '" height="' + h + '" rx="4" fill="#10B981" opacity="' + (on ? 1 : .55) + '"/><text x="' + x + '" y="' + (pt + ih - h - 5) + '" text-anchor="middle" font-size="11.5" font-weight="700">' + s.p + '</text><text x="' + x + '" y="' + (H - 14) + '" text-anchor="middle" font-size="11" font-weight="' + (on ? 700 : 400) + '">' + esc(s.t.length > 14 ? s.t.slice(0, 13) + '…' : s.t) + '</text>';
+      if(s.st) pts.push([x, pt + ih * (1 - Math.max(0, Math.min(1, s.avg / 300))), s.avg, on]); });
+    if(pts.length > 1) o += '<polyline fill="none" stroke="#FFB020" stroke-width="2.5" points="' + pts.map(function(p){ return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+    pts.forEach(function(p){ o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (p[3] ? 5.5 : 3.5) + '" fill="#FFB020" stroke="#fff" stroke-width="1.5"/>' + (p[3] ? '<text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#B45309">' + f1(p[2]) + '</text>' : ''); });
+    o += '<text x="' + (W - pr + 6) + '" y="' + (pt + 4) + '" font-size="10.5" style="fill:#B45309">300</text><text x="' + (W - pr + 6) + '" y="' + (pt + ih + 4) + '" font-size="10.5" style="fill:#B45309">0</text>';
+    svg.innerHTML = o;
+  }
+  function map(c){
+    var svg = $('ex-mp'); if(!svg) return; var card = svg.closest('.ex-card');
+    if(!COORD){ card.style.display = 'none'; return; }
+    var pts = [], lat0 = 13 * Math.PI / 180, mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    STS.forEach(function(x){ var cc = COORD[x[0]]; if(!cc) return; var px = cc[1] * Math.cos(lat0), py = -cc[0]; mnx = Math.min(mnx, px); mxx = Math.max(mxx, px); mny = Math.min(mny, py); mxy = Math.max(mxy, py); pts.push([x[0], px, py]); });
+    if(!pts.length){ card.style.display = 'none'; return; }
+    var sc = Math.min(760 / Math.max(mxx - mnx, 1e-6), 960 / Math.max(mxy - mny, 1e-6)), ox = (800 - (mxx - mnx) * sc) / 2, oy = (1000 - (mxy - mny) * sc) / 2, o = '';
+    pts.forEach(function(p){ o += '<circle cx="' + (ox + (p[1] - mnx) * sc).toFixed(1) + '" cy="' + (oy + (p[2] - mny) * sc).toFixed(1) + '" r="5" fill="' + COL[stat(c.by[p[0]])] + '" stroke="#0e1124" stroke-width=".8"><title>' + esc(F.stName(p[0])) + '</title></circle>'; });
+    svg.innerHTML = o;
+  }
+  (async function(){
+    try{
+      await F.ready();
+      ROUNDS = await F.listRounds(); SUBS = await F.listSubs(); STS = F.stations();
+      var ok = {}; STS.forEach(function(x){ ok[x[0]] = 1; }); SUBS = SUBS.filter(function(s){ return ok[s.code]; });
+      try{ ACTS = (await F.listActions({})).filter(function(a){ return ok[a.code]; }); }catch(e){ ACTS = []; }
+      try{ var rr = await fetch('station-coords.json'); if(rr.ok) COORD = await rr.json(); }catch(e){ COORD = null; }
+    }catch(e){ $('ex-asof').textContent = 'โหลดข้อมูลไม่สำเร็จ'; $('ex-root').innerHTML = '<div class="ex-card ex-empty"><b>โหลดข้อมูลไม่สำเร็จ</b><br>' + esc(e && e.message || e) + '</div>'; return; }
+    var s = $('ex-round'); s.innerHTML = ROUNDS.slice().reverse().map(function(r, i){ return '<option value="' + r.id + '">' + esc(r.title) + (i === 0 ? ' (ล่าสุด)' : '') + '</option>'; }).join('');
+    sel = ROUNDS.length ? ROUNDS[ROUNDS.length - 1].id : ''; s.value = sel; s.disabled = !ROUNDS.length;
+    s.onchange = function(){ sel = this.value; draw(); };
+    $('ex-print').onclick = function(){ window.print(); };
+    draw();
+  })();
+})();
+</script>
+
+<div class="search-overlay" id="search-overlay" onclick="if(event.target===this) closeSearch()">
+  <div class="search-modal">
+    <div class="search-input-row">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="ค้นหาสถานี, ผู้ใช้งาน, หรือหน้าเมนู..." oninput="runSearch(this.value)">
+      <span class="search-esc">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<div class="quick-nav" id="quick-nav">
+  <div class="qn-panel" id="qn-panel">
+    <div class="qn-theme-row">
+      <span>โหมดกลางคืน</span>
+      <button class="dn-toggle" id="qn-switch" onclick="toggleTheme()" aria-label="สลับโหมดกลางวัน/กลางคืน">
+        <span class="dn-star dn-star-1"></span>
+        <span class="dn-star dn-star-2"></span>
+        <span class="dn-star dn-star-3"></span>
+        <span class="dn-cloud"></span>
+        <span class="dn-thumb"></span>
+      </button>
+    </div>
+    <div class="qn-divider"></div>
+      <a class="qn-link" href="index.html">🔑 เข้าสู่ระบบ</a>
+      <a class="qn-link" href="gecc-dashboard.html">📊 ภาพรวมประเทศ</a>
+      <a class="qn-link" href="gecc-station.html">🚉 รายสถานี</a>
+      <a class="qn-link" href="gecc-audit.html">📋 ตรวจประเมิน</a>
+      <a class="qn-link active" href="gecc-review.html">✅ ตรวจรับรอง</a>
+      <a class="qn-link" href="gecc-feedback.html">💬 ข้อร้องเรียน</a>
+      <a class="qn-link" href="gecc-satisfaction.html">⭐ ความพึงพอใจ</a>
+      <a class="qn-link" href="gecc-report.html">🧾 รายงาน</a>
+      <a class="qn-link" href="gecc-innovation.html">✨ นวัตกรรม</a>
+      <a class="qn-link" href="gecc-notifications.html">🔔 แจ้งเตือน<span class="notif-badge"></span></a>
+      <a class="qn-link" href="gecc-users.html">👤 ผู้ใช้งาน</a>
+      <a class="qn-link" href="gecc-forecast.html">🔮 พยากรณ์</a>
+      <a class="qn-link" href="gecc-activity-log.html">🕒 ประวัติ</a>
+      <a class="qn-link" href="gecc-calendar.html">📅 ปฏิทิน</a>
+      <a class="qn-link" href="gecc-plan.html">🗂️ แผนงาน</a>
+      <a class="qn-link" href="gecc-guide.html">📖 คู่มือ</a>
+      <div class="qn-divider"></div>
+      <a class="qn-link qn-logout" href="index.html">⏻ ออกจากระบบ</a>
+  </div>
+  <button class="qn-fab" id="qn-fab" onclick="toggleQuickNav()" title="เมนู">☰</button>
+</div>
+
+<script>
+function toggleQuickNav(){ document.getElementById('qn-panel').classList.toggle('open'); }
+function toggleTheme(){
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  try{ localStorage.setItem('gecc-theme', isDark ? 'light' : 'dark'); }catch(e){}
+}
+document.addEventListener('click', function(e){
+  const nav = document.getElementById('quick-nav');
+  if(nav && !nav.contains(e.target)){ document.getElementById('qn-panel').classList.remove('open'); }
+});
+</script>
+<script>
+(function(){
+  var role = null;
+  try{ role = localStorage.getItem('gecc-role'); }catch(e){}
+  if(role === 'staff'){
+    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"]').forEach(function(a){
+      a.classList.add('nav-restricted');
+      a.setAttribute('title', 'ต้องใช้สิทธิ์คณะกรรมการ/ผู้บริหาร');
+    });
+  }
+})();
+</script>
+<script>
+const SEARCH_PAGES = [
+  { label:'ภาพรวมประเทศ', sub:'แดชบอร์ดสรุประดับประเทศ', href:'gecc-dashboard.html', icon:'📊', restricted:true },
+  { label:'รายสถานี', sub:'ค้นหาและดูโปรไฟล์สถานี', href:'gecc-station.html', icon:'🚉', restricted:false },
+  { label:'ตรวจประเมิน', sub:'เช็กลิสต์และหลักฐาน GECC', href:'gecc-audit.html', icon:'📋', restricted:false },
+  { label:'ตรวจรับรอง', sub:'ส่งผลประเมิน ตรวจรับรอง งานแก้ไข รายงานสรุป', href:'gecc-review.html', icon:'✅', restricted:false },
+  { label:'ข้อร้องเรียน', sub:'รับเรื่องและติดตามสถานะ', href:'gecc-feedback.html', icon:'💬', restricted:false },
+  { label:'ความพึงพอใจ', sub:'คะแนนประเมินและ QR Code ประจำสถานี', href:'gecc-satisfaction.html', icon:'⭐', restricted:false },
+  { label:'รายงาน', sub:'สร้างรายงาน PDF อัตโนมัติ', href:'gecc-report.html', icon:'🧾', restricted:false },
+  { label:'นวัตกรรม', sub:'ตู้แปลภาษาและ AR', href:'gecc-innovation.html', icon:'✨', restricted:false },
+  { label:'แจ้งเตือน', sub:'ศูนย์รวมการแจ้งเตือน', href:'gecc-notifications.html', icon:'🔔', restricted:false },
+  { label:'ผู้ใช้งาน', sub:'จัดการบัญชีและสิทธิ์', href:'gecc-users.html', icon:'👤', restricted:true },
+  { label:'พยากรณ์', sub:'วิเคราะห์เชิงคาดการณ์', href:'gecc-forecast.html', icon:'🔮', restricted:true },
+  { label:'ประวัติ', sub:'บันทึกการใช้งานระบบ', href:'gecc-activity-log.html', icon:'🕒', restricted:true },
+  { label:'ปฏิทิน', sub:'ตารางตรวจประเมิน', href:'gecc-calendar.html', icon:'📅', restricted:true },
+  { label:'แผนงาน', sub:'แผนภูมิแกนต์ แผนงานของสถานีและเจ้าหน้าที่', href:'gecc-plan.html', icon:'🗂️', restricted:false },
+  { label:'คู่มือการใช้งาน', sub:'วิธีใช้ระบบพร้อมภาพประกอบ', href:'gecc-guide.html', icon:'📖', restricted:false },
+];
+
+const SEARCH_STATIONS = [
+  { label:'สถานีกรุงเทพ (หัวลำโพง)', sub:'BKK-004 · ศูนย์กลาง', id:'BKK-004' },
+  { label:'สถานีอยุธยา', sub:'AYA-011 · สายเหนือ', id:'AYA-011' },
+  { label:'สถานีพิษณุโลก', sub:'PLK-018 · สายเหนือ', id:'PLK-018' },
+  { label:'สถานีนครราชสีมา', sub:'NMA-022 · สายอีสาน', id:'NMA-022' },
+  { label:'สถานีอุบลราชธานี', sub:'UBN-030 · สายอีสาน', id:'UBN-030' },
+  { label:'สถานีเพชรบุรี', sub:'PBI-014 · สายใต้', id:'PBI-014' },
+  { label:'สถานีสุราษฎร์ธานี', sub:'SRT-027 · สายใต้', id:'SRT-027' },
+  { label:'สถานีหาดใหญ่', sub:'HDY-033 · สายใต้', id:'HDY-033' },
+];
+GeccScope.filterRows(SEARCH_STATIONS, function(o){ return o.id; });
+
+const SEARCH_USERS = [
+  { label:'สมชาย ใจดี', sub:'เจ้าหน้าที่สถานี · BKK-004' },
+  { label:'กรรณิการ์ ตรวจสอบดี', sub:'คณะกรรมการ/ผู้บริหาร' },
+  { label:'วิภา สถานีใต้', sub:'เจ้าหน้าที่สถานี · HDY-033' },
+  { label:'ประยุทธ อีสานรุ่ง', sub:'เจ้าหน้าที่สถานี · NMA-022 (ถูกระงับ)' },
+  { label:'อรุณี ผู้บริหารเขต', sub:'คณะกรรมการ/ผู้บริหาร' },
+  { label:'ธนกร อยุธยาเก่า', sub:'เจ้าหน้าที่สถานี · AYA-011' },
+  { label:'มานพ เพชรใต้', sub:'เจ้าหน้าที่สถานี · PBI-014 (ถูกระงับ)' },
+];
+
+function getGeccRole(){ try{ return localStorage.getItem('gecc-role'); }catch(e){ return null; } }
+function getGeccStationCode(){ try{ return localStorage.getItem('gecc-station-code'); }catch(e){ return null; } }
+
+function openSearch(){
+  const overlay = document.getElementById('search-overlay');
+  overlay.classList.add('open');
+  const input = document.getElementById('search-input');
+  input.value = '';
+  runSearch('');
+  setTimeout(() => input.focus(), 30);
+}
+function closeSearch(){
+  document.getElementById('search-overlay').classList.remove('open');
+}
+
+function runSearch(query){
+  const q = query.trim().toLowerCase();
+  const role = getGeccRole();
+  const stationCode = getGeccStationCode();
+  const resultsEl = document.getElementById('search-results');
+
+  let pages = SEARCH_PAGES.filter(p => !(role === 'staff' && p.restricted));
+  let stations = SEARCH_STATIONS.filter(s => role !== 'staff' || s.id === stationCode);
+  let users = role === 'staff' ? [] : SEARCH_USERS;
+
+  if(q){
+    pages = pages.filter(p => p.label.toLowerCase().includes(q));
+    stations = stations.filter(s => s.label.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+    users = users.filter(u => u.label.toLowerCase().includes(q));
+  }
+
+  let html = '';
+  if(pages.length){
+    html += '<div class="search-group-label">หน้าเมนู</div>';
+    html += pages.map(p => '<a class="search-item" href="' + p.href + '"><span class="search-item-icon">' + p.icon + '</span><span class="search-item-text"><div class="main">' + p.label + '</div><div class="sub">' + p.sub + '</div></span></a>').join('');
+  }
+  if(stations.length){
+    html += '<div class="search-group-label">สถานี</div>';
+    html += stations.map(s => '<a class="search-item" href="gecc-station.html?id=' + s.id + '"><span class="search-item-icon">🚉</span><span class="search-item-text"><div class="main">' + s.label + '</div><div class="sub">' + s.sub + '</div></span></a>').join('');
+  }
+  if(users.length){
+    html += '<div class="search-group-label">ผู้ใช้งาน</div>';
+    html += users.map(u => '<a class="search-item" href="gecc-users.html"><span class="search-item-icon">👤</span><span class="search-item-text"><div class="main">' + u.label + '</div><div class="sub">' + u.sub + '</div></span></a>').join('');
+  }
+  if(!html){
+    html = '<div class="search-empty">ไม่พบผลลัพธ์ที่ตรงกับ "' + query + '"<br>ลองพิมพ์ให้สั้นลง หรือค้นด้วยชื่อหน้า เช่น ตรวจประเมิน</div>';
+  }
+  resultsEl.innerHTML = html;
+}
+
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+    e.preventDefault();
+    openSearch();
+  } else if(e.key === 'Escape'){
+    closeSearch();
+  }
+});
+</script>
+<!--GECC_NAV_START-->
+<style>
+/* ===== เมนูบนแบบจัดกลุ่ม (ไม่ตัดบรรทัดคำไทย) ===== */
+.topbar .nav-tabs{ flex:1; min-width:0; justify-content:center; align-items:center; gap:20px; flex-wrap:nowrap; }
+.topbar .nav-tab{ white-space:nowrap; word-break:keep-all; }
+.nav-grp{ position:relative; display:flex; align-items:center; }
+.nav-gbtn{ background:none; border:none; font:inherit; font-size:13.5px; color:var(--teal-grey); padding:0 0 4px; cursor:pointer; position:relative; white-space:nowrap; }
+.nav-gbtn::after{ content:'▾'; font-size:12px; margin-left:5px; opacity:.8; }
+.nav-gbtn:hover,.nav-grp.open .nav-gbtn{ color:var(--cream); }
+.nav-gbtn.active{ color:var(--cream); border-bottom:2px solid var(--amber); text-shadow:0 0 14px rgba(255,176,32,.45); }
+.nav-menu{ display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:12px; min-width:170px; padding:8px; border-radius:12px; background:#171A33; border:1px solid rgba(255,255,255,.12); box-shadow:0 14px 34px rgba(0,0,0,.4); z-index:500; flex-direction:column; gap:2px; }
+.nav-grp.open .nav-menu{ display:flex; }
+.nav-menu::before{ content:''; position:absolute; left:0; right:0; top:-14px; height:14px; }
+.nav-menu .nav-tab{ display:block; padding:9px 12px; border-radius:8px; border-bottom:none !important; text-shadow:none !important; }
+.nav-menu .nav-tab:hover{ background:rgba(255,255,255,.08); color:var(--cream); }
+.nav-menu .nav-tab.active{ background:rgba(255,176,32,.14); color:var(--cream); }
+@media (hover:hover) and (min-width:1001px){ .nav-grp:hover .nav-menu{ display:flex; } }
+@media (max-width:1480px){ .topbar .user-chip .who{ display:none; } .topbar .brand-label{ display:none; } }
+@media (max-width:1380px){ .topbar .nav-tabs{ gap:14px; } .topbar{ padding-left:28px; padding-right:28px; } }
+@media (max-width:1200px){ .topbar .nav-tabs{ gap:12px; } }
+@media (max-width:1150px){ .topbar .nav-tabs{ gap:11px; } .topbar .nav-tab,.nav-gbtn{ font-size:12.5px; } .topbar{ padding-left:22px; padding-right:22px; } }
+@media (min-width:1001px) and (max-width:1100px){ .topbar{ padding-left:14px; padding-right:14px; } .topbar .nav-tabs{ gap:7px; } .topbar .nav-tab,.nav-gbtn{ font-size:12px; } }
+@media (max-width:1000px){
+  .topbar{ flex-wrap:wrap; } .topbar .nav-tabs{ order:3; width:100%; overflow-x:auto; flex:none; }
+  .nav-grp{ display:contents; } .nav-gbtn{ display:none; }
+  .nav-menu{ display:contents; } .nav-menu::before{ display:none; }
+  .nav-menu .nav-tab{ padding:0 0 4px; border-radius:0; } .nav-menu .nav-tab.active{ background:none; border-bottom:2px solid var(--amber) !important; }
+  .topbar .nav-tabs{ justify-content:flex-start; flex:none; }
+}
+
+/* ===== การเข้าถึง: พื้นที่แตะเมนู + ลิงก์ข้ามไปเนื้อหา ===== */
+.topbar .nav-tab,.topbar .nav-gbtn{ position:relative; }
+.topbar .nav-tab::before,.topbar .nav-gbtn::before{ content:''; position:absolute; left:-6px; right:-6px; top:-14px; bottom:-14px; }
+.nav-menu .nav-tab::before{ top:-3px; bottom:-3px; }
+.gecc-skip{ position:fixed; left:8px; top:-80px; z-index:99999; background:#2563EB; color:#fff; font:700 15px/1 var(--font-th,'Noto Sans Thai',sans-serif); padding:14px 20px; border-radius:10px; text-decoration:none; transition:top .15s; }
+.gecc-skip:focus{ top:8px; outline:3px solid #FFB020; outline-offset:2px; }
+#gecc-main:focus{ outline:none; }
+@media print{ .gecc-skip{ display:none; } }
+
+/* ===== ป้ายสถานะฐานข้อมูล: ย้ายขึ้นแถบบน ===== */
+.topbar #gecc-db-wrap{ position:relative !important; left:auto !important; bottom:auto !important; z-index:520; }
+.topbar #gecc-db-chip{ padding:4px 10px !important; font-size:12px !important; box-shadow:none !important; border:1px solid rgba(255,255,255,.28); max-width:none !important; }
+.topbar #gecc-db-pop{ bottom:auto !important; top:36px; right:0; left:auto !important; }
+@media (max-width:700px){
+  .topbar #gecc-db-chip{ font-size:0 !important; padding:0 !important; width:14px; height:14px; border-radius:50% !important; }
+  .topbar #gecc-db-chip::after{ content:''; position:absolute; inset:-14px; }
+  .topbar #gecc-db-pop{ right:-40px; width:min(290px, calc(100vw - 24px)) !important; }
+  .page{ padding-bottom:120px !important; }
+}
+/* GECC_QN_SCROLL: เมนูลอยมุมซ้ายล่างยาวเกินจอ → ให้เลื่อนได้ */
+.qn-panel{ max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+@media (max-width:700px){ .qn-link{ padding:12px 12px; font-size:14px; } .qn-panel{ width:min(240px, calc(100vw - 32px)); } }
+/* GECC_MOBILE_TAP: จอมือถือ — ขนาดปุ่ม/ช่องกรอกให้พอดีนิ้ว (ไม่แตะสี/ธีม) */
+@media (max-width:700px){
+  .topbar .nav-tab,.topbar .nav-gbtn{ min-height:40px; display:inline-flex; align-items:center; }
+  .page button:not(.ai-tab),.page .btn,main button,.chip,.filter-btn,.cl-line,.upload-btn,.icon-btn,.as-refresh{ min-height:40px; }
+  .page input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),
+  .page select,.page textarea,main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),main select,main textarea{ font-size:16px !important; min-height:42px; }
+  .page input[type=checkbox],.page input[type=radio]{ width:20px; height:20px; }
+  .role-select{ font-size:16px !important; min-height:40px; }
+  .page table{ font-size:13px; }
+}
+@media print{ .nav-menu{ display:none !important; } }
+</style>
+<script>
+(function(){
+  var bar = document.querySelector('.topbar .nav-tabs'); if(!bar || bar.getAttribute('data-grouped')) return; bar.setAttribute('data-grouped', '1');
+  var GROUPS = [
+    { label:'ตรวจประเมิน', pos:'gecc-feedback.html', hrefs:['gecc-audit.html','gecc-review.html'] },
+    { label:'รายงานและแผน', pos:'gecc-notifications.html', hrefs:['gecc-report.html','gecc-innovation.html','gecc-calendar.html','gecc-plan.html'] },
+    { label:'ผู้ดูแลระบบ', pos:'gecc-guide.html', hrefs:['gecc-users.html','gecc-forecast.html','gecc-activity-log.html'] }
+  ];
+  var all = [].slice.call(bar.querySelectorAll('a.nav-tab')), byHref = {};
+  all.forEach(function(a){ byHref[(a.getAttribute('href') || '').split('?')[0]] = a; });
+  var made = [];
+  GROUPS.forEach(function(g){
+    var items = g.hrefs.map(function(h){ return byHref[h]; }).filter(Boolean); if(items.length < 2) return;
+    var wrap = document.createElement('div'); wrap.className = 'nav-grp';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'nav-gbtn'; btn.textContent = g.label; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+    var menu = document.createElement('div'); menu.className = 'nav-menu'; menu.setAttribute('role', 'menu');
+    wrap.appendChild(btn); wrap.appendChild(menu);
+    bar.insertBefore(wrap, items[0]); items.forEach(function(a){ menu.appendChild(a); });
+    made.push({ wrap:wrap, btn:btn, menu:menu, items:items, pos:g.pos });
+    btn.addEventListener('click', function(e){ e.stopPropagation(); var o = !wrap.classList.contains('open'); closeAll(); if(o){ wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); } });
+  });
+  // วางกลุ่มตามลำดับที่ต้องการ: กลุ่ม 1 ก่อนแจ้งเตือน, กลุ่ม 2 ก่อนคู่มือ (ถ้ามี)
+  made.forEach(function(m){ var ref = byHref[m.pos]; if(ref && ref.parentNode === bar) bar.insertBefore(m.wrap, ref); });
+  function closeAll(){ made.forEach(function(m){ m.wrap.classList.remove('open'); m.btn.setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
+  function sync(){
+    made.forEach(function(m){
+      var act = m.items.some(function(a){ return a.classList.contains('active'); });
+      m.btn.classList.toggle('active', act);
+      var allR = m.items.every(function(a){ return a.classList.contains('nav-restricted'); });
+      m.wrap.style.display = allR ? 'none' : '';
+    });
+  }
+  sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
+  try{ new MutationObserver(sync).observe(bar, { attributes:true, subtree:true, attributeFilter:['class'] }); }catch(e){}
+})();
+
+(function(){
+  function dock(){
+    var w = document.getElementById('gecc-db-wrap'), uc = document.querySelector('.topbar .user-chip');
+    if(!w || !uc) return false;
+    if(w.parentNode !== uc) uc.insertBefore(w, uc.firstChild);
+    return true;
+  }
+  var n = 0, t = setInterval(function(){ if(dock() || ++n > 40) clearInterval(t); }, 150);
+})();
+
+
+/* ===== บทบาทผู้บริหาร (ดูอย่างเดียว): บล็อกการเขียนฝั่งหน้าเว็บ + ป้ายแจ้ง (ฐานข้อมูลบล็อกซ้ำอีกชั้นด้วย policy) ===== */
+(function(){
+  if(window.__geccRO) return; window.__geccRO = true;
+  var MSG = 'บัญชีผู้บริหารดูข้อมูลได้อย่างเดียว ไม่สามารถเพิ่ม แก้ไข หรือลบข้อมูลได้';
+  function apply(me){
+    if(!me || !me.readonly || !window.GeccDB || !window.GeccDB.client) return;
+    var c = window.GeccDB.client; if(c.__ro) return; c.__ro = true;
+    var ro = new Proxy(function(){}, { get:function(t, k){ if(k === 'then') return function(res){ res({ data:null, error:{ message:MSG, code:'READONLY' } }); }; return ro; }, apply:function(){ return ro; } });
+    var of = c.from.bind(c);
+    c.from = function(t){ var b = of(t); ['insert', 'update', 'upsert', 'delete'].forEach(function(m){ if(b[m]) b[m] = function(){ return ro; }; }); return b; };
+    var orpc = c.rpc.bind(c);
+    c.rpc = function(n, a, o){ if(/^admin_/.test(n)) return ro(); return orpc(n, a, o); };
+    try{ var os = c.storage.from.bind(c.storage); c.storage.from = function(b){ var x = os(b); ['upload', 'remove', 'update', 'move', 'copy'].forEach(function(m){ if(x[m]) x[m] = function(){ return Promise.resolve({ data:null, error:{ message:MSG } }); }; }); return x; }; }catch(e){}
+    document.documentElement.setAttribute('data-ro', '1');
+    var p = document.createElement('div'); p.id = 'gecc-ro-pill'; p.setAttribute('role', 'status');
+    p.style.cssText = 'position:fixed;top:78px;right:14px;z-index:480;background:#1D3F9E;color:#fff;font:600 12.5px var(--font-th,"Noto Sans Thai",sans-serif);padding:6px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none';
+    p.textContent = '👁 ผู้บริหาร · ดูอย่างเดียว';
+    if(document.body) document.body.appendChild(p); else document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(p); });
+  }
+  function boot(){
+    if(!window.GeccDB || !window.GeccDB.ready) return;
+    window.GeccDB.ready.then(apply, function(){});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+/* ===== ตัวเลขแจ้งเตือนนัดหมาย (ทุกหน้า) ===== */
+(function(){
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  /* เตือนล่วงหน้าตามที่ตั้งไว้ต่อนัด: rd = วัน (ว่าง = 7, -1 = ไม่เตือน), rt = เวลาเริ่มเตือนในวันนั้น */
+  function remindOK(a, d){
+    var rd = a.rd; if(rd === -1) return false;
+    var days = rd == null ? 7 : rd; if(d > days) return false;
+    if(d === days && a.rt){ var n = new Date(); if(pad(n.getHours()) + ':' + pad(n.getMinutes()) < a.rt) return false; }
+    return true;
+  }
+  function diff(a, b){ var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) / 86400000); }
+  var staff = ls('gecc-role') === 'staff', own = (ls('gecc-station-code') || 'BKK-004').toUpperCase(); own = LEG[own] || own;
+  function inScope(c){ if(staff) return c === own; return !window.GeccScope || window.GeccScope.allows(c); }
+  async function load(){
+    var arr;
+    try{
+      if(window.GeccDB && window.GeccDB.enabled){ await window.GeccDB.ready; arr = await window.GeccDB.listAppointments(); }
+      else arr = JSON.parse(ls('gecc-appointments') || '[]');
+    }catch(e){ arr = []; }
+    return (arr || []).map(function(r){ return { id:r.id, start:String(r.start_date || r.start || '').slice(0, 10), end:String(r.end_date || r.end || r.start_date || r.start || '').slice(0, 10), title:r.title || 'นัดหมายตรวจประเมิน', time:String(r.start_time || r.at || '').slice(0, 5), scope:r.scope || 'stations', codes:r.station_codes || r.codes || [], rd:(r.remind_days == null ? null : Number(r.remind_days)), rt:String(r.remind_time || '').slice(0, 5) }; })
+      .filter(function(r){ return /^\d{4}-\d{2}-\d{2}$/.test(r.start); });
+  }
+  async function refresh(){
+    var today = ymd(new Date()), arr = await load(), read = []; try{ read = JSON.parse(ls('gecc-notif-read') || '[]'); }catch(e){}
+    var n = 0;
+    arr.forEach(function(a){
+      if(a.end < today) return; var d = diff(a.start, today); if(!remindOK(a, d)) return;
+      var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
+      if(!ok) return;
+      var stage = d <= 0 ? 't' : d === 1 ? 'n' : d <= 3 ? 'w' : 'f';
+      if(read.indexOf('appt:' + a.id + ':' + a.start + ':' + stage) === -1) n++;
+    });
+    var other = parseInt(ls('gecc-notif-unread-other') || '0', 10) || 0, total = other + n;
+    try{ localStorage.setItem('gecc-appt-unread', String(n)); }catch(e){}
+    document.querySelectorAll('.notif-badge').forEach(function(b){ if(total > 0){ b.textContent = total; b.style.display = 'inline-flex'; b.title = n ? 'มีนัดหมายใกล้ถึง ' + n + ' รายการ' : ''; } else b.style.display = 'none'; });
+  }
+  /* ===== ป๊อปอัปแจ้งนัดหมายตอนเข้าสู่ระบบ (ครั้งเดียวต่อการล็อกอิน) ===== */
+  /* ดึงข้อความเตือนจากโมดูล gecc-flow.js (ถ้ามีไฟล์) — ไม่มีไฟล์/ตารางยังไม่สร้าง = ข้ามเงียบๆ */
+  function flowN(){
+    return new Promise(function(res){
+      var done = false; function fin(v){ if(!done){ done = true; res(v || []); } }
+      setTimeout(function(){ fin([]); }, 6000);
+      function run(){ try{ window.GeccFlow.notices().then(fin, function(){ fin([]); }); }catch(e){ fin([]); } }
+      if(window.GeccFlow) return run();
+      var sc = document.createElement('script'); sc.src = 'gecc-flow.js'; sc.onload = run; sc.onerror = function(){ fin([]); }; document.head.appendChild(sc);
+    });
+  }
+  async function greet(){
+    if(/gecc-(notifications|calendar|guide|review)\.html$/.test(location.pathname) || !ls('gecc-role')) return;
+    try{ if(sessionStorage.getItem('gecc-appt-greeted') === '1') return; }catch(e){}
+    var today = ymd(new Date()), arr = await load(), list = [];
+    arr.forEach(function(a){
+      if(a.end < today) return; var d = diff(a.start, today); if(!remindOK(a, d)) return;
+      var ok = staff ? (a.scope === 'all' || a.codes.indexOf(own) > -1) : (a.scope === 'all' || !a.codes.length || a.codes.some(inScope));
+      if(ok) list.push({ a:a, d:Math.max(d, 0) });
+    });
+    try{ sessionStorage.setItem('gecc-appt-greeted', '1'); }catch(e){}
+    var fl = [];
+    try{ fl = await flowN(); }catch(e){ fl = []; }
+    if(!list.length && !fl.length) return;
+    try{ sessionStorage.setItem('gecc-ai-hinted', '1'); }catch(e){}
+    list.sort(function(x, y){ return x.d - y.d; });
+    var TH = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+    function when(x){ var p = x.a.start.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); var t = x.d === 0 ? 'วันนี้' : x.d === 1 ? 'พรุ่งนี้' : TH[dt.getDay()] + ' ' + (+p[2]) + '/' + (+p[1]) + ' (อีก ' + x.d + ' วัน)'; return t + (x.a.time ? ' · ' + x.a.time + ' น.' : ''); }
+    function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+    var st = document.createElement('style');
+    st.textContent = '.ag-card{position:fixed;right:96px;bottom:150px;z-index:470;width:300px;max-width:calc(100vw - 120px);background:var(--surface,#fff);color:var(--text,#1a1f36);border:1.5px solid #2563EB;border-radius:16px;box-shadow:0 12px 36px rgba(15,23,42,.25);padding:14px 16px 12px;font-family:var(--font-th,"Noto Sans Thai",sans-serif);animation:agIn .45s cubic-bezier(.2,1.3,.4,1);}'
+      + '.ag-card:after{content:"";position:absolute;right:-9px;bottom:26px;width:16px;height:16px;background:var(--surface,#fff);border-right:1.5px solid #2563EB;border-top:1.5px solid #2563EB;transform:rotate(45deg);}'
+      + '.ag-h{font-weight:800;font-size:15px;margin-bottom:6px;} .ag-li{font-size:14px;line-height:1.5;padding:5px 0;border-top:1px solid var(--input-border,#e3e6f2);} .ag-li b{display:block;} .ag-li span{color:#2563EB;font-weight:700;font-size:13px;}'
+      + '.ag-b{display:flex;gap:8px;margin-top:10px;} .ag-b button{flex:1;min-height:40px;border-radius:999px;font:700 14px var(--font-th,"Noto Sans Thai",sans-serif);cursor:pointer;border:1.5px solid #2563EB;} .ag-go{background:#2563EB;color:#fff;} .ag-no{background:transparent;color:#2563EB;}'
+      + '@keyframes agIn{from{opacity:0;transform:translateX(24px) scale(.94)}to{opacity:1;transform:none}} @media (max-width:700px){.ag-card{right:12px;left:12px;width:auto;max-width:none;bottom:200px}.ag-card:after{display:none}} @media print{.ag-card{display:none}}';
+    document.head.appendChild(st);
+    var c = document.createElement('div'); c.className = 'ag-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'แจ้งเตือน');
+    var shown = list.slice(0, 3);
+    c.innerHTML = '<div class="ag-h">' + (list.length ? '📅 มีนัดหมายใกล้ถึง ' + list.length + ' รายการค่ะ' : '🔔 มีเรื่องที่ต้องดำเนินการ ' + fl.length + ' รายการค่ะ') + '</div>' + shown.map(function(x){ return '<div class="ag-li"><b>' + esc(x.a.title) + '</b><span>' + when(x) + '</span></div>'; }).join('')
+      + (list.length ? fl.slice(0, 2) : fl.slice(0, 3)).map(function(n){ return '<div class="ag-li"><b>' + esc(n.icon + ' ' + n.title) + '</b><span>' + esc(n.text) + '</span></div>'; }).join('')
+      + (list.length > 3 ? '<div class="ag-li" style="color:var(--text-dim,#777)">และอีก ' + (list.length - 3) + ' รายการ</div>' : '')
+      + '<div class="ag-b"><button class="ag-go" type="button">' + (list.length ? 'ดูปฏิทิน' : 'ดูรายละเอียด') + '</button><button class="ag-no" type="button">รับทราบ</button></div>';
+    c.querySelector('.ag-go').onclick = function(){ location.href = list.length ? 'gecc-calendar.html' : fl[0].href; };
+    c.querySelector('.ag-no').onclick = function(){ c.remove(); };
+    document.body.appendChild(c);
+    var ch = document.querySelector('.ai-char'); if(ch){ ch.classList.add('pop'); setTimeout(function(){ ch.classList.remove('pop'); }, 5000); }
+    setTimeout(function(){ if(c.parentNode){ c.style.transition = 'opacity .5s'; c.style.opacity = '0'; setTimeout(function(){ c.remove(); }, 500); } }, 20000);
+  }
+  setTimeout(greet, 1600);
+  if(/gecc-notifications\.html$/.test(location.pathname)) return;   // หน้าแจ้งเตือนคำนวณเองอยู่แล้ว
+  setTimeout(refresh, 700); setInterval(refresh, 300000);
+  window.addEventListener('storage', function(e){ if(e.key === 'gecc-notif-read' || e.key === 'gecc-appointments') refresh(); });
+})();
+/* ===== การเข้าถึง: landmark main, ป้ายชื่อช่องกรอก, ลิงก์ข้ามเมนู ===== */
+(function(){
+  function txt(e){ return ((e && e.innerText) || '').replace(/\s+/g, ' ').trim(); }
+  function main(){
+    var pg = document.querySelector('.page');
+    if(pg && !document.querySelector('main,[role=main]')){ pg.setAttribute('role', 'main'); pg.id = 'gecc-main'; pg.tabIndex = -1; }
+    if(pg && pg.id === 'gecc-main' && !document.querySelector('.gecc-skip')){
+      var a = document.createElement('a'); a.className = 'gecc-skip'; a.href = '#gecc-main'; a.textContent = 'ข้ามไปเนื้อหาหลัก';
+      a.addEventListener('click', function(ev){ ev.preventDefault(); pg.focus(); pg.scrollIntoView(); });
+      document.body.insertBefore(a, document.body.firstChild);
+    }
+  }
+  function labels(){
+    document.querySelectorAll('input:not([type=hidden]),select,textarea').forEach(function(e){
+      if(e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || (e.id && document.querySelector('label[for="' + e.id + '"]')) || e.closest('label')) return;
+      var t = '';
+      if(e.placeholder) t = e.placeholder;
+      else{
+        var row = e.closest('tr,li,.row,.q,.item,[class*=row],[class*=item]') || e.parentElement, r = txt(row), m = r.match(/TK-\d+/);
+        if(e.tagName === 'SELECT' && m) t = 'สถานะเรื่อง ' + m[0];
+        else if(e.type === 'checkbox') t = r.slice(0, 90);
+        else t = r.slice(0, 60);
+      }
+      if(t) e.setAttribute('aria-label', t);
+    });
+  }
+  function run(){ main(); labels(); }
+  var tm; function later(){ clearTimeout(tm); tm = setTimeout(labels, 400); }
+  setTimeout(run, 300);
+  try{ new MutationObserver(later).observe(document.body, { childList:true, subtree:true }); }catch(e){}
+})();
+/* ===== แจ้งข้อผิดพลาดแบบอ่านง่าย (แทนกล่อง alert ของเบราว์เซอร์) ===== */
+(function(){
+  if(window.geccErr) return;
+  var st = document.createElement('style');
+  st.textContent = '.gerr-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9800;width:440px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:10px;pointer-events:none;}' +
+    '.gerr{pointer-events:auto;background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:1.5px solid #E5484D;border-left-width:6px;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(10,12,30,.35);font-family:var(--font-th,"Noto Sans Thai",sans-serif);animation:gerrIn .25s ease-out;}' +
+    '@keyframes gerrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+    '.gerr b{display:block;font-size:15px;} .gerr p{margin:3px 0 8px;font-size:13.5px;line-height:1.65;color:var(--text-dim,#444);}' +
+    '.gerr button{min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #2563EB;background:transparent;color:#2563EB;font:700 14px var(--font-th,"Noto Sans Thai",sans-serif);cursor:pointer;}' +
+    '.gerr details{margin-top:8px;font-size:12.5px;color:var(--text-dim,#666);} .gerr code{display:block;margin-top:4px;background:var(--surface-alt,#f4f5fa);border-radius:8px;padding:6px 8px;font-size:12px;word-break:break-all;white-space:pre-wrap;}' +
+    '@media (max-width:700px){.gerr-box{bottom:96px;}} @media print{.gerr-box{display:none;}}';
+  document.head.appendChild(st);
+  function hint(t, d){
+    var h;
+    if(/ส่งข้อความ/.test(t)) h = 'ข้อความยังไม่ถูกส่ง ตรวจสอบอินเทอร์เน็ตแล้วลองส่งอีกครั้ง';
+    else if(/ลบ|ล้าง/.test(t)) h = 'ยังไม่ได้ลบรายการนี้ ลองอีกครั้ง ถ้ายังไม่ได้ให้แจ้งเจ้าหน้าที่ GECC';
+    else if(/บันทึก/.test(t)) h = 'ข้อมูลยังไม่ถูกบันทึก ตรวจสอบอินเทอร์เน็ตแล้วลองกดบันทึกอีกครั้ง';
+    else if(/สร้างบัญชี/.test(t)) h = 'ยังไม่ได้สร้างบัญชี ตรวจรหัสผู้ใช้ที่กรอก (ห้ามซ้ำกับที่มีอยู่แล้ว) แล้วลองอีกครั้ง';
+    else if(/PDF|Excel|รายงาน/.test(t)) h = 'ยังสร้างไฟล์ไม่ได้ ลองอีกครั้ง หรือใช้ปุ่ม “พิมพ์ / บันทึกเป็น PDF” แทน';
+    else if(/เปลี่ยนสถานะ/.test(t)) h = 'ยังไม่ได้เปลี่ยนสถานะ ลองอีกครั้ง';
+    else h = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
+    if(/row-level|policy|permission|forbidden|403|not allowed|denied/i.test(d)) h += ' · บัญชีนี้อาจไม่มีสิทธิ์ทำรายการนี้';
+    else if(/fetch|network|timeout|offline|load failed/i.test(d)) h += ' · ดูเหมือนการเชื่อมต่ออินเทอร์เน็ตมีปัญหา';
+    return h;
+  }
+  window.geccErr = function(title, e, retry){
+    var d = (e && e.message) ? e.message : (e == null ? '' : String(e));
+    var box = document.querySelector('.gerr-box');
+    if(!box){ box = document.createElement('div'); box.className = 'gerr-box'; document.body.appendChild(box); }
+    while(box.children.length >= 3) box.removeChild(box.firstChild);
+    var el = document.createElement('div'); el.className = 'gerr'; el.setAttribute('role', 'alert');
+    function esc(x){ return String(x).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+    el.innerHTML = '<b>' + esc(title) + '</b><p>' + esc(hint(title, d)) + '</p><button type="button">ปิด</button>' + (d ? '<details><summary>รายละเอียดสำหรับเจ้าหน้าที่</summary><code>' + esc(d) + '</code></details>' : '');
+    el.querySelector('button').onclick = function(){ el.remove(); };
+    if(typeof retry === 'function'){
+      var rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'ลองใหม่'; rb.style.fontWeight = '700';
+      rb.onclick = function(){ el.remove(); try{ retry(); }catch(x){} };
+      el.querySelector('button').before(rb);
+    }
+    box.appendChild(el);
+    try{ console.error('[GECC]', title, e); }catch(x){}
+  };
+})();
+</script>
+<!--GECC_NAV_END-->
+<!--GECC_CHAT_START-->
+<script>
+/* ===================== GECC chat (Messenger-style) ===================== */
+(function(){
+'use strict';
+if(window.__geccChat) return;
+window.__geccChat = true;
+
+var LS_KEY = 'gecc-chat-v2';
+var UI_KEY = 'gecc-chat-ui';
+var MAX_WINS = 3;
+
+/* ---------- Stations that can be chatted with (add more rows here) ---------- */
+// source: SRT station code book (18 Sep 2024) - row = [code, name, name EN, abbr TH, abbr EN]
+var ST_DATA = [
+["1001","กรุงเทพ","Bangkok","กท.","BKK"],
+["1004","สามเสน","Sam Sen","สส.","SAM"],
+["1007","ชุมทางบางซื่อ","Bang Sue Junction","บซ.","BSJ"],
+["1000","สถานีกลางกรุงเทพอภิวัฒน์","Krung Thep Aphiwat Central Terminal","กภ.","KTW"],
+["1011","บางเขน","Bang Khen","บข.","BKH"],
+["1015","หลักสี่","Lak Si","ลส.","LKS"],
+["1017","ดอนเมือง","Don Mueang","ดม.","DMU"],
+["1021","รังสิต","Rangsit","รต.","RSI"],
+["1022","เชียงราก","Chiang Rak","ชร.","CHR"],
+["1024","เชียงรากน้อย","Chiang Rak Noi","ชน.","CRN"],
+["1026","คลองพุทรา","Khlong Phutsa","พซ.","KPS"],
+["1028","บางปะอิน","Bang Pa-in","บอ.","BPI"],
+["1029","บ้านโพ","Ban Pho","บพ.","BPH"],
+["1031","อยุธยา","Ayutthaya","อย.","AYY"],
+["1032","บ้านม้า","Ban Ma","มา.","BAA"],
+["1033","มาบพระจันทร์","Map Phra Chan","บจ.","MPC"],
+["1035","พระแก้ว","Phra Kaeo","พก.","PHK"],
+["1036","ชุมทางบ้านภาชี","Ban Phachi Junction","ภช.","BPJ"],
+["1037","หนองวิวัฒน์","Nong Wiwat","วิ.","NGW"],
+["1039","ท่าเรือ","Tha Ruea","ทร.","THR"],
+["1041","บ้านหมอ","Ban Mo","มอ.","BMO"],
+["1045","หนองโดน","Nong Don","โด.","NDO"],
+["1047","บ้านกลับ","Ban Klap","บก.","BKP"],
+["1048","บ้านป่าหวาย","Ban Pa Wai","ปว.","BPW"],
+["1050","ลพบุรี","Lop Buri","ลบ.","LBR"],
+["1051","ท่าแค","Tha Khae","ทแ.","THK"],
+["1053","โคกกะเทียม","Khok Kathiam","คท.","KKT"],
+["1055","หนองเต่า","Nong Tao","นต.","NGT"],
+["1056","หนองทรายขาว","Nong Sai Khao","ซข.","NSK"],
+["1058","บ้านหมี่","Ban Mi","บม.","BAM"],
+["1061","จันเสน","Chan Sen","จส.","CHS"],
+["1063","ช่องแค","Chong Khae","ชค.","CHK"],
+["1066","โพนทอง","Phon Thong","โพ.","POT"],
+["1067","บ้านตาคลี","Ban Takhli","ตล.","BTK"],
+["1069","ดงมะกุ","Dong Maku","ดง.","DMK"],
+["1070","หัวหวาย","Hua Wai","หว.","HUW"],
+["1072","หนองโพ","Nong Pho","นพ.","NGP"],
+["1074","หัวงิ้ว","Hua Ngio","หง.","HNG"],
+["1076","เนินมะกอก","Noen Makok","มก.","NMA"],
+["1079","เขาทอง","Khao Thong","ขท.","KTH"],
+["1082","นครสวรรค์","Nakhon Sawan","นว.","NKS"],
+["1083","ปากน้ำโพ","Pak Nam Pho","ปพ.","PNP"],
+["1226","บึงบอระเพ็ด","Bueng Boraphet","เพ.","BBP"],
+["1084","ทับกฤช","Thap Krit","ทก.","TKT"],
+["1086","คลองปลากด","Khlong Pla Kot","ปก.","KPK"],
+["1088","ชุมแสง","Chum Saeng","ชส.","CMS"],
+["1091","วังกร่าง","Wang Krang","กา.","WAK"],
+["1093","บางมูลนาก","Bang Mun Nak","นา.","BMN"],
+["1095","หอไกร","Ho Krai","ไก.","HOK"],
+["1097","ดงตะขบ","Dong Takhop","ดข.","DTK"],
+["1099","ตะพานหิน","Taphan Hin","ตห.","TPH"],
+["1101","ห้วยเกตุ","Huai Ket","ยต.","HKE"],
+["1103","หัวดง","Hua Dong","หด.","HUD"],
+["1105","วังกรด","Wang Krot","วร.","WKT"],
+["1107","พิจิตร","Phichit","พจ.","PIC"],
+["1109","ท่าฬ่อ","Tha Lo","ทฬ.","THL"],
+["1111","บางกระทุ่ม","Bang Krathum","ทม.","BKT"],
+["1112","แม่เทียบ","Mae Thiap","แท.","MAT"],
+["1114","บ้านใหม่","Ban Mai","บห.","BMA"],
+["1116","บึงพระ","Bueng Phra","บะ.","BUP"],
+["1118","พิษณุโลก","Phitsanulok","พล.","PSL"],
+["1119","บ้านเต็งหนาม","Ban Teng Nam","เห.","BTN"],
+["1121","บ้านตูม","Ban Tum","ตม.","BTU"],
+["1122","แควน้อย","Khwae Noi","คน.","KWN"],
+["1125","พรหมพิราม","Phrom Phiram","พห.","PPR"],
+["1127","หนองตม","Nong Tom","หต.","NOO"],
+["1130","บ้านบุ่ง","Ban Bung","บง.","BBU"],
+["1131","บ้านโคน","Ban Khon","บค.","BKN"],
+["1134","พิชัย","Phichai","พย.","PCH"],
+["1136","ไร่อ้อย","Rai Oi","รอ.","ROI"],
+["1137","ชุมทางบ้านดารา","Ban Dara Junction","ดร.","BDJ"],
+["1144","ท่าสัก","Tha Sak","าส.","THS"],
+["1146","ตรอน","Tron","ตอ.","TON"],
+["1148","วังกะพี้","Wang Kaphi","วก.","WKP"],
+["1150","อุตรดิตถ์","Uttaradit","อด.","UTD"],
+["1151","ศิลาอาสน์","Sila At","ศล.","SLA"],
+["1154","บ้านด่าน","Ban Dan","บด.","BDA"],
+["1157","ปางต้นผึ้ง","Pang Ton Phueng","ปต.","PTP"],
+["1160","ห้วยไร่","Huai Rai","หา.","HUR"],
+["1164","เด่นชัย","Den Chai","ดช.","DCH"],
+["1165","ปากปาน","Pak Pan","ปา.","PPA"],
+["1167","แก่งหลวง","Kaeng Luang","กล.","KAL"],
+["1172","บ้านปิน","Ban Pin","บป.","BAP"],
+["1176","ผาคัน","Pha Khan","ผน.","PKN"],
+["1180","ปางป๋วย","Pang Puai","ปย.","PPU"],
+["1182","แม่จาง","Mae Chang","มจ.","MCH"],
+["1184","แม่เมาะ","Mae Mo","มม.","MAM"],
+["1187","ศาลาผาลาด","Sala Pha Lat","ผล.","SPL"],
+["1189","แม่ทะ","Mae Tha","มท.","MTH"],
+["1192","หนองวัวเฒ่า","Nong Wua Thao","วถ.","NOW"],
+["1193","นครลำปาง","Nakhon Lampang","ลป.","NKL"],
+["1196","ห้างฉัตร","Hang Chat","หฉ.","HGC"],
+["1198","ปางม่วง","Pang Muang","ปม.","PAM"],
+["1201","แม่ตานน้อย","Mae Tan Noi","มต.","MTN"],
+["1204","ขุนตาน","Khun Tan","ขน.","KHT"],
+["1206","ทาชมภู","Tha Chomphu","าช.","TCP"],
+["1208","ศาลาแม่ทา","Sala Mae Tha","ลท.","SMT"],
+["1212","หนองหล่ม","Nong Lom","งล.","NOL"],
+["1216","ลำพูน","Lamphun","ลพ.","LMP"],
+["1218","ป่าเส้า","Pa Sao","ปส.","PSO"],
+["1220","สารภี","Saraphi","ภี.","SRP"],
+["1222","เชียงใหม่","Chiang Mai","ชม.","CGM"],
+["1139","คลองมะพลับ","Khlong Maphlap","มป.","KML"],
+["1143","สวรรคโลก","Sawankhalok","สว.","SWL"],
+["2001","หนองกวย","Nong Kuai","นก.","NKU"],
+["2002","หนองแซง","Nong Saeng","นซ.","NSE"],
+["2004","หนองสีดา","Nong Sida","นด.","NOA"],
+["2005","บ้านป๊อกแป๊ก","Ban Pokpaek","ปป.","BPP"],
+["2007","สระบุรี","Saraburi","ะร.","SRR"],
+["2009","ชุมทางหนองบัว","Nong Bua","นบ.","NBU"],
+["2011","ชุมทางแก่งคอย","Kaeng Khoi Junction","กค.","KKJ"],
+["2082","มาบกะเบา","Map Kabao","มบ.","MKB"],
+["2083","ผาเสด็จ","Pha Sadet","ผด.","PSD"],
+["2084","หินลับ","Hin Lap","หล.","HIL"],
+["2086","มวกเหล็ก","Muak Lek","มล.","MUL"],
+["2088","กลางดง","Klang Dong","าง.","KDO"],
+["2089","ปางอโศก","Pang Asok","โศ.","PAS"],
+["2091","บันไดม้า","Bandai Ma","ได.","BDM"],
+["2093","ปากช่อง","Pak Chong","ปช.","PAC"],
+["2095","ซับม่วง","Sap Muang","ซม.","SMU"],
+["2096","จันทึก","Chanthuek","จท.","CNT"],
+["2097","คลองขนานจิตร","Khlong Khanan Chit","ขจ.","KKC"],
+["2100","คลองไผ่","Khlong Phai","คผ.","KPH"],
+["2101","ลาดบัวขาว","Lat Bua Khao","ลข.","LBK"],
+["2102","บ้านใหม่สำโรง","Ban Mai Samrong","สำ.","BMS"],
+["2103","หนองน้ำขุ่น","Nong Nam Khun","นข.","NGK"],
+["2105","สีคิ้ว","Sikhio","สค.","SKI"],
+["2107","สูงเนิน","Sung Noen","สน.","SNN"],
+["2109","กุดจิก","Kut Chik","กจ.","KCK"],
+["2111","โคกกรวด","Khok Kruat","คก.","KKU"],
+["2113","ภูเขาลาด","Phukhao Lat","ขล.","PKL"],
+["2114","นครราชสีมา","Nakhon Ratchasima","รส.","NRS"],
+["2115","ชุมทางถนนจิระ","Thanon Chira Junction","จร.","TNJ"],
+["2211","บ้านพะเนา","Ban Phanao","พเ.","BPN"],
+["2213","ท่าช้าง","Tha Chang","ชา.","TCH"],
+["2215","หนองมโนรมย์","Nong Manorom","มโ.","NOM"],
+["2217","จักราช","Chakkarat","จช.","CKR"],
+["2220","บ้านหินโคน","Ban Hin Khon","หโ.","BHK"],
+["2222","หินดาษ","Hin Dat","ดา.","HID"],
+["2224","ห้วยแถลง","Huai Thalaeng","ถล.","HTL"],
+["2227","หนองกระทิง","Nong Krathing","ทง.","NKT"],
+["2229","ลำปลายมาศ","Lam Plai Mat","ลำ.","LPM"],
+["2231","ทะเมนชัย","Thamenchai","มช.","TMC"],
+["2233","บ้านแสลงพัน","Ban Salaengphan","งพ.","BSP"],
+["2234","บ้านหนองตาด","Ban Nong Tat","ตา.","BNT"],
+["2236","บุรีรัมย์","Buri Ram","รย.","BRR"],
+["2239","ห้วยราช","Huai Rat","หร.","HRA"],
+["2243","กระสัง","Krasang","ะส.","KSG"],
+["2244","หนองเต็ง","Nong Teng","เต.","NOE"],
+["2246","ลำชี","Lam Chi","ลช.","LCH"],
+["2248","สุรินทร์","Surin","สร.","SUR"],
+["2250","บุฤาษี","Bu Ruesi","บุ.","BRU"],
+["2252","เมืองที","Mueang Thi","อท.","MUT"],
+["2254","กะโดนค้อ","Kadon Kho","ดค.","KDK"],
+["2256","ศีขรภูมิ","Sikhoraphum","รภ.","SKP"],
+["2258","บ้านกะลัน","Ban Kalan","ลน.","BKL"],
+["2261","สำโรงทาบ","Samrong Thap","สบ.","STP"],
+["2264","ห้วยทับทัน","Huai Thapthan","ทท.","HTT"],
+["2267","อุทุมพรพิสัย","Uthumphon Phisai","อุ.","UTP"],
+["2270","บ้านเนียม","Ban Niam","บเ.","BNI"],
+["2273","ศรีสะเกษ","Si Sa Ket","เก.","SSK"],
+["2277","หนองแวง","Nong Waeng","อว.","NNW"],
+["2279","บ้านคล้อ","Ban Khlo","าค.","BNK"],
+["2281","กันทรารมย์","Kanthararom","าร.","KTR"],
+["2285","ห้วยขยุง","Huai Khayung","ขย.","HKY"],
+["2288","บุ่งหวาย","Bung Wai","งห.","BWI"],
+["2290","อุบลราชธานี","Ubon Ratchathani","อน.","UBR"],
+["2117","บ้านเกาะ","Ban Ko","กะ.","BAK"],
+["2120","บ้านกระโดน","Ban Kradon","กโ.","BKD"],
+["2121","หนองแมว","Nong Maeo","นง.","NNM"],
+["2122","โนนสูง","Non Sung","นโ.","NSU"],
+["2124","บ้านดงพลอง","Ban Dong Phlong","ดพ.","BDP"],
+["2126","บ้านมะค่า","Ban Makha","มค.","BMK"],
+["2128","พลสงคราม","Phon Songkhram","พค.","PSK"],
+["2129","บ้านดอนใหญ่","Ban Don Yai","ดญ.","BDY"],
+["2131","เมืองคง","Mueang Khong","งค.","MUK"],
+["2133","โนนทองหลาง","Non Thonglang","นท.","NTL"],
+["2136","ชุมทางบัวใหญ่","Bua Yai Junction","วญ.","BYJ"],
+["2139","หนองบัวลาย","Nong Bua Lai","งบ.","NNB"],
+["2142","หนองมะเขือ","Nong Makhuea","งอ.","NMK"],
+["2144","เมืองพล","Mueang Phon","อล.","MUP"],
+["2149","บ้านหัน","Ban Han","าห.","BHN"],
+["2152","บ้านไผ่","Ban Phai","บผ.","PHI"],
+["2156","บ้านแฮด","Ban Haet","ฮด.","BHT"],
+["2160","ท่าพระ","Tha Phra","พะ.","TAP"],
+["2163","ขอนแก่น","Khon Kaen","ขอ.","KHK"],
+["2166","สำราญ","Samran","าญ.","SAR"],
+["2170","โนนพะยอม","Non Phayom","พอ.","NPY"],
+["2172","น้ำพอง","Nam Phong","อง.","NPO"],
+["2174","ห้วยเสียว","Huai Siao","ยว.","HUS"],
+["2177","เขาสวนกวาง","Khao Suan Kwang","สง.","KSK"],
+["2181","โนนสะอาด","Non Sa-at","โอ.","NSA"],
+["2183","ห้วยเกิ้ง","Huai Koeng","ยก.","HKG"],
+["2186","กุมภวาปี","Kumphawapi","วป.","KWP"],
+["2188","ห้วยสามพาด","Huai Sam Phat","หพ.","HSP"],
+["2190","หนองตะไก้","Nong Takai","งต.","NNT"],
+["2194","หนองขอนกว้าง","Nong Khon Kwang","ออ.","NKK"],
+["2195","อุดรธานี","Udon Thani","รด.","UTN"],
+["2201","นาพู่","Na Phu","พู.","NPU"],
+["2207","นาทา","Na Tha","ยน.","NAA"],
+["2209","หนองคาย","Nong Khai","นค.","NKI"],
+["2012","บ้านช่องใต้","Ban Chong Tai","ชต.","BCT"],
+["2017","หินซ้อน","Hin Son","หซ.","HIS"],
+["2020","แก่งเสือเต้น","Kaeng Suea Ten","แส.","KST"],
+["2024","โคกสลุง","Khok Salung","คุ.","KSL"],
+["2026","สุรนารายณ์","Suranarai","ะน.","SNR"],
+["2033","ลำนารายณ์","Lam Narai","ลา.","LNR"],
+["2038","แผ่นดินทอง","Phaendin Thong","แง.","PDT"],
+["2042","โคกคลี","Khok Khli","คี.","KKI"],
+["2045","ช่องสำราญ","Chong Samran","อช.","CSR"],
+["2049","บ้านวะตะแบก (เทพสถิต)","Ban Watabaek (Thep Sathit)","แบ.","BWT"],
+["2052","ห้วยยายจิ๋ว","Huai Yai Chio","จย.","HYC"],
+["2057","บำเหน็จณรงค์","Bamnet Narong","าจ.","BNN"],
+["2062","จัตุรัส","Chatturat","จต.","CTR"],
+["2066","หนองฉิม","Nong Chim","ฉม.","NOC"],
+["2072","บ้านเหลื่อม","Ban Luam","นเ.","BLM"],
+["2076","หนองพลวง","Nong Phluang","งว.","NNP"],
+["3001","มักกะสัน","Makkasan","มส.","MKS"],
+["3009","คลองตัน","Khlong Tan","คต.","KOT"],
+["3010","หัวหมาก","Hua Mak","หม.","HUM"],
+["3012","บ้านทับช้าง","Ban Thap Chang","ทช.","BTC"],
+["3014","ลาดกระบัง","Lat Krabang","ะบ.","LKB"],
+["3015","หัวตะเข้","Hua Takhe","หข.","HTK"],
+["3017","คลองหลวงแพ่ง","Khlong Luang Phaeng","คพ.","KLP"],
+["3019","คลองเปรง","Khlong Preng","คป.","PRE"],
+["3021","คลองบางพระ","Khlong Bang Phra","คบ.","KBP"],
+["3023","ชุมทางฉะเชิงเทรา","Chachoengsao Junction","ฉท.","CHJ"],
+["3055","บางน้ำเปรี้ยว","Bang Nam Priao","บย.","BGP"],
+["3057","ชุมทางคลองสิบเก้า","Khlong Sip Kao Junction","สเ.","KSI"],
+["3059","โยทะกา","Yothaka","ยท.","YTK"],
+["3061","บ้านสร้าง","Ban Sang","สา.","BSA"],
+["3064","บ้านปากพลี","Ban Pak Phli","าป.","BPA"],
+["3066","ปราจีนบุรี","Prachin Buri","ปจ.","PCB"],
+["3068","โคกมะกอก","Khok Makok","กอ.","KMK"],
+["3070","ประจันตคาม","Prachantakham","จค.","PTK"],
+["3072","บ้านดงบัง","Ban Dong Bang","ดบ.","BDB"],
+["3075","กบินทร์บุรี","Kabin Buri","กบ.","KBB"],
+["3078","หนองสัง","Nong Sang","อส.","NNS"],
+["3083","บ้านแก้ง","Ban Kaeng","นแ.","BKE"],
+["3087","สระแก้ว","Sa Kaeo","ะก.","SKA"],
+["3094","วัฒนานคร","Watthana Nakhon","วค.","WTN"],
+["3100","อรัญประเทศ","Aranyaprathet","อร.","ARP"],
+["3130","ด่านพรมแดนบ้านคลองลึก","Ban Klong Luk Border","ลง.","BLK"],
+["3118","องครักษ์","Ongkharak","อษ.","OKA"],
+["3120","วิหารแดง","Wihan Daeng","วแ.","WHD"],
+["3121","บุใหญ่","Bu Yai","ให.","BUY"],
+["3122","ชุมทางบ้านไผ่นาบุญ","Ban Phai Na Bun Junction","บญ.","BPB"],
+["3026","ดอนสีนนท์","Don Si Non","ดอ.","DSN"],
+["3029","พานทอง","Phan Thong","งท.","PHT"],
+["3032","ชลบุรี","Chon Buri","ชบ.","COB"],
+["3034","บางพระ","Bang Phra","ระ.","PRA"],
+["3036","ชุมทางศรีราชา","Si Racha Junction","ศช.","SRC"],
+["3039","บางละมุง","Bang Lamung","มุ.","BGL"],
+["3041","พัทยา","Pattaya","พา.","PTY"],
+["3043","บ้านห้วยขวาง","Ban Huai Khwang","ยข.","BHW"],
+["3045","ชุมทางเขาชีจรรย์","Khao Chi Chan Junction","ชจ.","KCC"],
+["3047","บ้านพลูตาหลวง","Ban Phlu Ta Luang","พต.","PTG"],
+["3048","อู่ตะเภา","Utaphao","อภ.","UTA"],
+["3049","จุกเสม็ด","Chuk Samet","จเ.","CAM"],
+["3110","บ้านฉาง","Ban Chang","บฉ.","BNC"],
+["3115","มาบตาพุด","Map Ta Phut","าพ.","MTP"],
+["3002","แม่น้ำ","Mae Nam","มน.","MAN"],
+["4005","บางบำหรุ","Bang Bamru","บำ.","BGB"],
+["4004","ชุมทางตลิ่งชัน","Taling Chan Junction","ตช.","TCJ"],
+["4002","ธนบุรี","Thon Buri","ธบ.","TBR"],
+["4008","ศาลาธรรมสพน์","Sala Thammasop","ทพ.","STS"],
+["4009","ศาลายา","Salaya","ลย.","SLY"],
+["4010","วัดสุวรรณ","Wat Suwan","สุ.","WSW"],
+["4012","วัดงิ้วราย","Wat Ngio Rai","งร.","WRI"],
+["4013","นครชัยศรี","Nakhon Chai Si","รช.","NCS"],
+["4014","ท่าแฉลบ","Tha Chalaep","ฉล.","TCL"],
+["4015","ต้นสำโรง","Ton Samrong","โร.","TSR"],
+["4016","นครปฐม","Nakhon Pathom","คฐ.","NPT"],
+["4018","โพรงมะเดื่อ","Phrong Maduea","พด.","PMD"],
+["4019","คลองบางตาล","Khlong Bang Tan","บา.","KBT"],
+["4020","ชุมทางหนองปลาดุก","Nong Pla Duk Junction","ปด.","NPJ"],
+["4079","บ้านโป่ง","Ban Pong","โป.","BAG"],
+["4081","นครชุมน์","Nakhon Chum","นช.","NCH"],
+["4082","คลองตาคด","Khlong Ta Khot","ตค.","KTK"],
+["4083","โพธาราม","Photharam","พร.","PTR"],
+["4085","เจ็ดเสมียน","Chet Samian","จม.","CSM"],
+["4087","บ้านกล้วย","Ban Kluai","าก.","BKI"],
+["4089","ราชบุรี","Ratchaburi","รร.","RBR"],
+["4090","บ้านคูบัว","Ban Khu Bua","บบ.","BKB"],
+["4091","บ่อตะคร้อ","Bo Takhro","บร.","BOT"],
+["4093","ปากท่อ","Pak Tho","ปท.","PTO"],
+["4095","บางเค็ม","Bang Khem","งเ.","BGK"],
+["4097","เขาย้อย","Khao Yoi","เข.","KYO"],
+["4098","หนองปลาไหล","Nong Pla Lai","ปล.","NPL"],
+["4099","บางจาก","Bang Chak","จก.","BGC"],
+["4101","เพชรบุรี","Phetchaburi","พบ.","PBR"],
+["4104","เขาทโมน","Khao Thamon","โม.","KTM"],
+["4105","หนองไม้เหลือง","Nong Mai Lueang","นม.","NML"],
+["4107","หนองจอก","Nong Chok","หจ.","NNC"],
+["4108","หนองศาลา","Nong Sala","งา.","NOS"],
+["4111","ชะอำ","Cha-am","ชอ.","CHA"],
+["4114","ห้วยทรายเหนือ","Huai Sai Nuea","ซน.","HSN"],
+["4115","ห้วยทรายใต้","Huai Sai Tai","ซใ.","HST"],
+["4118","หัวหิน","Hua Hin","หห.","HHI"],
+["4119","หนองแก","Nong Kae","นอ.","NKA"],
+["4120","สวนสนประดิพัทธ์","Suan Son Pradiphat","สป.","SSP"],
+["4121","เขาเต่า","Khao Tao","ขต.","KTO"],
+["4123","วังก์พง","Wang Phong","วพ.","WPO"],
+["4124","ปราณบุรี","Pran Buri","ปน.","PAB"],
+["4126","หนองคาง","Nong Khang","อค.","NKH"],
+["4128","สามร้อยยอด","Sam Roi Yot","สย.","SRY"],
+["4130","สามกระทาย","Sam Krathai","สท.","SKT"],
+["4133","กุยบุรี","Kui Buri","กย.","KBR"],
+["4135","บ่อนอก","Bo Nok","บน.","BON"],
+["4138","ทุ่งมะเม่า","Thung Mamao","มเ.","TMM"],
+["4140","คั่นกระได","Khan Kradai","กด.","KKD"],
+["4142","ประจวบคีรีขันธ์","Prachuap Khiri Khan","จข.","PKK"],
+["4146","วังด้วน","Wang Duan","วด.","WDN"],
+["4149","ห้วยยาง","Huai Yang","หย.","HUY"],
+["4153","ทับสะแก","Thap Sakae","สก.","TSK"],
+["4158","บ้านกรูด","Ban Krut","กร.","BUT"],
+["4161","นาผักขวง","Na Phak Khuang","ผข.","NPK"],
+["4163","บางสะพานใหญ่","Bang Saphan Yai","พญ.","BSY"],
+["4165","ชะม่วง","Chamuang","ชว.","CMU"],
+["4167","บางสะพานน้อย","Bang Saphan Noi","พน.","BSN"],
+["4169","ห้วยสัก","Huai Sak","ยส.","HAS"],
+["4172","เขาไชยราช","Khao Chairat","ขช.","KCR"],
+["4175","มาบอำมฤต","Map Ammarit","มร.","MMR"],
+["4178","คลองวังช้าง","Khlong Wang Chang","คช.","KWC"],
+["4179","ปะทิว","Pathio","ะท.","PTI"],
+["4181","บ้านคอกม้า","Ban Khok Ma","คา.","BKM"],
+["4182","สะพลี","Saphli","สี.","SPI"],
+["4184","นาชะอัง","Na Cha-ang","ชง.","NCA"],
+["4186","ชุมพร","Chumphon","ชพ.","CUP"],
+["4187","แสงแดด","Saeng Daet","สด.","SDA"],
+["4189","ทุ่งคา","Thung Kha","ทค.","TKA"],
+["4191","วิสัย","Wisai","ไส.","WSI"],
+["4194","สวี","Sawi","ะว.","SWI"],
+["4196","เขาสวนทุเรียน","Khao Suan Thurian","ขร.","KSU"],
+["4199","ปากตะโก","Pak Tako","ตก.","PAT"],
+["4201","ควนหินมุ้ย","Khuan Hin Mui","มย.","KHM"],
+["4203","หลังสวน","Lang Suan","งส.","LSU"],
+["4205","คลองขนาน","Khlong Khanan","คข.","KKN"],
+["4208","ละแม","Lamae","แม.","LMA"],
+["4210","บ้านดวด","Ban Duat","ดว.","BDU"],
+["4212","คันธุลี","Khan Thuli","คล.","KTL"],
+["4213","ดอนธูป","Don Thup","ดธ.","DOT"],
+["4215","ท่าชนะ","Tha Chana","นะ.","TCN"],
+["4218","เขาพนมแบก","Khao Phanom Baek","ขบ.","KPN"],
+["4221","ไชยา","Chaiya","ชย.","CIY"],
+["4224","ท่าฉาง","Tha Chang","ทฉ.","TAC"],
+["4226","คลองไทร","Khlong Sai","คไ.","KLS"],
+["4227","มะลวน","Maluan","ลว.","MLU"],
+["4229","ชุมทางบ้านทุ่งโพธิ์","Ban Thung Pho Junction","ทโ.","TPJ"],
+["4239","สุราษฎร์ธานี","Surat Thani","รท.","SRN"],
+["4241","เขาหัวควาย","Khao Hua Khwai","ขค.","KOH"],
+["4245","เขาพลู","Khao Phlu","ขพ.","KOP"],
+["4247","บ้านนา","Ban Na","นน.","BNA"],
+["4249","ห้วยมุด","Huai Mut","มด.","HMU"],
+["4250","นาสาร","Na San","นส.","NSN"],
+["4253","พรุพี","Phru Phi","พพ.","PUP"],
+["4255","บ้านส้อง","Ban Song","สอ.","BAS"],
+["4257","บ้านพรุกระแชง","Ban Phru Krachaeng","แช.","BKC"],
+["4258","ห้วยปริก","Huai Prik","หป.","HUP"],
+["4259","กระเบียด","Krabiat","เบ.","KBI"],
+["4261","ทานพอ","Than Pho","ทา.","TPO"],
+["4262","ฉวาง","Chawang","ฉว.","CAW"],
+["4264","คลองจันดี","Khlong Chandi","จด.","KCD"],
+["4266","หลักช้าง","Lak Chang","หช.","LAC"],
+["4268","นาบอน","Na Bon","าอ.","NAB"],
+["4269","คลองจัง","Khlong Chang","คจ.","KOC"],
+["4270","ชุมทางทุ่งสง","Thung Song Junction","ทส.","TSJ"],
+["4295","ใสใหญ่","Sai Yai","สใ.","SYI"],
+["4297","ช่องเขา","Chong Khao","ชข.","CKH"],
+["4299","ร่อนพิบูลย์","Ron Phibun","รบ.","ROP"],
+["4300","ชุมทางเขาชุมทอง","Khao Chum Thong Junction","ชท.","KCJ"],
+["4310","ควนหนองคว้า","Khuan Nong Khwa","คว.","KNK"],
+["4312","บ้านตูล","Ban Tun","ตน.","BAT"],
+["4315","ชะอวด","Cha-uat","ชด.","CHU"],
+["4317","บ้านนางหลง","Ban Nang Long","นล.","BNL"],
+["4318","บ้านขอนหาด","Ban Khon Hat","ขห.","BHH"],
+["4319","แหลมโตนด","Laem Tanot","โน.","LTN"],
+["4321","ปากคลอง","Pak Khlong","ปค.","PKH"],
+["4325","พัทลุง","Phatthalung","พท.","PTL"],
+["4328","บ้านต้นโดน","Ban Ton Don","บโ.","BTD"],
+["4330","เขาชัยสน","Khao Chaison","เช.","KCS"],
+["4331","บางแก้ว","Bang Kaeo","แก.","BAE"],
+["4334","ควนเคี่ยม","Khuan Khiam","คเ.","KUK"],
+["4336","หารเทา","Han Thao","หท.","HAT"],
+["4338","โคกทราย","Khok Sai","โท.","KKS"],
+["4340","ควนเนียง","Khuan Niang","เน.","KNN"],
+["4342","บ้านเกาะใหญ่","Ban Ko Yai","กใ.","BYI"],
+["4344","บางกล่ำ","Bang Klam","บล.","BGM"],
+["4345","บ้านดินลาน","Ban Din Lan","ดล.","BDL"],
+["4347","ชุมทางหาดใหญ่","Hat Yai Junction","หใ.","HYJ"],
+["4377","นาม่วง","Na Muang","มง.","NMU"],
+["4381","วัดควนมีด","Wat Khuan Mit","วม.","WKM"],
+["4384","จะนะ","Chana","จน.","CAN"],
+["4386","ท่าแมงลัก","Tha Maenglak","งก.","TML"],
+["4388","เกาะสะบ้า","Ko Saba","กส.","KSB"],
+["4391","เทพา","Thepha","เท.","TPA"],
+["4393","ตาแปด","Ta Paet","ตป.","TPE"],
+["4395","ปัตตานี","Pattani","นี.","PTN"],
+["4397","นาประดู่","Na Pradu","าด.","NPD"],
+["4437","วัดช้างให้","Wat Chang Hai","ชห.","WCH"],
+["4399","คลองทราย","Khlong Sai","คซ.","KOI"],
+["4400","ตาเซะ","Tase","ตซ.","TAS"],
+["4402","ยะลา","Yala","ยล.","YLA"],
+["4405","ไม้แก่น","Mai Kaen","ไม.","MIK"],
+["4408","รามัน","Raman","รั.","RMA"],
+["4409","บาลอ","Balo","าล.","BAL"],
+["4411","รือเสาะ","Rueso","สะ.","RUS"],
+["4414","ลาโละ","Lalo","ลล.","LLO"],
+["4416","มะรือโบ","Maruebo","โบ.","MRB"],
+["4419","ตันหยงมัส","Tanyong Mat","ยม.","TYM"],
+["4421","ป่าไผ่","Pa Phai","ปผ.","PAP"],
+["4423","เจาะไอร้อง","Cho-airong","จอ.","CIR"],
+["4424","บูกิต","Bukit","บู.","BUK"],
+["4427","โต๊ะเด็ง","To Deng","ตด.","TOD"],
+["4428","สุไหงปาดี","Su-ngai Padi","งด.","SGP"],
+["4432","สุไหงโก-ลก","Su-ngai Kolok","โล.","SGK"],
+["4368","คลองแงะ","Khlong Ngae","คง.","KNG"],
+["4373","ปาดังเบซาร์ (ไทย)","Padang Besar (Thai)","ปซ.๒","PBT"],
+["4374","ปาดังเบซาร์","Padang Besar","ปซ.","PBS"],
+["4042","สุพรรณบุรี","Suphan Buri","สพ.","SPB"],
+["4044","สระโกสินารายณ์","Sa Kosinarai","สโ.","SKS"],
+["4045","ลูกแก","Luk Kae","ลแ.","LUK"],
+["4048","ท่าเรือน้อย","Tha Ruea Noi","ทน.","TRN"],
+["4051","ท่าม่วง","Tha Muang","าม.","TMG"],
+["4057","กาญจนบุรี","Kanchanaburi","กญ.","KCB"],
+["4063","วังเย็น","Wang Yen","วย.","WYN"],
+["4069","ท่ากิเลน","Tha Kilen","กน.","TKL"],
+["4073","วังโพ","Wang Pho","วง.","WAP"],
+["4077","น้ำตก","Nam Tok","าต.","NAT"],
+["4238","คีรีรัฐนิคม","Khiri Rat Nikhom","รค.","KRR"],
+["4272","ที่วัง","Thi Wang","ทว.","TWG"],
+["4281","ห้วยยอด","Huai Yot","ยอ.","HYO"],
+["4289","ตรัง","Trang","ตร.","TRG"],
+["4294","กันตัง","Kantang","กต.","KAT"],
+["4302","บ้านทุ่งหล่อ","Ban Thung Lo","ลอ.","BLO"],
+["4303","โคกคราม","Khok Khram","คค.","KKA"],
+["4308","นครศรีธรรมราช","Nakhon Si Thammarat","ธำ.","NST"],
+["5001","วงเวียนใหญ่","Wongwian Yai","งญ.","WWY"],
+["5003","ตลาดพลู","Talat Phlu","ลู.","TLP"],
+["5008","วัดสิงห์","Wat Sing","สิ.","WTS"],
+["5012","รางโพธิ์","Rang Pho","รโ.","RPO"],
+["5018","มหาชัย","Maha Chai","ชั.","MHC"],
+["5019","บ้านแหลม","Ban Laem","แห.","BLA"],
+["5032","แม่กลอง","Mae Klong","แอ.","MKO"]
+];
+GeccScope.filterRows(ST_DATA);
+var ST_ALIAS = { '1001':['หัวลำโพง','hualamphong','กทม'], '2114':['โคราช','korat'] };
+var LEGACY_CODES = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+var STATIONS = ST_DATA.map(function(r){
+  return { code:r[0], short:r[1], name:(r[1].indexOf('สถานี') === 0 ? r[1] : 'สถานี' + r[1]), en:r[2], abbr:[r[3], r[4]].concat(ST_ALIAS[r[0]] || []) };
+});
+var byCode = {};
+STATIONS.forEach(function(s){ byCode[s.code] = s; });
+
+/* ---------- Identity (same source as the rest of the site) ---------- */
+var role = 'officer', myStation = '1001';
+try{
+  role = localStorage.getItem('gecc-role') === 'staff' ? 'staff' : 'officer';
+  myStation = (localStorage.getItem('gecc-station-code') || 'BKK-004').toUpperCase();
+}catch(e){}
+myStation = LEGACY_CODES[myStation] || myStation;
+var side = role;                       // 'staff' | 'officer'
+var readKey = side === 'staff' ? 'readStaff' : 'readOfficer';
+/* ---------- เจ้าหน้าที่ที่ดูแลสถานี (นายสถานีติดต่อได้ทั้งเจ้าหน้าที่ทุกสายและเจ้าหน้าที่สายของสถานีตน) ---------- */
+var contacts = null;
+function officerGroups(){
+  if(!contacts) return null;
+  var all = [], by = {}, order = [];
+  var mine = (window.GeccScope && GeccScope.stationLines(myStation)) || [];
+  contacts.forEach(function(o){
+    var nm = o.display_name || o.username;
+    if(!o.lines || !o.lines.length){ all.push(nm); return; }
+    var hit = o.lines.filter(function(x){ return mine.indexOf(x) > -1; });
+    if(!hit.length) return;
+    var key = hit.map(function(i){ return GeccScope.NAMES[i]; }).join(' / ');
+    if(!by[key]){ by[key] = []; order.push(key); }
+    by[key].push(nm);
+  });
+  return { all:all, by:by, order:order };
+}
+function contactsSummary(){
+  var g = officerGroups(); if(!g) return 'ศูนย์ตรวจประเมินส่วนกลาง · ตอบกลับในเวลาทำการ';
+  var p = []; if(g.all.length) p.push('เจ้าหน้าที่ทุกสาย ' + g.all.length + ' คน');
+  g.order.forEach(function(k){ p.push(k + ' ' + g.by[k].length + ' คน'); });
+  return p.length ? p.join(' · ') : 'ศูนย์ตรวจประเมินส่วนกลาง · ตอบกลับในเวลาทำการ';
+}
+function contactsNote(){
+  if(side !== 'staff') return '';
+  var g = officerGroups(); if(!g) return '';
+  var p = []; if(g.all.length) p.push('<b>ทุกสาย:</b> ' + g.all.map(esc).join(', '));
+  g.order.forEach(function(k){ p.push('<b>' + esc(k) + ':</b> ' + g.by[k].map(esc).join(', ')); });
+  return p.length ? '<div class="gc-note">ข้อความของคุณถึงเจ้าหน้าที่ที่ดูแลสถานีนี้ — ' + p.join(' · ') + '</div>' : '';
+}
+function loadContacts(){
+  if(side !== 'staff' || !window.GeccDB || !GeccDB.enabled || !GeccDB.listMyOfficers) return;
+  Promise.resolve(GeccDB.ready).then(function(){ return GeccDB.listMyOfficers(); }).then(function(r){ contacts = r || []; if(typeof renderAll === 'function') try{ renderAll(); }catch(e){} }).catch(function(){});
+}
+
+var otherReadKey = side === 'staff' ? 'readOfficer' : 'readStaff';
+
+/* ---------- Helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function readJSON(st, key, fb){ try{ var v = JSON.parse(st.getItem(key)); return v == null ? fb : v; }catch(e){ return fb; } }
+function norm(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()]/g, ''); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+var MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function hhmm(ts){ var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function dayStart(ts){ var d = new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+function fmtSep(ts){
+  var diff = Math.round((dayStart(Date.now()) - dayStart(ts)) / 86400000);
+  if(diff <= 0) return hhmm(ts);
+  if(diff === 1) return 'เมื่อวาน ' + hhmm(ts);
+  var d = new Date(ts);
+  return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + hhmm(ts);
+}
+function fmtRel(ts){
+  var m = Math.floor((Date.now() - ts) / 60000);
+  if(m < 1) return 'เมื่อสักครู่';
+  if(m < 60) return m + ' นาที';
+  var h = Math.floor(m / 60);
+  if(h < 24 && dayStart(ts) === dayStart(Date.now())) return h + ' ชม.';
+  var diff = Math.round((dayStart(Date.now()) - dayStart(ts)) / 86400000);
+  if(diff === 1) return 'เมื่อวาน';
+  var d = new Date(ts);
+  return d.getDate() + ' ' + MON[d.getMonth()];
+}
+function linkify(t){
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>');
+}
+var PALETTE = ['#0084ff','#a033ff','#ff5ca1','#00a400','#f7b928','#ff7a00','#00b2b2','#8a3b3b'];
+function colorOf(code){ var h = 0; for(var i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function avatarHtml(code, cls){
+  if(code === 'OFFICER') return '<div class="gc-av ' + (cls || '') + '" style="background:linear-gradient(135deg,#111327,#2E3358)"><span style="font-size:.78em">GC</span></div>';
+  var st = byCode[code];
+  var ch = st ? Array.from(st.short)[0] : '?';
+  return '<div class="gc-av ' + (cls || '') + '" style="background:' + colorOf(code) + '">' + esc(ch) + '</div>';
+}
+
+/* ---------- Store ---------- */
+function seed(){
+  var now = Date.now(), m = 60000, h = 3600000;
+  var id = 0;
+  function msg(from, name, text, ago){ id++; return { id:'s' + id, from:from, name:name, text:text, ts:now - ago }; }
+  return { v:1, threads:{
+    '2114': { readStaff:now - 4 * h, readOfficer:0, messages:[
+      msg('staff','สถานีนครราชสีมา','สวัสดีครับ ขอสอบถามการแนบหลักฐานข้อ 2.4 คู่มือการปฏิบัติงาน ต้องแนบเป็นไฟล์ PDF ได้ไหมครับ', 35 * m),
+      msg('staff','สถานีนครราชสีมา','หรือแนบเป็นลิงก์ Google Drive ได้เลยครับ', 33 * m) ] },
+    '4347': { readStaff:0, readOfficer:0, messages:[
+      msg('staff','สถานีหาดใหญ่','ห้องน้ำชายที่สถานีหาดใหญ่ซ่อมเสร็จแล้ว ขออัปเดตสถานะข้อร้องเรียนครับ', 3 * h) ] },
+    '2290': { readStaff:now - 20 * h, readOfficer:now - 20 * h, messages:[
+      msg('officer','เจ้าหน้าที่ GECC','กรุณาส่งหลักฐานข้อ 1.3 ภายในวันศุกร์นี้นะครับ', 26 * h),
+      msg('staff','สถานีอุบลราชธานี','รับทราบครับ จะส่งให้ภายในวันพฤหัสบดี', 25 * h) ] },
+    '1001': { readStaff:0, readOfficer:now - 9 * m, messages:[
+      msg('officer','เจ้าหน้าที่ GECC','ยินดีต้อนรับสู่ช่องแชท GECC ครับ หากมีข้อสงสัยเรื่องการประเมินตนเอง พิมพ์ถามเจ้าหน้าที่ได้ที่นี่', 10 * m) ] }
+  } };
+}
+function loadStore(){
+  var s = readJSON(localStorage, LS_KEY, null);
+  if(!s || !s.threads){ s = seed(); try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(e){} }
+  return s;
+}
+var DBON = !!(window.GeccDB && window.GeccDB.enabled);   // central database (Supabase) mode
+var store = DBON ? { v:2, threads:{} } : loadStore();
+var lastRaw = '';
+try{ lastRaw = localStorage.getItem(LS_KEY) || ''; }catch(e){}
+function saveStore(){
+  if(DBON) return;
+  try{ lastRaw = JSON.stringify(store); localStorage.setItem(LS_KEY, lastRaw); }catch(e){}
+}
+function thread(code){
+  if(!store.threads[code]) store.threads[code] = { messages:[], readStaff:0, readOfficer:0 };
+  return store.threads[code];
+}
+function isIncoming(m){ return side === 'staff' ? (m.from === 'officer' || m.from === 'system') : m.from === 'staff'; }
+function unreadOf(code){
+  var t = store.threads[code]; if(!t) return 0;
+  var r = t[readKey] || 0;
+  return t.messages.filter(function(m){ return m.ts > r && isIncoming(m); }).length;
+}
+function visibleCodes(){
+  if(side === 'staff') return [myStation];
+  return Object.keys(store.threads).filter(function(c){ return store.threads[c].messages.length && byCode[c]; }).sort(function(a, b){ return lastTs(b) - lastTs(a); });
+}
+function lastTs(code){ var t = store.threads[code]; return t && t.messages.length ? t.messages[t.messages.length - 1].ts : 0; }
+function totalUnread(){ return visibleCodes().reduce(function(s, c){ return s + unreadOf(c); }, 0); }
+function titleOf(code){
+  if(side === 'staff') return 'เจ้าหน้าที่ GECC';
+  return byCode[code] ? byCode[code].name : code;
+}
+function subOf(code){
+  if(side === 'staff') return contactsSummary();
+  return code + ' · นายสถานี';
+}
+function avCode(code){ return side === 'staff' ? 'OFFICER' : code; }
+
+function msgName(from, code){
+  return from === 'staff' ? (byCode[code] ? byCode[code].name : code) : (from === 'officer' ? 'เจ้าหน้าที่ GECC' : 'ระบบ GECC');
+}
+function pushMessage(code, from, text){
+  if(!DBON) store = loadStore();
+  var t = thread(code);
+  var last = t.messages.length ? t.messages[t.messages.length - 1].ts : 0;
+  var ts = Math.max(Date.now(), last + 1);
+  var id = DBON ? window.GeccDB.uuid() : 'm' + ts + Math.floor(Math.random() * 1000);
+  t.messages.push({ id:id, from:from, name:msgName(from, code), text:text, ts:ts });
+  if(from === side) t[readKey] = ts;
+  if(DBON){
+    window.GeccDB.chatSend({ id:id, station_code:code, sender_role:from, text:text }).catch(function(e){
+      t.messages = t.messages.filter(function(m){ return m.id !== id; });
+      renderAll();
+      geccErr('ส่งข้อความไม่สำเร็จ', e);
+    });
+    if(from === side) window.GeccDB.chatRead(code, side, new Date(ts).toISOString()).catch(function(){});
+  }else{
+    saveStore();
+  }
+}
+
+/* ---------- UI state ---------- */
+var ui = readJSON(sessionStorage, UI_KEY, { wins:[], list:false });
+var query = '';
+function saveUI(){ try{ sessionStorage.setItem(UI_KEY, JSON.stringify(ui)); }catch(e){} }
+ui.wins = (ui.wins || []).filter(function(w){ return byCode[w.code] && (side === 'officer' || w.code === myStation); });
+
+/* ---------- CSS ---------- */
+var css = '' +
+'#gc-root{ position:fixed; right:0; bottom:0; z-index:450; font-family:var(--font-th,"Noto Sans Thai","Sarabun",sans-serif); color:#050505; --gc-bg:#fff; --gc-text:#050505; --gc-sub:#65676b; --gc-hover:#f0f2f5; --gc-line:#dadde1; --gc-recv:#e4e6eb; --gc-input:#f0f2f5; }' +
+'html[data-theme="dark"] #gc-root{ --gc-bg:#242526; --gc-text:#e4e6eb; --gc-sub:#b0b3b8; --gc-hover:#3a3b3c; --gc-line:#3e4042; --gc-recv:#3a3b3c; --gc-input:#3a3b3c; color:#e4e6eb; }' +
+'#gc-root *{ box-sizing:border-box; }' +
+'.gc-launcher{ position:fixed; right:18px; bottom:18px; width:56px; height:56px; border-radius:50%; border:none; cursor:pointer; background:linear-gradient(135deg,#0084ff,#a033ff); box-shadow:0 6px 18px rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; transition:transform .15s ease, background .2s ease; }' +
+'.gc-launcher:hover{ transform:scale(1.06); }' +
+'.gc-launcher svg{ width:28px; height:28px; fill:#fff; }' +
+'.gc-launcher.gc-alert{ background:#e41e3f; animation:gc-pulse 1.6s ease-out infinite; }' +
+'@keyframes gc-pulse{ 0%{ box-shadow:0 0 0 0 rgba(228,30,63,.6), 0 6px 18px rgba(0,0,0,.35); } 70%{ box-shadow:0 0 0 16px rgba(228,30,63,0), 0 6px 18px rgba(0,0,0,.35); } 100%{ box-shadow:0 0 0 0 rgba(228,30,63,0), 0 6px 18px rgba(0,0,0,.35); } }' +
+'.gc-badge{ position:absolute; top:-4px; right:-4px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#fff; color:#e41e3f; font-size:12px; font-weight:700; display:none; align-items:center; justify-content:center; border:2px solid #e41e3f; }' +
+'.gc-launcher.gc-alert .gc-badge{ display:flex; }' +
+
+'.gc-list{ position:fixed; right:18px; bottom:84px; width:344px; max-height:min(580px, calc(100vh - 110px)); background:var(--gc-bg); color:var(--gc-text); border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.2); display:none; flex-direction:column; overflow:hidden; }' +
+'.gc-list.open{ display:flex; }' +
+'.gc-lhead{ display:flex; align-items:center; gap:6px; padding:14px 14px 6px; }' +
+'.gc-ltitle{ font-size:22px; font-weight:700; flex:1; }' +
+'.gc-ibtn{ width:32px; height:32px; border-radius:50%; border:none; background:var(--gc-hover); color:var(--gc-text); cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-ibtn:hover{ filter:brightness(.93); }' +
+'.gc-lsub{ padding:0 14px 8px; font-size:12px; color:var(--gc-sub); }' +
+'.gc-search{ margin:2px 12px 8px; background:var(--gc-input); border-radius:20px; display:flex; align-items:center; gap:8px; padding:0 12px; }' +
+'.gc-search input{ flex:1; border:none; outline:none; background:transparent; color:var(--gc-text); font-family:inherit; font-size:14px; padding:9px 0; min-width:0; }' +
+'.gc-lbody{ overflow-y:auto; padding:0 8px 10px; flex:1; }' +
+'.gc-sec{ font-size:12px; font-weight:600; color:var(--gc-sub); padding:8px 8px 4px; }' +
+'.gc-row{ display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; cursor:pointer; }' +
+'.gc-row:hover{ background:var(--gc-hover); }' +
+'.gc-rmain{ flex:1; min-width:0; }' +
+'.gc-rname{ font-size:14.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-rprev{ font-size:12.5px; color:var(--gc-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-row.unread .gc-rname, .gc-row.unread .gc-rprev{ font-weight:700; color:var(--gc-text); }' +
+'.gc-dot{ min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#e41e3f; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-empty{ text-align:center; color:var(--gc-sub); font-size:13px; padding:26px 16px; line-height:1.7; }' +
+'.gc-menu{ position:absolute; right:48px; top:46px; background:var(--gc-bg); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.3); padding:6px; display:none; z-index:5; }' +
+'.gc-menu.open{ display:block; }' +
+'.gc-menu button{ display:block; width:100%; text-align:left; border:none; background:none; color:var(--gc-text); font-family:inherit; font-size:13px; padding:8px 12px; border-radius:6px; cursor:pointer; white-space:nowrap; }' +
+'.gc-menu button:hover{ background:var(--gc-hover); }' +
+
+'.gc-av{ width:40px; height:40px; border-radius:50%; color:#fff; font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-av.sm{ width:32px; height:32px; font-size:14px; }' +
+'.gc-av.xs{ width:28px; height:28px; font-size:12px; }' +
+
+'.gc-wins{ position:fixed; right:86px; bottom:0; display:flex; flex-direction:row-reverse; align-items:flex-end; gap:12px; pointer-events:none; }' +
+'#gc-root.list-open .gc-wins{ right:374px; }' +
+'.gc-win{ pointer-events:auto; width:328px; height:440px; background:var(--gc-bg); color:var(--gc-text); border-radius:10px 10px 0 0; box-shadow:0 12px 28px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.2); display:flex; flex-direction:column; overflow:hidden; }' +
+'.gc-win.min{ height:48px; }' +
+'.gc-whead{ display:flex; align-items:center; gap:8px; padding:6px 8px 6px 10px; height:48px; flex:none; box-shadow:0 1px 2px rgba(0,0,0,.15); cursor:pointer; }' +
+'.gc-wname{ flex:1; min-width:0; line-height:1.2; }' +
+'.gc-wname b{ display:block; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-wname small{ display:block; font-size:12px; color:var(--gc-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+'.gc-whdot{ width:12px; height:12px; border-radius:50%; background:#e41e3f; flex:none; display:none; }' +
+'.gc-win.min.has-unread .gc-whdot{ display:block; }' +
+'.gc-wbtn{ width:28px; height:28px; border:none; background:none; border-radius:50%; cursor:pointer; color:#0084ff; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-wbtn:hover{ background:var(--gc-hover); }' +
+'.gc-wbody{ flex:1; overflow-y:auto; padding:10px 8px 4px; }' +
+'.gc-win.min .gc-wbody, .gc-win.min .gc-wfoot{ display:none; }' +
+'.gc-sepl{ text-align:center; font-size:12px; color:var(--gc-sub); margin:10px 0 6px; }' +
+'.gc-m{ display:flex; align-items:flex-end; gap:6px; margin:1px 0; }' +
+'.gc-m.mine{ justify-content:flex-end; }' +
+'.gc-m .gc-spacer{ width:28px; flex:none; }' +
+'.gc-b{ max-width:75%; padding:7px 12px; border-radius:18px; font-size:14px; line-height:1.4; word-wrap:break-word; overflow-wrap:anywhere; background:var(--gc-recv); color:var(--gc-text); }' +
+'.gc-b a{ color:inherit; text-decoration:underline; }' +
+'.gc-m.mine .gc-b{ background:#0084ff; color:#fff; }' +
+'.gc-m.mine.g-first .gc-b{ border-bottom-right-radius:4px; } .gc-m.mine.g-mid .gc-b{ border-top-right-radius:4px; border-bottom-right-radius:4px; } .gc-m.mine.g-last .gc-b{ border-top-right-radius:4px; }' +
+'.gc-m.recv.g-first .gc-b{ border-bottom-left-radius:4px; } .gc-m.recv.g-mid .gc-b{ border-top-left-radius:4px; border-bottom-left-radius:4px; } .gc-m.recv.g-last .gc-b{ border-top-left-radius:4px; }' +
+'.gc-b .gc-who{ display:block; font-size:12px; opacity:.75; margin-bottom:1px; }' +
+'.gc-note{ text-align:center; font-size:12px; color:var(--gc-sub); margin:6px 20px; font-style:italic; }' +
+'.gc-rcpt{ text-align:right; font-size:12px; color:var(--gc-sub); padding:2px 6px 0; }' +
+'.gc-wfoot{ display:flex; align-items:flex-end; gap:6px; padding:8px; flex:none; position:relative; }' +
+'.gc-ta{ flex:1; background:var(--gc-input); border-radius:18px; padding:8px 12px; border:none; outline:none; resize:none; font-family:inherit; font-size:14px; color:var(--gc-text); max-height:96px; line-height:1.35; }' +
+'.gc-fbtn{ width:32px; height:32px; border:none; background:none; border-radius:50%; cursor:pointer; color:#0084ff; font-size:19px; display:flex; align-items:center; justify-content:center; flex:none; }' +
+'.gc-fbtn:hover{ background:var(--gc-hover); }' +
+'.gc-fbtn svg{ width:22px; height:22px; fill:#0084ff; }' +
+'.gc-emoji{ position:absolute; left:8px; bottom:52px; background:var(--gc-bg); border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.3); padding:6px; display:none; grid-template-columns:repeat(6,1fr); gap:2px; z-index:3; }' +
+'.gc-emoji.open{ display:grid; }' +
+'.gc-emoji button{ border:none; background:none; font-size:20px; cursor:pointer; border-radius:6px; padding:3px; }' +
+'.gc-emoji button:hover{ background:var(--gc-hover); }' +
+'@media (max-width:700px){ .gc-list{ right:8px; left:8px; width:auto; } .gc-wins{ right:8px; left:8px; } #gc-root.list-open .gc-wins{ right:8px; } .gc-win{ width:100%; } .gc-win ~ .gc-win{ display:none; } }';
+
+var styleEl = document.createElement('style');
+styleEl.id = 'gc-style';
+styleEl.textContent = css;
+document.head.appendChild(styleEl);
+
+/* ---------- DOM ---------- */
+var root = document.createElement('div');
+root.id = 'gc-root';
+root.innerHTML =
+  '<div class="gc-wins" id="gc-wins"></div>' +
+  '<div class="gc-list" id="gc-list">' +
+    '<div class="gc-menu" id="gc-menu"><button data-act="reset">↺ ล้างข้อความทั้งหมด / กลับเป็นข้อความตัวอย่าง</button></div>' +
+    '<div class="gc-lhead"><div class="gc-ltitle">แชท</div><button class="gc-ibtn" data-act="menu" title="ตัวเลือก">⋯</button><button class="gc-ibtn" data-act="closeList" title="ปิด">✕</button></div>' +
+    '<div class="gc-lsub" id="gc-lsub"></div>' +
+    '<div class="gc-search" id="gc-search"><span>🔍</span><input id="gc-q" type="text" placeholder="ค้นหาสถานี (ชื่อ / รหัส / ชื่อย่อ)" autocomplete="off"></div>' +
+    '<div class="gc-lbody" id="gc-lbody"></div>' +
+  '</div>' +
+  '<button class="gc-launcher" id="gc-launcher" title="แชท" aria-label="แชท">' +
+    '<svg viewBox="0 0 28 28"><path d="M14 2.2C7.4 2.2 2.2 7.2 2.2 13.5c0 3.4 1.5 6.4 3.9 8.4v4.1l3.7-2c1.3.4 2.7.6 4.2.6 6.6 0 11.8-5 11.8-11.1S20.6 2.2 14 2.2zm1.2 14.9l-3-3.2-5.8 3.2 6.4-6.8 3.1 3.2 5.7-3.2-6.4 6.8z"/></svg>' +
+    '<span class="gc-badge" id="gc-badge">0</span>' +
+  '</button>';
+document.body.appendChild(root);
+
+var elList = document.getElementById('gc-list'), elLBody = document.getElementById('gc-lbody'),
+    elLauncher = document.getElementById('gc-launcher'), elBadge = document.getElementById('gc-badge'),
+    elWins = document.getElementById('gc-wins'), elQ = document.getElementById('gc-q'),
+    elSearch = document.getElementById('gc-search'), elLSub = document.getElementById('gc-lsub'),
+    elMenu = document.getElementById('gc-menu');
+
+if(side === 'staff'){
+  elSearch.style.display = 'none';
+  elLSub.textContent = 'สนทนากับเจ้าหน้าที่ GECC ได้เท่านั้น';
+}else{
+  elLSub.textContent = 'ค้นหาและสนทนากับนายสถานีได้ทุกสถานี';
+}
+if(DBON){ var mbtn = root.querySelector('.gc-ibtn[data-act="menu"]'); if(mbtn) mbtn.style.display = 'none'; }
+var baseTitle = document.title;
+
+/* ---------- Rendering ---------- */
+function renderLauncher(){
+  var n = totalUnread();
+  elLauncher.classList.toggle('gc-alert', n > 0);
+  elBadge.textContent = n > 9 ? '9+' : String(n);
+  document.title = n > 0 ? '(' + n + ') ' + baseTitle : baseTitle;
+}
+
+function previewOf(code){
+  var t = store.threads[code];
+  if(!t || !t.messages.length) return 'เริ่มการสนทนาใหม่';
+  var m = t.messages[t.messages.length - 1];
+  var pre = m.from === side ? 'คุณ: ' : (m.from === 'system' ? 'ระบบ: ' : '');
+  return pre + m.text.replace(/\s+/g, ' ') + ' · ' + fmtRel(m.ts);
+}
+function rowHtml(code){
+  var u = unreadOf(code);
+  return '<div class="gc-row' + (u ? ' unread' : '') + '" data-act="open" data-code="' + code + '">' +
+    avatarHtml(avCode(code)) +
+    '<div class="gc-rmain"><div class="gc-rname">' + esc(titleOf(code)) + '</div><div class="gc-rprev">' + esc(previewOf(code)) + '</div></div>' +
+    (u ? '<span class="gc-dot">' + u + '</span>' : '') + '</div>';
+}
+function renderListBody(){
+  var html = '';
+  if(side === 'staff'){
+    html = rowHtml(myStation);
+  }else{
+    var q = norm(query);
+    if(q){
+      var found = STATIONS.map(function(s, i){
+        var keys = [s.code, s.name, s.short, s.en].concat(s.abbr || []).map(norm);
+        if(!keys.some(function(k){ return k.indexOf(q) > -1; })) return null;
+        var rank = keys.some(function(k){ return k === q; }) ? 0 : (keys.some(function(k){ return k.indexOf(q) === 0; }) ? 1 : 2);
+        return { s:s, i:i, r:rank };
+      }).filter(Boolean).sort(function(a, b){ return a.r - b.r || a.i - b.i; }).slice(0, 40).map(function(x){ return x.s; });
+      html = '<div class="gc-sec">ผลการค้นหา</div>' + (found.length ? found.map(function(s){
+        var u = unreadOf(s.code);
+        return '<div class="gc-row' + (u ? ' unread' : '') + '" data-act="open" data-code="' + s.code + '">' + avatarHtml(s.code) +
+          '<div class="gc-rmain"><div class="gc-rname">' + esc(s.name) + '</div><div class="gc-rprev">' + esc(s.code + (s.abbr && s.abbr[0] ? ' · ' + s.abbr[0] : '') + ' · ' + (store.threads[s.code] && store.threads[s.code].messages.length ? previewOf(s.code) : 'เริ่มการสนทนาใหม่')) + '</div></div>' +
+          (u ? '<span class="gc-dot">' + u + '</span>' : '') + '</div>';
+      }).join('') : '<div class="gc-empty">ไม่พบสถานีที่ตรงกับ “' + esc(query) + '”<br>ลองพิมพ์ชื่อสถานี รหัสสถานี หรือชื่อย่อ</div>');
+    }else{
+      var codes = visibleCodes();
+      html = codes.length ? '<div class="gc-sec">การสนทนาล่าสุด</div>' + codes.map(rowHtml).join('') :
+        '<div class="gc-empty">ยังไม่มีการสนทนา<br>พิมพ์ชื่อสถานี รหัส หรือชื่อย่อในช่องค้นหาเพื่อเริ่มแชท</div>';
+    }
+  }
+  elLBody.innerHTML = html;
+}
+
+function groupClass(msgs, i){
+  var m = msgs[i], prev = msgs[i - 1], next = msgs[i + 1];
+  var sameP = prev && prev.from === m.from && m.ts - prev.ts < 15 * 60000 && m.from !== 'system';
+  var sameN = next && next.from === m.from && next.ts - m.ts < 15 * 60000 && m.from !== 'system';
+  return sameP && sameN ? 'g-mid' : (sameP ? 'g-last' : (sameN ? 'g-first' : 'g-solo'));
+}
+function messagesHtml(code){ return contactsNote() + messagesHtml0(code); }
+function messagesHtml0(code){
+  var t = store.threads[code];
+  var msgs = t ? t.messages : [];
+  if(!msgs.length) return '<div class="gc-empty">💬 ยังไม่มีข้อความ<br>พิมพ์ข้อความด้านล่างเพื่อเริ่มสนทนาได้เลย</div>';
+  var other = (t && t[otherReadKey]) || 0;
+  var lastMine = -1;
+  msgs.forEach(function(m, i){ if(m.from === side) lastMine = i; });
+  var out = '';
+  msgs.forEach(function(m, i){
+    var prev = msgs[i - 1], next = msgs[i + 1];
+    if(!prev || m.ts - prev.ts > 15 * 60000) out += '<div class="gc-sepl">' + fmtSep(m.ts) + '</div>';
+    if(m.from === 'system' && side === 'officer'){
+      out += '<div class="gc-note">ระบบตอบกลับอัตโนมัติถึงสถานี: ' + esc(m.text) + '</div>';
+      return;
+    }
+    var mine = m.from === side, g = groupClass(msgs, i);
+    var endOfGroup = g === 'g-last' || g === 'g-solo';
+    var who = (!mine && (g === 'g-first' || g === 'g-solo') && m.from === 'system') ? '<span class="gc-who">🤖 ตอบกลับอัตโนมัติ</span>' : '';
+    out += '<div class="gc-m ' + (mine ? 'mine' : 'recv') + ' ' + g + '">' +
+      (!mine ? (endOfGroup ? avatarHtml(m.from === 'system' ? 'OFFICER' : (side === 'officer' ? code : 'OFFICER'), 'xs') : '<div class="gc-spacer"></div>') : '') +
+      '<div class="gc-b">' + who + linkify(m.text) + '</div></div>';
+    if(mine && i === lastMine){
+      out += '<div class="gc-rcpt">' + (other >= m.ts ? 'อ่านแล้ว' : 'ส่งแล้ว') + '</div>';
+    }
+  });
+  return out;
+}
+
+function winEl(code){ return elWins.querySelector('.gc-win[data-code="' + code + '"]'); }
+function buildWin(w){
+  var d = document.createElement('div');
+  d.className = 'gc-win';
+  d.setAttribute('data-code', w.code);
+  d.innerHTML =
+    '<div class="gc-whead" data-act="toggleMin" data-code="' + w.code + '">' + avatarHtml(avCode(w.code), 'sm') +
+      '<div class="gc-wname"><b>' + esc(titleOf(w.code)) + '</b><small>' + esc(subOf(w.code)) + '</small></div>' +
+      '<span class="gc-whdot"></span>' +
+      '<button class="gc-wbtn" data-act="toggleMin" data-code="' + w.code + '" title="ย่อ">—</button>' +
+      '<button class="gc-wbtn" data-act="closeWin" data-code="' + w.code + '" title="ปิด">✕</button></div>' +
+    '<div class="gc-wbody"></div>' +
+    '<div class="gc-wfoot">' +
+      '<div class="gc-emoji">' + ['😀','😊','😂','😍','🙏','👍','👏','🎉','❤️','😢','😮','🚆'].map(function(e){ return '<button data-act="emoji" data-code="' + w.code + '" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+      '<button class="gc-fbtn" data-act="emojiToggle" data-code="' + w.code + '" title="อีโมจิ">😊</button>' +
+      '<textarea class="gc-ta" rows="1" placeholder="พิมพ์ข้อความ..." data-code="' + w.code + '"></textarea>' +
+      '<button class="gc-fbtn gc-sendbtn" data-act="send" data-code="' + w.code + '" title="ส่ง"><span class="gc-like">👍</span></button>' +
+    '</div>';
+  return d;
+}
+function updateWin(w, force){
+  var d = winEl(w.code); if(!d) return;
+  var t = store.threads[w.code];
+  var msgs = t ? t.messages : [];
+  var sig = msgs.length + ':' + (msgs.length ? msgs[msgs.length - 1].id : '') + ':' + ((t && t[otherReadKey]) || 0);
+  var body = d.querySelector('.gc-wbody');
+  d.classList.toggle('min', !!w.min);
+  d.classList.toggle('has-unread', unreadOf(w.code) > 0);
+  if(force || d.getAttribute('data-sig') !== sig){
+    var near = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+    var first = !d.getAttribute('data-sig');
+    body.innerHTML = messagesHtml(w.code);
+    d.setAttribute('data-sig', sig);
+    if(near || first || force) body.scrollTop = body.scrollHeight;
+  }
+}
+function renderWins(){
+  var codes = ui.wins.map(function(w){ return w.code; });
+  Array.prototype.slice.call(elWins.querySelectorAll('.gc-win')).forEach(function(d){
+    if(codes.indexOf(d.getAttribute('data-code')) === -1) elWins.removeChild(d);
+  });
+  ui.wins.forEach(function(w){
+    if(!winEl(w.code)) elWins.appendChild(buildWin(w));
+    updateWin(w, false);
+  });
+  // keep DOM order = ui order (newest first for row-reverse)
+  ui.wins.slice().forEach(function(w){ elWins.appendChild(winEl(w.code)); });
+  ui.wins.forEach(function(w){ if(!w.min && document.visibilityState !== 'hidden') markRead(w.code, true); });
+}
+setTimeout(loadContacts, 0);
+function renderAll(){
+  root.classList.toggle('list-open', !!ui.list);
+  elList.classList.toggle('open', !!ui.list);
+  renderLauncher();
+  if(ui.list) renderListBody();
+  renderWins();
+}
+function markRead(code, silent){
+  var t = store.threads[code];
+  if(!t || !t.messages.length) return;
+  var last = t.messages[t.messages.length - 1].ts;
+  if((t[readKey] || 0) < last){
+    t[readKey] = last;
+    if(DBON) window.GeccDB.chatRead(code, side, new Date(last).toISOString()).catch(function(){});
+    else saveStore();
+    renderLauncher();
+    if(ui.list) renderListBody();
+    var w = ui.wins.filter(function(x){ return x.code === code; })[0];
+    if(w && !silent) updateWin(w, false);
+    var d = winEl(code); if(d) d.classList.remove('has-unread');
+  }
+}
+
+/* ---------- Actions ---------- */
+function openConversation(code){
+  if(side === 'staff' && code !== myStation) return;
+  var idx = -1;
+  ui.wins.forEach(function(w, i){ if(w.code === code) idx = i; });
+  var w = idx > -1 ? ui.wins.splice(idx, 1)[0] : { code:code, min:false };
+  w.min = false;
+  ui.wins.unshift(w);                    // index 0 = nearest the launcher
+  if(ui.wins.length > MAX_WINS) ui.wins.length = MAX_WINS;
+  ui.list = false;
+  saveUI();
+  renderAll();
+  markRead(code);
+  var d = winEl(code);
+  if(d){ var ta = d.querySelector('.gc-ta'); if(ta) ta.focus(); var b = d.querySelector('.gc-wbody'); b.scrollTop = b.scrollHeight; }
+}
+function sendMessage(code){
+  var d = winEl(code); if(!d) return;
+  var ta = d.querySelector('.gc-ta');
+  var text = ta.value.replace(/\s+$/, '');
+  if(!text) text = '👍';
+  if(side === 'staff' && code !== myStation) return;
+  pushMessage(code, side, text);
+  ta.value = ''; ta.style.height = 'auto';
+  syncSendIcon(d);
+  var w = ui.wins.filter(function(x){ return x.code === code; })[0];
+  if(w) updateWin(w, true);
+  renderLauncher();
+  if(ui.list) renderListBody();
+  if(side === 'staff'){
+    var t = store.threads[code];
+    var lastAck = 0;
+    t.messages.forEach(function(m){ if(m.from === 'system') lastAck = m.ts; });
+    if(Date.now() - lastAck > 10 * 60000){
+      setTimeout(function(){
+        pushMessage(code, 'system', 'ได้รับข้อความของท่านแล้ว เจ้าหน้าที่จะตอบกลับโดยเร็วที่สุด (ตอบกลับอัตโนมัติ)');
+        renderAll();
+      }, 1600);
+    }
+  }
+}
+function syncSendIcon(d){
+  var ta = d.querySelector('.gc-ta'), btn = d.querySelector('.gc-sendbtn');
+  var has = ta.value.trim().length > 0;
+  btn.innerHTML = has ? '<svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>' : '<span class="gc-like">👍</span>';
+  btn.title = has ? 'ส่ง' : 'ส่งไลก์';
+}
+
+root.addEventListener('click', function(ev){
+  var t = ev.target.closest('[data-act]');
+  if(!t) { elMenu.classList.remove('open'); return; }
+  var act = t.getAttribute('data-act'), code = t.getAttribute('data-code');
+  if(act !== 'menu') elMenu.classList.remove('open');
+  if(act === 'open') openConversation(code);
+  else if(act === 'closeList'){ ui.list = false; saveUI(); renderAll(); }
+  else if(act === 'menu'){ elMenu.classList.toggle('open'); }
+  else if(act === 'reset'){
+    if(confirm('ล้างข้อความทั้งหมดและกลับเป็นข้อความตัวอย่าง?')){ store = seed(); saveStore(); ui.wins.forEach(function(w){ var d = winEl(w.code); if(d) d.removeAttribute('data-sig'); }); renderAll(); }
+  }
+  else if(act === 'toggleMin'){
+    if(ev.target.closest('.gc-wbtn') && t.classList.contains('gc-whead')) return;
+    var w = ui.wins.filter(function(x){ return x.code === code; })[0];
+    if(w){ w.min = !w.min; saveUI(); renderWins(); if(!w.min) markRead(code); }
+  }
+  else if(act === 'closeWin'){
+    ui.wins = ui.wins.filter(function(x){ return x.code !== code; }); saveUI(); renderAll();
+  }
+  else if(act === 'send') sendMessage(code);
+  else if(act === 'emojiToggle'){ var e = winEl(code).querySelector('.gc-emoji'); e.classList.toggle('open'); }
+  else if(act === 'emoji'){
+    var d = winEl(code), ta = d.querySelector('.gc-ta');
+    ta.value += t.getAttribute('data-e'); syncSendIcon(d); d.querySelector('.gc-emoji').classList.remove('open'); ta.focus();
+  }
+});
+root.addEventListener('keydown', function(ev){
+  var ta = ev.target.closest && ev.target.closest('.gc-ta');
+  if(ta && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); sendMessage(ta.getAttribute('data-code')); }
+});
+root.addEventListener('input', function(ev){
+  var ta = ev.target.closest && ev.target.closest('.gc-ta');
+  if(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight) + 'px'; syncSendIcon(ta.closest('.gc-win')); }
+  if(ev.target === elQ){ query = elQ.value; renderListBody(); }
+});
+root.addEventListener('focusin', function(ev){
+  var d = ev.target.closest && ev.target.closest('.gc-win');
+  if(d) markRead(d.getAttribute('data-code'));
+});
+elLauncher.addEventListener('click', function(){
+  ui.list = !ui.list; saveUI(); renderAll();
+  if(ui.list && side === 'officer'){ setTimeout(function(){ elQ.focus(); }, 30); }
+});
+document.addEventListener('click', function(ev){
+  if(ui.list && !root.contains(ev.target)){ ui.list = false; saveUI(); renderAll(); }
+});
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') renderAll(); });
+
+/* ---------- Live sync (other tabs / windows of this browser) ---------- */
+function addRemote(r){
+  var t = thread(r.station_code);
+  var ts = Date.parse(r.created_at) || Date.now();
+  var ex = t.messages.filter(function(m){ return m.id === r.id; })[0];
+  if(ex){ ex.ts = ts; ex.from = r.sender_role; }
+  else t.messages.push({ id:r.id, from:r.sender_role, name:msgName(r.sender_role, r.station_code), text:r.text, ts:ts });
+  t.messages.sort(function(a, b){ return a.ts - b.ts; });
+}
+function setRead(r){
+  var t = thread(r.station_code), ts = Date.parse(r.read_at) || 0;
+  var k = r.side === 'staff' ? 'readStaff' : 'readOfficer';
+  if(ts > (t[k] || 0)) t[k] = ts;
+}
+if(DBON){
+  (async function(){
+    try{ await window.GeccDB.ready; }catch(e){}
+    try{
+      var d = await window.GeccDB.chatLoad();
+      d.messages.forEach(addRemote);
+      d.reads.forEach(setRead);
+      renderAll();
+      window.GeccDB.chatSubscribe(function(r){ addRemote(r); renderAll(); }, function(r){ setRead(r); renderAll(); });
+    }catch(e){ if(window.console) console.warn('chat load failed', e); }
+  })();
+  setInterval(renderLauncher, 20000);
+}else{
+  window.addEventListener('storage', function(ev){
+    if(ev.key === LS_KEY){ store = loadStore(); try{ lastRaw = localStorage.getItem(LS_KEY) || ''; }catch(e){} renderAll(); }
+  });
+  setInterval(function(){
+    var raw = ''; try{ raw = localStorage.getItem(LS_KEY) || ''; }catch(e){}
+    if(raw && raw !== lastRaw){ lastRaw = raw; store = loadStore(); renderAll(); }
+    else renderLauncher();
+  }, 2000);
+}
+
+/* ---------- Public helpers (handy for testing / later server hookup) ---------- */
+window.geccChat = { open:openConversation, stations:STATIONS, send:function(code, from, text){ pushMessage(code, from, text); renderAll(); }, reset:function(){ if(DBON) return; store = seed(); saveStore(); renderAll(); } };
+
+renderAll();
+})();
+
+</script>
+<!--GECC_CHAT_END-->
+<!--GECC_AI_START-->
+<script>
+/* ===================== GECC AI Assistant (ผู้ช่วยถามตอบ) ===================== */
+(function(){
+'use strict';
+if(window.__geccAI) return; window.__geccAI = true;
+var HIDE_KEY = 'gecc-ai-hidden', HINT_KEY = 'gecc-ai-hinted';
+function showTab(){
+  if(document.getElementById('ai-tab')) return;
+  var st = document.createElement('style'); st.textContent = '.ai-tab{position:fixed;right:0;bottom:104px;z-index:455;border:none;cursor:pointer;background:#13233D;color:#fff;font:700 12px/1 var(--font-th,"Noto Sans Thai",sans-serif);padding:10px 8px 10px 10px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.3);writing-mode:vertical-rl;letter-spacing:.5px;opacity:.9;} .ai-tab:hover{opacity:1;background:#2563EB;} @media print{.ai-tab{display:none!important;}}'; document.head.appendChild(st);
+  var t = document.createElement('button'); t.id = 'ai-tab'; t.className = 'ai-tab'; t.type = 'button'; t.title = 'เรียกผู้ช่วยกลับมา'; t.textContent = '👩‍✈️ เรียกผู้ช่วย';
+  t.onclick = function(){ try{ localStorage.removeItem(HIDE_KEY); }catch(e){} location.reload(); };
+  document.body.appendChild(t);
+}
+try{ if(localStorage.getItem(HIDE_KEY) === '1'){ if(document.body) showTab(); else document.addEventListener('DOMContentLoaded', showTab); return; } }catch(e){}
+var ROLE = 'staff'; try{ ROLE = localStorage.getItem('gecc-role') === 'auditor' ? 'auditor' : 'staff'; }catch(e){}
+var PAGE = (location.pathname.split('/').pop() || 'index.html');
+var ENDPOINT = (window.GECC_CONFIG && window.GECC_CONFIG.aiEndpoint) || '';
+
+/* ---------- คำถามที่พบบ่อย (ฝังในไฟล์ ใช้ได้แม้โหลด ai-kb.json ไม่ได้) ---------- */
+var FAQ = [
+ { r:'*', t:'ลืมรหัสผ่าน / เปลี่ยนรหัสผ่าน', k:['ลืมรหัส','เปลี่ยนรหัส','รีเซ็ต','รหัสผ่าน','password','เข้าไม่ได้','ล็อกอินไม่ได้','เข้าสู่ระบบไม่ได้'],
+   a:'ถ้าลืมรหัสผ่าน ให้ติดต่อเจ้าหน้าที่ GECC เพื่อรีเซ็ตให้ค่ะ\nถ้ายังจำรหัสเดิมได้ เข้าสู่ระบบก่อน แล้วกดป้ายสถานะที่แถบด้านบน (ข้างปุ่มค้นหา) เพื่อเปลี่ยนรหัสผ่านเอง', p:null },
+ { r:'*', t:'ออกจากระบบ', k:['ออกจากระบบ','logout','ล็อกเอาท์','สลับบัญชี'], a:'กด "ออกจากระบบ" มุมขวาบนของเมนูได้เลยค่ะ ถ้าใช้เครื่องร่วมกับคนอื่น ควรออกจากระบบทุกครั้ง', p:null },
+ { r:'*', t:'GECC คืออะไร', k:['gecc คืออะไร','gecc คือ','ศูนย์ราชการสะดวก','เกณฑ์ gecc','มาตรฐาน gecc'], a:'GECC คือมาตรฐานศูนย์ราชการสะดวก ระบบนี้ใช้ให้สถานีประเมินตนเอง แนบหลักฐาน แล้วให้เจ้าหน้าที่ตรวจ คะแนนเต็ม 300 แบ่งเป็น ๑ ด้านกายภาพ (ต้องผ่านครบ 15 ข้อ), ๒.๑ แบบประเมินคุณภาพการบริการ, ๒.๒ การเขียนบรรยายผลงาน และ ๓ ผลลัพธ์', p:'gecc-audit.html' },
+ { r:'*', t:'คะแนนผ่านเกณฑ์เท่าไร', k:['ผ่านเกณฑ์','คะแนนผ่าน','เต็ม 300','ระดับเป็นเลิศ','ก้าวหน้า','พื้นฐาน','กี่คะแนน'], a:'คะแนนรวมเต็ม 300 โดยต้องผ่านเกณฑ์ที่ ๑ ด้านกายภาพครบก่อน ระดับที่ระบบแสดง: เป็นเลิศ 280–300, ก้าวหน้า 260–279, พื้นฐาน 240–259 คะแนน', p:'gecc-audit.html' },
+ { r:'*', t:'ข้อมูลหายไหม / บันทึกอัตโนมัติ', k:['บันทึก','หาย','ข้อมูลหาย','save','บันทึกอัตโนมัติ','ซิงค์','ฐานข้อมูลกลาง','โหมดเครื่องนี้'], a:'ระบบบันทึกอัตโนมัติทุกครั้งที่ติ๊กหรืออัปโหลด\nถ้าป้ายที่แถบด้านบนเขียนว่า "โหมดเครื่องนี้" (เลื่อนเมาส์ไปชี้จะเห็นว่ายังไม่ซิงค์ข้ามเครื่อง) แปลว่าข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์จะหาย ต้องให้ผู้ดูแลตั้งค่าฐานข้อมูลกลางเพื่อใช้ร่วมกันทุกเครื่อง', p:null },
+ { r:'*', t:'ติดต่อเจ้าหน้าที่ / แชท', k:['ติดต่อ','แชท','คุยกับ','ถามเจ้าหน้าที่','chat','ส่งข้อความ'], a:'กดปุ่มแชทสีม่วงมุมขวาล่าง เลือกเจ้าหน้าที่หรือสถานีที่ต้องการคุยได้เลยค่ะ นายสถานีติดต่อได้ทั้งเจ้าหน้าที่ส่วนกลางและเจ้าหน้าที่ที่ดูแลสายของตัวเอง', p:null },
+ { r:'*', t:'ค้นหาในระบบ', k:['ค้นหา','หาหน้า','ไปหน้า','search','ค้นหาสถานี'], a:'กดไอคอนแว่นขยายบนเมนูด้านบน แล้วพิมพ์ชื่อหน้าหรือชื่อสถานีได้เลย ระบบจะพาไปให้ค่ะ', p:null },
+ { r:'*', t:'โหมดมืด / ธีม', k:['โหมดมืด','dark','ธีม','สีหน้าจอ','ตัวอักษรเล็ก'], a:'ปุ่ม ก ที่มุมขวาบนใช้ปรับขนาดตัวอักษรได้ ส่วนโหมดมืด/สว่างจะตามการตั้งค่าของเครื่องค่ะ', p:null },
+ { r:'*', t:'แนบหลักฐาน / อัปโหลดรูป', k:['แนบหลักฐาน','อัปโหลด','รูปหลักฐาน','ไฟล์ใหญ่','แนบรูป','แนบไฟล์','หลักฐาน'], a:'ในหน้าตรวจประเมิน เลือกหมวดเกณฑ์ แล้วติ๊กข้อที่ทำแล้ว จากนั้นแนบรูป ลิงก์ หรือหมายเหตุในข้อนั้นได้ รูปแต่ละไฟล์ไม่ควรใหญ่เกิน 10 MB ค่ะ', p:'gecc-audit.html' },
+ { r:'*', t:'พิมพ์ / ส่งออก PDF', k:['พิมพ์','pdf','ส่งออก','ดาวน์โหลด','export','รายงาน pdf'], a:'ไปที่หน้ารายงาน เลือกสถานี ระบบสร้างรายงานให้เป็นหน้าพร้อมพิมพ์ แล้วกดพิมพ์เลือก "บันทึกเป็น PDF" ได้เลยค่ะ', p:'gecc-report.html' },
+ { r:'staff', t:'นายสถานีเห็นอะไรได้บ้าง', k:['เห็นอะไร','สิทธิ์','ทำอะไรได้','นายสถานี','เมนูจาง','เข้าไม่ได้บางหน้า'], a:'นายสถานีเห็นและแก้ได้เฉพาะสถานีของตัวเอง เมนูที่จางเป็นของเจ้าหน้าที่ส่วนกลาง ใช้ไม่ได้ ส่วนที่นายสถานีใช้ได้: รายสถานี, ตรวจประเมิน, ข้อร้องเรียน, ความพึงพอใจ, รายงาน, นวัตกรรม, แจ้งเตือน, ปฏิทิน, แผนงาน', p:'gecc-guide.html' },
+ { r:'auditor', t:'เจ้าหน้าที่เห็นสถานีไหนได้บ้าง', k:['เห็นสาย','เฉพาะสาย','ดูแลสาย','เจ้าหน้าที่สาย','สิทธิ์เจ้าหน้าที่','เห็นสถานีไหน','ขอบเขต'], a:'เจ้าหน้าที่ถูกกำหนดให้ดูแลทุกสายหรือเฉพาะบางสาย (เหนือ อีสาน ตะวันออก ใต้ แม่กลอง) จะเห็นและค้นหาได้เฉพาะสถานีในสายที่ดูแล ผู้ดูแลระบบตั้งค่านี้ได้ในหน้าผู้ใช้งาน', p:'gecc-users.html' },
+ { r:'staff', t:'ภาพรวมประเทศ / ผู้ใช้งาน / พยากรณ์ / ประวัติ (เฉพาะเจ้าหน้าที่)', k:['ภาพรวมประเทศ','ทั้งประเทศ','ทุกสถานี','แดชบอร์ด','พยากรณ์','ประวัติการใช้งาน','เห็นสถานีอื่น','สถานีอื่น','ผู้ใช้งาน'], a:'หน้าภาพรวมประเทศ พยากรณ์ ประวัติการใช้งาน และผู้ใช้งาน เป็นของเจ้าหน้าที่ส่วนกลาง นายสถานีใช้ไม่ได้ (เมนูจะจางอยู่) และนายสถานีเห็นข้อมูลได้เฉพาะสถานีของตัวเองเท่านั้นค่ะ ถ้าต้องการข้อมูลส่วนนี้ ให้ติดต่อเจ้าหน้าที่ผ่านปุ่มแชท', p:null },
+ { r:'auditor', t:'สร้างรหัสเจ้าหน้าที่', k:['สร้างรหัส','เพิ่มผู้ใช้','เพิ่มเจ้าหน้าที่','สร้างบัญชี','เลือกสาย','ผู้ใช้งาน'], a:'ไปหน้า "ผู้ใช้งาน" แล้วสร้างบัญชีใหม่ เลือกบทบาท และเลือกว่าจะให้ดูแลทุกสายหรือเฉพาะสายไหน (ต้องมีฐานข้อมูลกลางจึงใช้งานจริงข้ามเครื่องได้)', p:'gecc-users.html' }
+];
+
+var KB = FAQ.slice(), kbLoaded = false;
+function loadKB(){
+  if(kbLoaded) return; kbLoaded = true;
+  try{ fetch('ai-kb.json').then(function(r){ return r.ok ? r.json() : []; }).then(function(a){ if(a && a.length) KB = KB.concat(a); }).catch(function(){}); }catch(e){}
+}
+
+/* ---------- ตัวค้นหาคำตอบ (ภาษาไทยไม่มีเว้นวรรค → จับคู่คำย่อย + bigram) ---------- */
+function norm(s){ return String(s || '').toLowerCase().replace(/[\s​.,!?()"'“”‘’:;\/\\\-_—–]+/g, ''); }
+function bigrams(s){ var o = {}, n = 0; for(var i = 0; i < s.length - 1; i++){ o[s.substr(i, 2)] = 1; n++; } return { m:o, n:n }; }
+var STOP = ['ยังไง','อย่างไร','ทำไง','คืออะไร','หน่อย','ได้ไหม','ได้มั้ย','ครับ','ค่ะ','คะ','อยาก','ต้องการ','ช่วย','วิธี','ที่ไหน','อะไร','ใช้','ทำ','ยัง','เป็น','ไม่'];
+function score(q, e){
+  var nq = norm(q), s = 0, kk = e.k || [];
+  for(var i = 0; i < kk.length; i++){ var k = norm(kk[i]); if(k.length >= 2 && nq.indexOf(k) >= 0) s += 6 + Math.min(k.length, 12); else if(k.length >= 4 && k.indexOf(nq) >= 0 && nq.length >= 3) s += 5; }
+  var nt = norm(e.t); if(nt.length >= 2 && nq.indexOf(nt) >= 0) s += 12;
+  var bq = bigrams(nq), bk = bigrams(norm((e.t || '') + (kk.join(''))));
+  var hit = 0; for(var g in bq.m){ if(bk.m[g]) hit++; }
+  s += bq.n ? (hit / bq.n) * 14 : 0;
+  var nas = norm(e.a || ''); var ha = 0; for(var g2 in bq.m){ if(nas.indexOf(g2) >= 0) ha++; } s += bq.n ? (ha / bq.n) * 4 : 0;
+  if(e.r && e.r !== '*' && e.r !== ROLE) s *= 0.55;
+  if(e.p && e.p === PAGE) s += 2;
+  return s;
+}
+function ask(q){
+  var list = KB.map(function(e){ return { e:e, s:score(q, e) }; }).sort(function(a, b){ return b.s - a.s; });
+  var best = list[0];
+  var related = list.slice(1, 4).filter(function(x){ return x.s > 6; }).map(function(x){ return x.e; });
+  return { best: best && best.s >= 9 ? best.e : null, related: related, top: list.slice(0, 3).map(function(x){ return x.e; }) };
+}
+
+/* ---------- UI ---------- */
+var css = document.createElement('style');
+css.textContent =
+'.ai-char{position:fixed;right:0;bottom:104px;width:104px;z-index:455;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform:translateX(16%);transition:transform .9s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));}' +
+'.ai-char .ai-ball{width:100%;transform-origin:50% 92%;animation:ai-nod 6.5s ease-in-out infinite;}' +
+'.ai-char svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none;}' +
+'.ai-char.pop{transform:translateX(-4%);}' +
+'.ai-char:hover{transform:translateX(-6%);}' +
+'.ai-char.open{width:116px;transform:translateX(-6px);}' +
+'.ai-char.open .ai-ball{animation-duration:4.5s;}' +
+'@keyframes ai-nod{0%,100%{transform:rotate(-9deg);}50%{transform:rotate(9deg);}}' +
+'.ai-eye{transition:transform .12s ease-out;} .ai-lid{transform-box:fill-box;transform-origin:50% 40%;} .ai-bl .ai-eyes{transform-box:fill-box;}' +
+'.ai-closed,.ai-omouth{display:none;} .ai-svg[data-e=joy] .ai-eyeg,.ai-svg[data-e=joy] .ai-closed{} ' +
+'.ai-svg[data-e=joy] .ai-eyeg{display:none;} .ai-svg[data-e=joy] .ai-closed{display:block;}' +
+'.ai-svg[data-e=wink] .ai-eyeR{display:none;} .ai-svg[data-e=wink] .ai-closedR{display:block;}' +
+'.ai-svg[data-e=surprised] .ai-iris{transform:scale(1.12);} .ai-svg[data-e=surprised] .ai-omouth{display:block;}' +
+'.ai-svg .ai-eyeg{transform-box:fill-box;transform-origin:50% 50%;} .ai-svg.blink .ai-eyeg{transform:scaleY(.08);transition:transform .07s;}' +
+'.ai-hint{position:fixed;right:70px;bottom:228px;z-index:456;background:#fff;color:#1b1530;border:1.5px solid #cfd3ea;border-radius:14px;padding:8px 12px;font:600 13px/1.4 var(--font-th,"Noto Sans Thai",sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;max-width:190px;}' +
+'.ai-hint.show{opacity:1;transform:none;}' +
+'.ai-hint::after{content:"";position:absolute;right:14px;top:100%;border:7px solid transparent;border-top-color:#cfd3ea;}' +
+'.ai-panel{position:fixed;right:132px;bottom:92px;width:340px;max-width:calc(100vw - 150px);height:430px;max-height:calc(100vh - 120px);z-index:460;display:none;flex-direction:column;background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:1px solid var(--input-border,#d8dbea);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.32);overflow:hidden;font-family:var(--font-th,"Noto Sans Thai",sans-serif);}' +
+'.ai-panel.on{display:flex;animation:ai-in .25s ease;}' +
+'@keyframes ai-in{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}' +
+'.ai-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#111327,#13233D);color:#fff;}' +
+'.ai-h b{font-size:14px;flex:1;} .ai-h small{display:block;font-weight:400;font-size:12px;color:#B9BDD6;}' +
+'.ai-h button{background:rgba(255,255,255,.14);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;}' +
+'.ai-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--bg,#F4F3FA);}' +
+'.ai-m{max-width:88%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.65;word-wrap:break-word;white-space:pre-wrap;}' +
+'.ai-m.bot{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--input-border,#d8dbea);border-top-left-radius:4px;}' +
+'.ai-m.me{align-self:flex-end;background:#2563EB;color:#fff;border-top-right-radius:4px;}' +
+'.ai-go{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#2563EB;text-decoration:none;}' +
+'.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;}' +
+'.ai-chips button{border:1px solid var(--input-border,#d8dbea);background:var(--surface,#fff);color:inherit;border-radius:999px;font:600 12px var(--font-th,"Noto Sans Thai",sans-serif);padding:5px 10px;cursor:pointer;}' +
+'.ai-chips button:hover{border-color:#2563EB;color:#2563EB;}' +
+'.ai-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--input-border,#d8dbea);background:var(--surface,#fff);}' +
+'.ai-f input{flex:1;min-width:0;border:1px solid var(--input-border,#d8dbea);background:var(--bg,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:14px var(--font-th,"Noto Sans Thai",sans-serif);outline:none;}' +
+'.ai-f input:focus{border-color:#2563EB;}' +
+'.ai-f button{border:none;background:#2563EB;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer;}' +
+'.ai-foot{font-size:12px;color:var(--text-dim,#777);text-align:center;padding:0 10px 8px;background:var(--surface,#fff);} .ai-foot a{color:inherit;}' +
+'@media (max-width:700px){.ai-char{width:80px;bottom:110px;} .ai-char.open{width:90px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:50px;bottom:206px;}}' +
+'@media print{.ai-char,.ai-hint,.ai-panel{display:none!important;}}' +
+'@media (prefers-reduced-motion:reduce){.ai-char{animation:none!important;}}';
+document.head.appendChild(css);
+
+var face = 'happy';
+var NS = 'http://www.w3.org/2000/svg';
+function mk(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
+var ch = document.createElement('div'); ch.className = 'ai-char'; ch.setAttribute('role', 'button'); ch.setAttribute('aria-label', 'ผู้ช่วย AI ถามตอบ'); ch.title = 'ถามผู้ช่วยได้เลย';
+var ball = document.createElement('div'); ball.className = 'ai-ball'; ch.appendChild(ball);
+var svg = mk('svg', { 'class':'ai-svg', viewBox:'4 0 312 304', 'data-e':'default' }, ball);
+var defs = mk('defs', {}, svg);
+var clip = mk('clipPath', { id:'ai-clip' }, defs); mk('circle', { cx:160, cy:152, r:148 }, clip);
+var gr = mk('radialGradient', { id:'ai-bg', cx:'50%', cy:'35%', r:'75%' }, defs); mk('stop', { offset:'0', 'stop-color':'#fff7e2' }, gr); mk('stop', { offset:'1', 'stop-color':'#ffd98a' }, gr);
+var sf = mk('filter', { id:'ai-soft', x:'-20%', y:'-20%', width:'140%', height:'140%' }, defs); mk('feGaussianBlur', { stdDeviation:'1.4' }, sf);
+mk('circle', { cx:160, cy:152, r:148, fill:'url(#ai-bg)' }, svg);
+var g = mk('g', { 'clip-path':'url(#ai-clip)' }, svg);
+mk('image', { href:'mascot-a-body.webp', x:0, y:0, width:321, height:433 }, g);
+var SKIN = '#fedfc5', BROWN = '#42261e';
+var EY = [[114, 221], [213, 221]], RX = 39, RY = 37;
+var eyeEls = [];
+var soft = mk('g', { filter:'url(#ai-soft)' }, g);
+EY.forEach(function(e){ mk('ellipse', { cx:e[0], cy:e[1], rx:RX, ry:RY, fill:SKIN }, soft); });
+mk('ellipse', { cx:164, cy:268, rx:0, ry:0, fill:SKIN }, soft);
+var omo = mk('g', { 'class':'ai-omouth' }, g);
+mk('ellipse', { cx:164, cy:268, rx:34, ry:22, fill:SKIN }, omo); mk('ellipse', { cx:164, cy:272, rx:12, ry:15, fill:'#6e2227', stroke:'#a6483d', 'stroke-width':3 }, omo);
+EY.forEach(function(e, i){
+  var x = e[0], y = e[1];
+  var eg = mk('g', { 'class':'ai-eyeg ai-eye' + (i ? 'R' : 'L') }, g);
+  var white = mk('ellipse', { cx:x, cy:y + 2, rx:30, ry:29, fill:'#fffaf2', stroke:BROWN, 'stroke-width':3.5 }, eg);
+  var ir = mk('g', { 'class':'ai-eye' }, eg);
+  var iris = mk('g', { 'class':'ai-iris' }, ir); iris.style.transformBox = 'fill-box'; iris.style.transformOrigin = '50% 50%';
+  mk('ellipse', { cx:x, cy:y + 3, rx:23, ry:26, fill:'#7a4524', stroke:BROWN, 'stroke-width':3 }, iris);
+  mk('ellipse', { cx:x, cy:y + 8, rx:20, ry:19, fill:'#a8683a', opacity:.7 }, iris);
+  mk('ellipse', { cx:x, cy:y + 1, rx:12, ry:14, fill:'#2b1710' }, iris);
+  mk('circle', { cx:x - 8, cy:y - 8, r:7.5, fill:'#fff' }, iris); mk('circle', { cx:x + 8, cy:y + 12, r:3.6, fill:'#fff', opacity:.9 }, iris);
+  mk('path', { d:'M' + (x - 33) + ',' + (y - 9) + ' Q' + x + ',' + (y - 42) + ' ' + (x + 33) + ',' + (y - 9), fill:'none', stroke:BROWN, 'stroke-width':7, 'stroke-linecap':'round' }, eg);
+  eyeEls.push({ ir:ir, cx:x, cy:y });
+  var cl = mk('path', { 'class':'ai-closed ai-closed' + (i ? 'R' : 'L'), d:'M' + (x - 30) + ',' + (y + 8) + ' Q' + x + ',' + (y - 30) + ' ' + (x + 30) + ',' + (y + 8), fill:'none', stroke:BROWN, 'stroke-width':7, 'stroke-linecap':'round' }, g);
+});
+mk('circle', { cx:160, cy:152, r:148, fill:'none', stroke:'#fff', 'stroke-width':7 }, svg);
+mk('circle', { cx:160, cy:152, r:151.5, fill:'none', stroke:'rgba(0,0,0,.18)', 'stroke-width':1.5 }, svg);
+var hint = document.createElement('div'); hint.className = 'ai-hint'; hint.textContent = 'ถามฉันได้นะคะ 👋';
+var panel = document.createElement('div'); panel.className = 'ai-panel';
+panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำระบบ<small>ถาม-ตอบวิธีใช้งาน Smart Rail GECC</small></b><button type="button" data-a="hide" title="ซ่อนผู้ช่วย (เรียกกลับได้ที่แท็บขอบจอ)" aria-label="ซ่อนผู้ช่วย">🙈</button><button type="button" data-a="close" title="ปิด" aria-label="ปิด">✕</button></div>' +
+  '<div class="ai-body" id="ai-body"></div>' +
+  '<form class="ai-f" id="ai-form"><input id="ai-in" type="text" placeholder="พิมพ์คำถาม เช่น แนบหลักฐานยังไง" autocomplete="off" maxlength="200"><button type="submit">ส่ง</button></form>' +
+  '<div class="ai-foot">คำตอบอ้างอิงจากคู่มือของระบบ · <a href="gecc-guide.html">เปิดคู่มือเต็ม</a></div>';
+document.body.appendChild(ch); document.body.appendChild(hint); document.body.appendChild(panel);
+var body = panel.querySelector('#ai-body'), form = panel.querySelector('#ai-form'), inp = panel.querySelector('#ai-in');
+
+function setFace(n){ if(n) face = n; svg.setAttribute('data-e', face === 'happy' ? 'default' : face); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function add(cls, html){ var d = document.createElement('div'); d.className = 'ai-m ' + cls; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
+function chips(items){
+  var d = document.createElement('div'); d.className = 'ai-chips';
+  items.forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function(){ send(t); }; d.appendChild(b); });
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+}
+var SUG = ROLE === 'auditor' ? ['ดูภาพรวมประเทศยังไง', 'ตรวจหลักฐานของสถานี', 'สร้างรหัสเจ้าหน้าที่', 'ออกรายงาน PDF'] : ['แนบหลักฐานยังไง', 'คะแนนผ่านเกณฑ์เท่าไร', 'ส่งข้อร้องเรียน/ติดตามเรื่อง', 'ลืมรหัสผ่าน'];
+function greet(){
+  add('bot', 'สวัสดีค่ะ ฉันเป็นผู้ช่วยประจำระบบ ถามวิธีใช้งานได้เลยนะคะ เช่น ' + (ROLE === 'auditor' ? 'วิธีตรวจประเมินหรือดูรายงาน' : 'วิธีแนบหลักฐานหรือดูคะแนน'));
+  chips(SUG);
+}
+var greeted = false;
+function open(){
+  if(!greeted){ greeted = true; loadKB(); greet(); }
+  panel.classList.add('on'); ch.classList.add('open'); ch.classList.remove('pop'); setFace('happy'); hint.classList.remove('show');
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 120);
+}
+function close(){ panel.classList.remove('on'); ch.classList.remove('open'); setFace('happy'); }
+ch.addEventListener('click', function(){ panel.classList.contains('on') ? close() : open(); });
+panel.addEventListener('click', function(e){
+  var a = e.target.getAttribute && e.target.getAttribute('data-a');
+  if(a === 'close') close();
+  if(a === 'hide'){ try{ localStorage.setItem(HIDE_KEY, '1'); }catch(e2){} panel.remove(); ch.remove(); hint.remove(); showTab(); }
+});
+form.addEventListener('submit', function(e){ e.preventDefault(); var v = inp.value.trim(); if(v) send(v); });
+
+function answerHTML(e){
+  var h = esc(e.a);
+  if(e.p && e.p !== PAGE) h += '<br><a class="ai-go" href="' + esc(e.p) + '">ไปที่หน้านี้ →</a>';
+  return h;
+}
+function send(q){
+  inp.value = ''; add('me', esc(q)); setFace('surprised'); setTimeout(function(){ setFace('joy'); }, 600);
+  if(/พาชม|ทัวร์|พาดู|แนะนำหน้านี้|สอนใช้หน้านี้/.test(q)){ startTour(); return; }
+  var typing = add('bot', '…');
+  loadKB();
+  var res = ask(q);
+  function finish(html, rel){
+    typing.innerHTML = html; setFace('happy');
+    if(rel && rel.length) chips(rel.map(function(x){ return x.t; }));
+    body.scrollTop = body.scrollHeight;
+  }
+  function local(){
+    if(res.best) finish(answerHTML(res.best), res.related);
+    else finish('ขอโทษค่ะ ฉันยังไม่แน่ใจว่าคำถามนี้หมายถึงอะไร ลองพิมพ์ให้สั้นลง หรือเลือกหัวข้อด้านล่างได้เลย หรือถามเจ้าหน้าที่ผ่านปุ่มแชทมุมขวาล่างก็ได้ค่ะ<br><a class="ai-go" href="gecc-guide.html">เปิดคู่มือการใช้งาน →</a>', null); chips(SUG);
+  }
+  if(ENDPOINT){
+    var ctx = res.top.map(function(x){ return x.t + ': ' + x.a; });
+    var ctl = ('AbortController' in window) ? new AbortController() : null, to = setTimeout(function(){ if(ctl) ctl.abort(); }, 15000);
+    fetch(ENDPOINT, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ question:q, role:ROLE, page:PAGE, context:ctx }), signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(j){ clearTimeout(to); if(j && j.answer) finish(esc(j.answer).replace(/\n/g, '<br>') + (res.best && res.best.p && res.best.p !== PAGE ? '<br><a class="ai-go" href="' + esc(res.best.p) + '">ไปที่หน้านี้ →</a>' : ''), res.related); else local(); })
+      .catch(function(){ clearTimeout(to); local(); });
+  } else setTimeout(local, 350);
+}
+
+
+/* ---------- ลูกตาขยับตามเมาส์ + กะพริบตา ---------- */
+var cur = [{x:0,y:0},{x:0,y:0}], tgt = [{x:0,y:0},{x:0,y:0}], raf = 0, lastMove = 0, mouse = null;
+function aim(){
+  var r = svg.getBoundingClientRect(); if(!r.width) return;
+  var k = r.width / 312;
+  eyeEls.forEach(function(e, i){
+    var ex = r.left + (e.cx - 4) * k, ey = r.top + e.cy * k, dx, dy;
+    if(mouse){ dx = mouse.x - ex; dy = mouse.y - ey; } else { dx = -60; dy = 10; }
+    var d = Math.sqrt(dx * dx + dy * dy) || 1, f = Math.min(1, d / 160);
+    tgt[i].x = dx / d * f * 11; tgt[i].y = dy / d * f * 9;
+  });
+}
+function step(){
+  raf = 0; var moving = false;
+  eyeEls.forEach(function(e, i){
+    cur[i].x += (tgt[i].x - cur[i].x) * .22; cur[i].y += (tgt[i].y - cur[i].y) * .22;
+    if(Math.abs(tgt[i].x - cur[i].x) > .05 || Math.abs(tgt[i].y - cur[i].y) > .05) moving = true;
+    e.ir.setAttribute('transform', 'translate(' + cur[i].x.toFixed(2) + ',' + cur[i].y.toFixed(2) + ')');
+  });
+  if(moving) raf = requestAnimationFrame(step);
+}
+function onMove(x, y){ mouse = { x:x, y:y }; lastMove = Date.now(); aim(); if(!raf) raf = requestAnimationFrame(step); }
+document.addEventListener('mousemove', function(e){ onMove(e.clientX, e.clientY); }, { passive:true });
+document.addEventListener('touchmove', function(e){ var t = e.touches && e.touches[0]; if(t) onMove(t.clientX, t.clientY); }, { passive:true });
+setInterval(function(){ aim(); if(!raf) raf = requestAnimationFrame(step); }, 120);
+(function blink(){ setTimeout(function(){ svg.classList.add('blink'); setTimeout(function(){ svg.classList.remove('blink'); blink(); }, 130); }, 2200 + Math.random() * 3000); })();
+aim(); step();
+
+
+/* ---------- ทัวร์พาชมหน้า: พิธีกรชี้ทีละจุดบนหน้าจริง (ไม่ใช้เสียง) ---------- */
+var tourData = null, tourOn = false;
+function tourKey(){ return ROLE + ':' + PAGE.replace(/\.html$/, ''); }
+function loadTours(cb){
+  if(tourData) return cb(tourData);
+  try{ fetch('ai-tours.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ tourData = j || {}; cb(tourData); }).catch(function(){ tourData = {}; cb(tourData); }); }catch(e){ tourData = {}; cb(tourData); }
+}
+function vis(e){ if(!e || e.closest('.ai-panel,.ai-char,.ai-tour')) return false; var r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none'; }
+function byText(t, scope){
+  var all = [].slice.call((scope || document.body).querySelectorAll('*')), out = [];
+  all.forEach(function(e){
+    if(e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || (e.textContent || '').indexOf(t) < 0) return;
+    for(var i = 0; i < e.children.length; i++){ if((e.children[i].textContent || '').indexOf(t) > -1) return; }
+    out.push(e);
+  });
+  return out;
+}
+function resolve(sel){
+  if(!sel) return null;
+  try{
+    var parts = sel.split(' >> '), c;
+    if(parts[0].indexOf('text=') === 0) c = byText(parts[0].slice(5));
+    else c = [].slice.call(document.querySelectorAll(parts[0]));
+    for(var i = 1; i < parts.length; i++){
+      var p = parts[i];
+      if(p.indexOf('nth=') === 0){ var n = +p.slice(4); c = c[n] ? [c[n]] : []; }
+      else if(p.indexOf('text=') === 0){ var t = p.slice(5); c = c.filter(function(e){ return (e.textContent || '').indexOf(t) > -1; }); }
+    }
+    for(var j = 0; j < c.length; j++){ if(vis(c[j])) return c[j]; }
+  }catch(e){}
+  return null;
+}
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.ai-tour-sp{position:fixed;z-index:9500;border:3px solid #FFB020;border-radius:10px;box-shadow:0 0 0 9999px rgba(8,10,28,.62);pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s,opacity .2s;}' +
+  '.ai-tour-dim{position:fixed;inset:0;z-index:9490;background:rgba(8,10,28,.62);}' +
+  '.ai-tour-card{position:fixed;z-index:9600;width:372px;max-width:calc(100vw - 24px);background:var(--surface,#fff);color:var(--text-strong,#1b1530);border:2px solid #FFB020;border-radius:18px;box-shadow:0 16px 44px rgba(8,10,28,.45);padding:14px 16px 12px;display:flex;gap:12px;font-family:var(--font-th,"Noto Sans Thai",sans-serif);animation:aiTin .3s ease-out;}' +
+  '@keyframes aiTin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
+  '.ai-tour-av{flex:none;width:70px;height:70px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #FFB020;background:#fff7e2 url(mascot-a-body.webp) 50% 4%/118% auto no-repeat;animation:aiTbob 2.2s ease-in-out infinite;}' +
+  '@keyframes aiTbob{50%{transform:translateY(-4px)}}' +
+  '.ai-tour-tx{min-width:0;flex:1;} .ai-tour-n{font-size:12px;font-weight:700;color:#2563EB;} .ai-tour-t{font-size:16px;font-weight:800;margin:2px 0 4px;} .ai-tour-d{font-size:14px;line-height:1.65;}' +
+  '.ai-tour-b{display:flex;gap:8px;margin-top:10px;} .ai-tour-b button{flex:1;min-height:42px;border-radius:999px;border:1.5px solid #2563EB;background:transparent;color:#2563EB;font:700 14px var(--font-th,"Noto Sans Thai",sans-serif);cursor:pointer;} .ai-tour-b .nx{background:#2563EB;color:#fff;} .ai-tour-b .x{flex:none;width:42px;border-color:#9aa0c0;color:#6a6f8f;} .ai-tour-b button:disabled{opacity:.4;cursor:default;}' +
+  '@media (max-width:700px){.ai-tour-card{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;}}' +
+  '@media print{.ai-tour-sp,.ai-tour-card,.ai-tour-dim{display:none!important;}} @media (prefers-reduced-motion:reduce){.ai-tour-av{animation:none}}';
+  document.head.appendChild(st);
+})();
+function startTour(){
+  if(tourOn) return;
+  loadTours(function(all){
+    var T = all[tourKey()]; if(!T || !T.steps || !T.steps.length){ add('bot', 'หน้านี้ยังไม่มีทัวร์พาชมค่ะ ลองถามฉันเป็นข้อความได้เลยนะคะ'); return; }
+    tourOn = true; close(); ch.style.visibility = 'hidden'; hint.classList.remove('show'); hint.style.visibility = 'hidden';
+    var steps = T.steps, i = 0, sp = document.createElement('div'), dim = document.createElement('div'), card = document.createElement('div'), target = null, raf2 = 0;
+    sp.className = 'ai-tour-sp ai-tour'; dim.className = 'ai-tour-dim ai-tour'; card.className = 'ai-tour-card ai-tour'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'พิธีกรพาชมหน้านี้');
+    document.body.appendChild(dim); document.body.appendChild(sp); document.body.appendChild(card);
+    function end(){ tourOn = false; cancelAnimationFrame(raf2); [sp, dim, card].forEach(function(e){ e.remove(); }); window.removeEventListener('keydown', key); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); ch.style.visibility = ''; hint.style.visibility = ''; }
+    function key(e){ if(e.key === 'Escape') end(); else if(e.key === 'ArrowRight' || e.key === 'Enter') go(1); else if(e.key === 'ArrowLeft') go(-1); }
+    function place(){
+      cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(function(){
+        var narrow = innerWidth <= 700, ch2 = card.offsetHeight, w = card.offsetWidth;
+        if(target && document.body.contains(target)){
+          var r = target.getBoundingClientRect(), pad = 6;
+          sp.style.display = 'block'; dim.style.display = 'none';
+          sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px'; sp.style.width = (r.width + pad * 2) + 'px'; sp.style.height = (r.height + pad * 2) + 'px';
+          if(!narrow){
+            var left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)), top;
+            if(r.bottom + ch2 + 18 < innerHeight) top = r.bottom + 14; else if(r.top - ch2 - 18 > 0) top = r.top - ch2 - 14; else top = Math.max(12, innerHeight - ch2 - 12);
+            if(top < r.bottom && top + ch2 > r.top && r.top < innerHeight && r.bottom > 0){ left = (r.left > innerWidth / 2) ? Math.max(12, r.left - w - 16) : Math.min(innerWidth - w - 12, r.right + 16); }
+            card.style.left = left + 'px'; card.style.top = top + 'px';
+          }
+        } else {
+          sp.style.display = 'none'; dim.style.display = 'block';
+          if(!narrow){ card.style.left = Math.max(12, (innerWidth - w) / 2) + 'px'; card.style.top = Math.max(12, (innerHeight - ch2) / 2) + 'px'; }
+        }
+      });
+    }
+    function show(){
+      var s = steps[i]; target = resolve(s.sel);
+      card.innerHTML = '<div class="ai-tour-av" aria-hidden="true"></div><div class="ai-tour-tx"><div class="ai-tour-n">ขั้นที่ ' + (i + 1) + ' จาก ' + steps.length + '</div><div class="ai-tour-t">' + esc(s.label) + '</div><div class="ai-tour-d">' + esc(s.desc) + '</div>' +
+        '<div class="ai-tour-b"><button class="x" type="button" aria-label="จบทัวร์" data-t="x">✕</button><button type="button" data-t="p"' + (i ? '' : ' disabled') + '>ก่อนหน้า</button><button class="nx" type="button" data-t="n">' + (i === steps.length - 1 ? 'เสร็จแล้วค่ะ' : 'ถัดไป') + '</button></div></div>';
+      if(target){
+        var r0 = target.getBoundingClientRect(), want = innerWidth <= 700 ? innerHeight * 0.22 : innerHeight * 0.3;
+        if(r0.top < 70 || r0.bottom > innerHeight - 20 || r0.height > innerHeight * 0.8) window.scrollBy({ top: r0.top - want, behavior: 'auto' });
+      }
+      place(); setTimeout(place, 120);
+      var nx = card.querySelector('.nx'); if(nx) nx.focus({ preventScroll:true });
+    }
+    function go(d){ var n = i + d; if(n < 0) return; if(n >= steps.length){ end(); return; } i = n; show(); }
+    card.addEventListener('click', function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-t'); if(t === 'x') end(); else if(t === 'p') go(-1); else if(t === 'n') go(1); });
+    window.addEventListener('keydown', key); window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+    show();
+  });
+}
+var tourBtn = document.createElement('div'); tourBtn.className = 'ai-chips'; tourBtn.style.cssText = 'padding:8px 10px 0;background:var(--surface,#fff);display:none;';
+tourBtn.innerHTML = '<button type="button">🎬 พาชมหน้านี้</button>';
+tourBtn.firstChild.onclick = function(){ startTour(); };
+form.parentNode.insertBefore(tourBtn, form);
+loadTours(function(all){ if(all[tourKey()]) tourBtn.style.display = 'flex'; });
+
+/* ---------- หลบหน้าต่างแชท: ไม่ให้ผู้ช่วยขวาง ---------- */
+function chatBox(){
+  var minL = 1e9, minT = 1e9, any = false;
+  var els = [document.getElementById('gc-list')].concat([].slice.call(document.querySelectorAll('.gc-win')));
+  els.forEach(function(e){
+    if(!e) return; var cs = getComputedStyle(e); if(cs.display === 'none' || cs.visibility === 'hidden') return;
+    var r = e.getBoundingClientRect(); if(r.width < 40 || r.height < 40 || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) return;
+    any = true; if(r.left < minL) minL = r.left; if(r.top < minT) minT = r.top;
+  });
+  return any ? { l:minL, t:minT } : null;
+}
+var lastAv = '';
+function avoid(){
+  var c = chatBox(), isOpen = panel.classList.contains('on'), narrow = innerWidth <= 700, key = (c ? c.l + ',' + c.t : '-') + isOpen + narrow;
+  if(key === lastAv) return; lastAv = key;
+  if(!c || narrow){ ch.style.bottom = ''; ch.style.right = ''; panel.style.right = ''; return; }
+  if(!isOpen){ ch.style.right = ''; ch.style.bottom = Math.max(104, innerHeight - c.t + 10) + 'px'; }
+  else { var R = Math.max(0, innerWidth - c.l + 10); ch.style.bottom = ''; ch.style.right = R + 'px'; panel.style.right = (R + 126) + 'px'; }
+}
+setInterval(avoid, 250);
+
+/* ---------- ท่าทางตอนไม่ได้ใช้งาน: โผล่ๆ หลบๆ ที่ขอบจอ ---------- */
+var timers = [];
+function idleLoop(){
+  if(panel.classList.contains('on')) return;
+  ch.classList.add('pop'); setFace('wink');
+  setTimeout(function(){ if(!panel.classList.contains('on')){ setFace('happy'); } }, 700);
+  setTimeout(function(){ ch.classList.remove('pop'); }, 1900);
+}
+setInterval(idleLoop, 11000);
+setTimeout(function(){
+  var seen = false; try{ seen = sessionStorage.getItem(HINT_KEY) === '1'; sessionStorage.setItem(HINT_KEY, '1'); }catch(e){}
+  if(!seen && !panel.classList.contains('on')){ hint.classList.add('show'); ch.classList.add('pop'); setTimeout(function(){ hint.classList.remove('show'); ch.classList.remove('pop'); }, 4500); }
+}, 2500);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && panel.classList.contains('on')) close(); });
+window.geccAI = { open:open, close:close, ask:ask, tour:startTour };
+})();
+</script>
+<!--GECC_AI_END-->
+
+</body>
+</html>
