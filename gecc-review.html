@@ -942,7 +942,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
         '<div class="rv-bar" role="img" aria-label="รับรอง ' + ap + ' รอตรวจ ' + wt + ' ส่งกลับ ' + rt + ' ยังไม่ส่ง ' + miss.length + '"><i class="a" style="width:' + ap / n * 100 + '%"></i><i class="b" style="width:' + wt / n * 100 + '%"></i><i class="c" style="width:' + rt / n * 100 + '%"></i></div>' +
         '<div class="rv-legend"><span><i style="background:#10B981"></i>รับรองแล้ว ' + ap + '</span><span><i style="background:#3B82F6"></i>รอตรวจ ' + wt + '</span><span><i style="background:#EF4444"></i>ส่งกลับแก้ ' + rt + '</span><span><i style="background:var(--divider);border:1px solid var(--border)"></i>ยังไม่ส่ง ' + miss.length + '</span></div>' +
         '<div class="rv-row" style="margin-top:12px"><button class="rv-btn g" data-a="miss" type="button">ดูสถานีที่ยังไม่ส่ง (' + miss.length + ')</button>' +
-        '<button class="rv-btn g rv-w" data-a="due" type="button">เลื่อนกำหนดส่ง</button><button class="rv-btn g rv-w" data-a="close" type="button">' + (r.closed ? 'เปิดรอบอีกครั้ง' : 'ปิดรอบ') + '</button><button class="rv-btn g rv-w" data-a="del" type="button">ลบรอบ</button></div><div class="rv-missing" hidden></div></div>';
+        '<button class="rv-btn g rv-w" data-a="due" type="button">เลื่อนกำหนดส่ง</button><button class="rv-btn g rv-w" data-a="close" type="button">' + (r.closed ? 'เปิดรอบอีกครั้ง' : 'ปิดรอบ') + '</button><button class="rv-btn g rv-w" data-a="xls" type="button">⬇ ส่งออก Excel</button><button class="rv-btn g rv-w" data-a="del" type="button">ลบรอบ</button></div><div class="rv-missing" hidden></div></div>';
     });
     $('p-rounds').innerHTML = h;
     $('rd-add').onclick = async function(){
@@ -965,6 +965,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
               box.innerHTML = list.length ? '<div class="rv-scroll" style="max-height:260px;margin-top:10px"><table class="rv-tbl"><tbody>' + list.map(function(x){ return '<tr><td class="n">' + x[0] + '</td><td>' + esc(F.stName(x[0])) + '</td><td>' + esc(lineText(x)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="rv-sub" style="margin-top:10px">ทุกสถานีส่งแล้ว 🎉</p>';
               return;
             }
+            if(a === 'xls'){ exportRoundXlsx(r); return; }
             if(a === 'due'){ var v = prompt('กำหนดส่งใหม่ (ปปปป-ดด-วว เช่น ' + addDays(14) + ')', r.due); if(!v) return; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ alert('รูปแบบวันที่ไม่ถูกต้อง'); return; } await F.saveRound({ id:r.id, title:r.title, due:v, note:r.note, closed:r.closed }); toast('เลื่อนกำหนดแล้ว'); }
             if(a === 'close'){ await F.saveRound({ id:r.id, title:r.title, due:r.due, note:r.note, closed:!r.closed }); toast(r.closed ? 'เปิดรอบแล้ว' : 'ปิดรอบแล้ว'); }
             if(a === 'del'){ if(!confirm('ลบรอบ "' + r.title + '" และการส่งผลทั้งหมดในรอบนี้?\n(งานแก้ไขที่สร้างไว้ยังอยู่)')) return; await F.deleteRound(r.id); toast('ลบรอบแล้ว'); }
@@ -1166,6 +1167,21 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     $('rp-r').onchange = async function(){ RP.rid = this.value; await refresh(); await drawReport(); };
     $('rp-p').onclick = function(){ window.print(); };
     $('rp-x').onclick = function(){ exportXlsx(rows, scopeName, rd); };
+  }
+  function exportRoundXlsx(r){
+    var by = {}; SUBS.filter(function(s){ return s.roundId === r.id; }).forEach(function(s){ by[s.code] = s; });
+    var sts = F.stations(), cnt = { approved:0, submitted:0, returned:0, todo:0 };
+    var dt = function(v){ return v ? String(v).slice(0, 16).replace('T', ' ') : ''; };
+    var s1 = [['รหัสสถานี', 'สถานี', 'สาย', 'สถานะ', 'คะแนน (เต็ม 300)', 'ระดับ', 'ผ่านมาตรฐาน', 'ส่งเมื่อ', 'ผู้ส่ง', 'ตรวจเมื่อ', 'ผู้ตรวจ', 'หมายเหตุผู้ตรวจ', 'ส่งซ้ำ (ครั้ง)']];
+    sts.forEach(function(x){
+      var s = by[x[0]], t = F.stateOf(r, s); cnt[t.key] = (cnt[t.key] || 0) + 1;
+      s1.push([x[0], F.stName(x[0]), lineText(x), t.text, s && s.score != null ? s.score : '', s && s.level >= 0 ? F.LEVELS[s.level] : '', s ? (s.passed ? 'ผ่าน' : 'ไม่ผ่าน') : '', s ? dt(s.submittedAt) : '', s ? s.submittedBy : '', s ? dt(s.reviewedAt) : '', s ? s.reviewedBy : '', s ? s.note : '', s ? s.resubmits : '']);
+    });
+    var s0 = [['รอบประเมิน', r.title], ['กำหนดส่ง', F.thDate(r.due)], ['หมายเหตุ', r.note || ''], ['สถานะรอบ', r.closed ? 'ปิดรอบแล้ว' : 'เปิดอยู่'], ['ขอบเขต (สถานี)', sts.length], ['รับรองแล้ว', cnt.approved || 0], ['ส่งแล้ว รอตรวจ', cnt.submitted || 0], ['ส่งกลับแก้', cnt.returned || 0], ['ยังไม่ส่ง', cnt.todo || 0]];
+    var blob = F.xlsx([{ name:'สรุปรอบ', rows:s0, widths:[22, 36] }, { name:'รายสถานี', rows:s1, widths:[11, 30, 26, 22, 16, 14, 14, 18, 22, 18, 22, 36, 12] }]);
+    var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+    F.download(blob, 'gecc-round-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.xlsx');
+    toast('ส่งออก Excel แล้ว (' + sts.length + ' สถานี)');
   }
   function exportXlsx(rows, scopeName, rd){
     var s1 = [['อันดับ', 'รหัสสถานี', 'สถานี', 'สาย', 'ชั้นสถานี', 'คะแนนรวม (เต็ม 300)', 'ระดับ', 'ผ่านมาตรฐาน', 'เกณฑ์ที่ 1 (ข้อที่ผ่านจาก 15)', 'สถานะการส่ง' + (rd ? ' — ' + rd.title : ''), 'คะแนนส่งครั้งแรกในรอบ', 'คะแนนส่งล่าสุด', 'เปลี่ยนแปลง', 'งานแก้ไขค้าง']];
