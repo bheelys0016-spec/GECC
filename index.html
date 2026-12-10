@@ -520,6 +520,10 @@
   @keyframes go-load{ to{ width:100%; } }
   @keyframes go-drive{ 0%{ left:-60px; opacity:1; } 100%{ left:105%; opacity:1; } }
   @media (prefers-reduced-motion:reduce){ .go-ov *{ animation-duration:.01s !important; animation-delay:0s !important; } }
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html:not([data-theme="dark"]) .demo-box-title{ color:#60647C; }
+  html:not([data-theme="dark"]) .demo-box{ --text-dim:#55597A; }
+  html[data-theme="dark"] .demo-box{ background:rgba(255,176,32,.10); }
 </style>
 <!--GECC_BACKEND_START-->
 <script>window.__geccNoGuard = true;</script>

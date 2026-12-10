@@ -247,6 +247,10 @@
   .ac-box h3{ margin:0 0 8px; font-size:16px; } .ac-box .row{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
   .ac-cred{ font-family:var(--font-mono); background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:8px 0; font-size:13px; word-break:break-all; }
   @media (max-width:760px){ .ac-kpis{ grid-template-columns:1fr 1fr; } .ac-grid{ grid-template-columns:1fr; } }
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html:not([data-theme="dark"]) .status-pill.active-status{ color:#0A7753; }
+  html:not([data-theme="dark"]) .status-pill.suspended{ color:#CB1111; }
+  html[data-theme="dark"] .status-pill.suspended{ color:#F15B5B; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>

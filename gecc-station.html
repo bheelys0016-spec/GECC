@@ -67,6 +67,8 @@
   .dir-item{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--divider); cursor:pointer; }
   .dir-item:hover{ background:#F3EEDD; }
   .dir-item.active{ background:#EFE6CB; }
+  html[data-theme="dark"] .dir-item:hover{ background:rgba(255,176,32,.10); }
+  html[data-theme="dark"] .dir-item.active{ background:rgba(255,176,32,.22); }
   .dir-item .name{ font-size:13.5px; font-weight:500; }
   .dir-item .line{ font-size:12px; color:var(--text-faint); font-family:var(--font-mono); }
   .dir-item .line2{ font-size:12px; color:var(--text-dim); margin-top:1px; }
@@ -286,6 +288,15 @@
     box-shadow: 0 14px 30px -10px rgba(17,19,39,0.6);
   }
 
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html:not([data-theme="dark"]) .dir-item .cls{ color:#A14A08; }
+  html:not([data-theme="dark"]) .dir-item .line2{ color:#5E627A; }
+  html:not([data-theme="dark"]) .status-pill.good{ color:#0A7753; }
+  html:not([data-theme="dark"]) .pub-warn{ color:#D91313; }
+  html:not([data-theme="dark"]) .realtime-tag{ color:#0B815A; }
+  html[data-theme="dark"] .dir-item .cls{ color:#F49B00; }
+  html[data-theme="dark"] .dir-item .line{ color:#ABADC2; }
+  html[data-theme="dark"] .pub-warn{ color:#F15757; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>

@@ -323,6 +323,9 @@
   .iv-lb{ position:fixed; inset:0; background:rgba(10,12,24,.85); z-index:900; display:none; align-items:center; justify-content:center; }
   .iv-lb.open{ display:flex; } .iv-lb img{ max-width:92vw; max-height:90vh; border-radius:10px; }
   .iv-msg{ font-size:13px; color:var(--text-dim); padding:30px 0; text-align:center; }
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html:not([data-theme="dark"]) .section-title .tag{ color:#065F46; }
+  html:not([data-theme="dark"]) .section-title .tag.concept{ color:#92400E; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>

@@ -250,6 +250,10 @@
   @media (max-width:760px){ .gd-hero{ flex-direction:column; text-align:center; } .gd-hero-b{ display:none; } .gd-row{ grid-template-columns:1fr; } .gd-narr img{ width:120px; } .gd-sec{ padding:16px 14px; } }
   @media print{ .topbar,.quick-nav,.gd-tabs,.gd-print,.gd-foot,.gc-root,#gc-launcher{ display:none !important; } .gd-sec{ break-inside:avoid; } .gd-hl{ animation:none; } }
 
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html:not([data-theme="dark"]) .gd-tips b{ color:#9E5F00; }
+  html[data-theme="dark"] .gd-tips b{ color:#DB8400; }
+  html[data-theme="dark"] .gd-open{ color:#5484EF; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>

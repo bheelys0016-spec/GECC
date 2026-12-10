@@ -253,6 +253,8 @@
   .dir-item{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--divider); cursor:pointer; }
   .dir-item:hover{ background:#F3EEDD; }
   .dir-item.active{ background:#EFE6CB; }
+  html[data-theme="dark"] .dir-item:hover{ background:rgba(255,176,32,.10); }
+  html[data-theme="dark"] .dir-item.active{ background:rgba(255,176,32,.22); }
   .dir-item .name{ font-size:13.5px; font-weight:500; }
   .dir-item .line{ font-size:12px; color:var(--text-faint); font-family:var(--font-mono); }
   .dir-item .line2{ font-size:12px; color:var(--text-dim); margin-top:1px; }
@@ -301,6 +303,7 @@
   .cs-act button.pri{ background:var(--amber); border-color:var(--amber); color:#1b1b2f; }
   .hq-box{ padding:14px 16px; border-bottom:1px solid var(--divider); background:rgba(255,176,32,.10); cursor:pointer; }
   .hq-box.active{ background:#EFE6CB; }
+  html[data-theme="dark"] .hq-box.active{ background:rgba(255,176,32,.22); }
   .hq-box .hq-t{ font-size:13.5px; font-weight:700; } .hq-box .hq-s{ font-size:12px; color:var(--text-dim); margin-top:2px; }
   .plan-n{ font-family:var(--font-mono); font-size:12px; color:#fff; background:var(--amber-dim); border-radius:10px; padding:1px 8px; flex:none; }
   .pl-tabs{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 16px; }
@@ -382,6 +385,8 @@
     .profile{ border:none !important; box-shadow:none !important; padding:0 !important; }
     .g-scroll{ overflow:visible; } .gantt{ min-width:0; } @page{ size:A4 landscape; margin:10mm; }
   }
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html:not([data-theme="dark"]) .hq-box .hq-s{ color:#5E627A; }
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>

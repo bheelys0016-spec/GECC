@@ -281,6 +281,8 @@
   .cl-chip button{ background:rgba(255,255,255,.25); border:none; color:inherit; width:18px; height:18px; border-radius:50%; font-size:12px; cursor:pointer; }
   .cl-foot{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:20px; }
   @media (max-width:820px){ .cl-cell{ min-height:84px; } .cl-ev{ font-size:12px; padding:2px 4px; } .cl-row2{ grid-template-columns:1fr; } }
+  /* ปรับคอนทราสต์ตามเกณฑ์ WCAG AA (เพิ่มภายหลัง ไม่กระทบสีอื่น) */
+  html[data-theme="dark"] .cl-dow div:first-child{ color:#E95273; }
 </style>
 <!--GECC_PICKER_START-->
 <script>
