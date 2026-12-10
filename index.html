@@ -1069,7 +1069,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
           <input type="checkbox" id="remember">
           <label for="remember">จดจำการเข้าสู่ระบบ</label>
         </span>
-        <a href="#" style="display:inline-block;padding:12px 4px;margin:-12px -4px;font-size:15px">ลืมรหัสผ่าน?</a>
+        <a href="#" id="forgot-link" style="display:inline-block;padding:12px 4px;margin:-12px -4px;font-size:15px">ลืมรหัสผ่าน?</a>
       </div>
 
       <div class="form-error" id="form-error">รหัสหรือรหัสผ่านไม่ตรงกับในระบบ ลองตรวจอีกครั้ง หรือกด “ลืมรหัสผ่าน?” เพื่อติดต่อเจ้าหน้าที่</div>
@@ -1393,5 +1393,67 @@ function geccGo(url){
 })();
 </script>
 <script>try{sessionStorage.removeItem('gecc-appt-greeted');}catch(e){}</script>
+
+<style id="forgot-css">
+#forgot-dlg{border:1px solid var(--border,#D7D9EA);border-radius:16px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--surface,#fff);color:var(--text-strong,#111327);font-family:inherit}
+#forgot-dlg::backdrop{background:rgba(10,12,28,.55)}
+#forgot-dlg .fg-in{padding:22px 22px 18px}
+#forgot-dlg h2{font-size:19px;margin:0 0 6px}
+#forgot-dlg p{font-size:15px;line-height:1.6;margin:6px 0;color:var(--text-dim,#55597A)}
+#forgot-dlg ol{margin:8px 0 10px;padding-left:22px;font-size:15px;line-height:1.7}
+#forgot-dlg textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--border,#D7D9EA);border-radius:10px;background:var(--surface,#fff);color:var(--text-strong,#111327);min-height:96px;resize:vertical}
+#forgot-dlg .fg-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#forgot-dlg .fg-btns button{flex:1 1 140px;min-height:44px;font:inherit;font-weight:600;border-radius:22px;cursor:pointer;border:1px solid var(--input-border,#D7D9EA);background:transparent;color:var(--text-strong,#111327)}
+#forgot-dlg .fg-btns button.fg-pri{background:var(--amber,#FFB020);border-color:var(--amber,#FFB020);color:#111327}
+#forgot-dlg .fg-ok{min-height:22px;font-size:14px;color:#047857;margin-top:6px}
+html[data-theme="dark"] #forgot-dlg .fg-ok{color:#34D399}
+</style>
+
+<dialog id="forgot-dlg" aria-labelledby="fg-t">
+  <div class="fg-in">
+    <h2 id="fg-t">ลืมรหัสผ่าน</h2>
+    <p>เพื่อความปลอดภัย ระบบไม่ส่งรหัสผ่านทางอีเมล ต้องให้เจ้าหน้าที่ตั้งรหัสผ่านใหม่ให้</p>
+    <ol>
+      <li><b>นายสถานี</b> ติดต่อเจ้าหน้าที่ประจำสายของคุณ<br><b>เจ้าหน้าที่</b> ติดต่อผู้ดูแลระบบ</li>
+      <li>ส่งข้อความด้านล่างให้เขา (กดคัดลอกได้)</li>
+      <li>เจ้าหน้าที่ตั้งรหัสใหม่ที่หน้า “ผู้ใช้งาน” แล้วแจ้งรหัสให้คุณ</li>
+      <li>เข้าสู่ระบบด้วยรหัสใหม่ แล้วเปลี่ยนเป็นรหัสที่จำง่ายได้เองจากป้าย ☁ มุมจอ</li>
+    </ol>
+    <label for="fg-msg" style="font-size:14px;font-weight:600">ข้อความที่จะส่ง</label>
+    <textarea id="fg-msg" readonly></textarea>
+    <div class="fg-ok" id="fg-ok" role="status" aria-live="polite"></div>
+    <div class="fg-btns">
+      <button type="button" class="fg-pri" id="fg-copy">คัดลอกข้อความ</button>
+      <button type="button" id="fg-close">ปิด</button>
+    </div>
+  </div>
+</dialog>
+<script>
+(function(){
+  var dlg=document.getElementById('forgot-dlg'), link=document.getElementById('forgot-link');
+  if(!dlg||!link) return;
+  function msg(){
+    var u=(document.getElementById('input-primary')||{}).value||'';
+    u=u.trim();
+    return 'ขอรีเซ็ตรหัสผ่านระบบ Smart Rail GECC\nรหัสผู้ใช้: '+(u||'(พิมพ์รหัสของคุณ)')+'\nชื่อ-สถานี/หน่วยงาน: (กรุณากรอก)\nเบอร์ติดต่อกลับ: (กรุณากรอก)';
+  }
+  link.addEventListener('click',function(e){
+    e.preventDefault();
+    document.getElementById('fg-msg').value=msg();
+    document.getElementById('fg-ok').textContent='';
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+  });
+  document.getElementById('fg-close').onclick=function(){ dlg.close?dlg.close():dlg.removeAttribute('open'); };
+  dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
+  document.getElementById('fg-copy').onclick=function(){
+    var ta=document.getElementById('fg-msg'), ok=document.getElementById('fg-ok');
+    function done(){ ok.textContent='คัดลอกแล้ว'; }
+    ta.removeAttribute('readonly');
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done,function(){ ta.select(); try{document.execCommand('copy');done();}catch(x){ok.textContent='คัดลอกไม่ได้ ให้กดค้างที่ข้อความแล้วเลือกคัดลอก';} }); }
+    else{ ta.select(); try{document.execCommand('copy');done();}catch(x){ok.textContent='คัดลอกไม่ได้ ให้กดค้างที่ข้อความแล้วเลือกคัดลอก';} }
+    ta.setAttribute('readonly','');
+  };
+})();
+</script>
 </body>
 </html>
