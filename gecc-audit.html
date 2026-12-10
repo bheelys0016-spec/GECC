@@ -3181,8 +3181,8 @@ function contactsSummary(){
 function contactsNote(){
   if(side !== 'staff') return '';
   var g = officerGroups(); if(!g) return '';
-  var p = []; if(g.all.length) p.push('<b>ทุกสาย:</b> ' + g.all.map(esc).join(', '));
-  g.order.forEach(function(k){ p.push('<b>' + esc(k) + ':</b> ' + g.by[k].map(esc).join(', ')); });
+  var p = []; if(g.all.length) p.push('<b>ทุกสาย:</b> ' + g.all.map(escH).join(', '));
+  g.order.forEach(function(k){ p.push('<b>' + escH(k) + ':</b> ' + g.by[k].map(escH).join(', ')); });
   return p.length ? '<div class="gc-note">ข้อความของคุณถึงเจ้าหน้าที่ที่ดูแลสถานีนี้ — ' + p.join(' · ') + '</div>' : '';
 }
 function loadContacts(){
