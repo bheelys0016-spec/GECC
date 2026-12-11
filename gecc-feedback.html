@@ -1428,7 +1428,7 @@ function renderTickets(){
     const r = stRow(t.code);
     const st = staff
       ? '<span class="tk-st status-select ' + statusClass(t.status) + '">' + statusLabel(t.status) + '</span>'
-      : '<select class="status-select ' + statusClass(t.status) + '" onchange="updateStatus(\'' + tkEsc(t.id) + '\', this)">' +
+      : '<select class="status-select ' + statusClass(t.status) + '" aria-label="สถานะของเรื่อง ' + tkEsc(t.no) + '" onchange="updateStatus(\'' + tkEsc(t.id) + '\', this)">' +
         ['new','progress','done'].map(v => '<option value="' + v + '"' + (t.status === v ? ' selected' : '') + '>' + statusLabel(v) + '</option>').join('') + '</select>' + (typeof cmpBtn === 'function' ? cmpBtn(t) : '');
     return '<tr><td class="tick-id">' + tkEsc(t.no) + '</td><td>' + tkEsc(r ? stName(r) : t.code) + '</td><td>' + tkEsc(t.type) + '</td><td>' + tkEsc(t.desc) +
       '</td><td>' + thumbsHtml(t) + '</td><td class="tick-id">' + fmtTime(t.ts) + '</td><td>' + st + '</td></tr>';

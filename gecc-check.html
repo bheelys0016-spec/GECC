@@ -40,7 +40,7 @@
 <script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
   <h1>ตรวจสอบการเชื่อมต่อฐานข้อมูลกลาง</h1>
   <p class="sub">หน้านี้ทดสอบทีละขั้นว่าทำไมข้อมูลไม่ซิงค์ข้ามเครื่อง และบอกวิธีแก้เป็นภาษาไทย · <a href="index.html">กลับหน้าเข้าสู่ระบบ</a></p>
 
@@ -60,7 +60,7 @@
 
   <div class="card">
     <h2>ผลการตรวจ (คัดลอกส่งให้ผู้ช่วยได้)</h2>
-    <textarea id="report" readonly></textarea>
+    <textarea id="report" readonly aria-label="รายงานผลการตรวจ"></textarea>
     <div style="margin-top:8px"><button class="light" onclick="copyReport()">คัดลอกผลตรวจ</button> <span id="copied" style="font-size:12px;color:var(--good)"></span></div>
   </div>
 </div>
