@@ -1748,7 +1748,7 @@ async function exportExcel(){
   var rows = [['ลำดับ', 'รหัสผู้ใช้', 'ชื่อที่แสดง', 'บทบาท', 'รหัสสถานี', 'ชื่อสถานี', 'ชื่อย่อ (ไทย / อังกฤษ)', 'สายการเดินรถ', 'รหัสผ่านปัจจุบัน', 'สถานะรหัสผ่าน', 'เปลี่ยนรหัสล่าสุด']];
   sorted.forEach(function(a, i){
     var r = stRow(a.station_code), p = pws[a.id];
-    rows.push([i + 1, a.username, a.display_name || '', a.role === 'officer' ? 'เจ้าหน้าที่' : 'นายสถานี', a.station_code || '', r ? stFull(r) : '', r ? r[2] + ' / ' + r[3] : '',
+    rows.push([i + 1, a.username, a.display_name || '', a.role === 'officer' ? (a.readonly ? 'ผู้บริหาร (ดูอย่างเดียว)' : 'เจ้าหน้าที่') : 'นายสถานี', a.station_code || '', r ? stFull(r) : '', r ? r[2] + ' / ' + r[3] : '',
       r && r[4] ? r[4].map(function(k){ return LINE_NAMES[k]; }).join(', ') : '',
       p ? p.password : '', p ? (p.updated_by === 'self' ? 'ผู้ใช้เปลี่ยนเอง' : 'เจ้าหน้าที่ตั้งให้') : 'ไม่ทราบ (ตั้งก่อนเปิดใช้ทะเบียนรหัสผ่าน — กดรีเซ็ตเพื่อกำหนดใหม่)', p ? thDate(p.updated_at) : '']);
   });
@@ -1756,7 +1756,7 @@ async function exportExcel(){
   var rows2 = [['ลำดับ', 'รหัสสถานี', 'ชื่อสถานี', 'ชื่อย่อ (ไทย / อังกฤษ)', 'สายการเดินรถ']];
   ST_LIST.filter(function(r){ return !have[r[0]]; }).forEach(function(r, i){ rows2.push([i + 1, r[0], stFull(r), r[2] + ' / ' + r[3], (r[4] || []).map(function(k){ return LINE_NAMES[k]; }).join(', ')]); });
   var blob = buildXlsx([
-    { name:'บัญชีผู้ใช้', rows:rows, widths:[8, 14, 34, 13, 12, 30, 20, 30, 20, 30, 22] },
+    { name:'บัญชีผู้ใช้', rows:rows, widths:[8, 14, 34, 24, 12, 30, 20, 30, 20, 30, 22] },
     { name:'สถานีที่ยังไม่มีบัญชี', rows:rows2, widths:[8, 12, 30, 22, 30] }
   ]);
   var d = new Date(), pad = function(n){ return (n < 10 ? '0' : '') + n; };
