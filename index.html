@@ -307,7 +307,8 @@
   .row-between a{ color:var(--amber-dim); text-decoration:none; }
   .row-between a:hover{ text-decoration:underline; }
   .checkline{ display:flex; align-items:center; gap:7px; }
-  .checkline input{ accent-color:var(--amber-dim); }
+  .checkline input{ accent-color:var(--amber-dim); width:22px; height:22px; flex:none; cursor:pointer; }
+  .checkline label{ padding:11px 0; cursor:pointer; }
 
   .btn-primary{
     margin-top:6px;
@@ -1037,7 +1038,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   </div>
 
   <!-- RIGHT: login panel -->
-  <div class="panel">
+  <div class="panel" role="main">
     <div class="panel-eyebrow">เข้าสู่ระบบ</div>
     <h2 id="panel-title">สำหรับเจ้าหน้าที่สถานี</h2>
 
