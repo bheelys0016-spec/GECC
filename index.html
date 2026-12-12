@@ -1081,7 +1081,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <div class="demo-box" id="demo-box">
       <span class="demo-box-title">รหัสสำหรับทดสอบระบบ</span>
       <div class="demo-row" id="demo-row-staff"><span>รหัสสถานี</span><code>BKK-004</code><span>รหัสผ่าน</span><code>rail2569</code></div>
-      <div class="demo-row" id="demo-row-auditor" style="display:none;"><span>เลขบัตร</span><code>G-10-458821</code><span>รหัสผ่าน</span><code>gecc2569</code></div>
+      <div class="demo-row" id="demo-row-auditor" style="display:none;"><span>เลขบัตร</span><code>GECC01</code><span>รหัสผ่าน</span><code>gecc2569</code></div>
       <div class="demo-row demo-line" style="display:none;font-size:12px;flex-wrap:wrap;gap:4px 8px"><span>เจ้าหน้าที่เฉพาะสาย (ตัวอย่าง)</span><code>LINE-N</code><code>LINE-NE</code><code>LINE-E</code><code>LINE-S</code><code>LINE-M</code><span>รหัสผ่านเดียวกัน</span></div>
     </div>
 
@@ -1094,7 +1094,7 @@ let currentRole = 'staff';
 
 const CREDENTIALS = {
   staff:   { id: 'BKK-004',      password: 'rail2569' },
-  auditor: { id: 'G-10-458821',  password: 'gecc2569' }
+  auditor: { id: 'GECC01',  password: 'gecc2569' }
 };
 
 function setRole(role){
@@ -1128,7 +1128,7 @@ function setRole(role){
     staffTab.classList.remove('active');
     title.textContent = 'สำหรับคณะกรรมการ / ผู้บริหาร';
     label.textContent = 'เลขบัตรประจำตัวเจ้าหน้าที่รัฐ';
-    input.placeholder = 'เช่น G-10-458821';
+    input.placeholder = 'เช่น GECC01';
     hint.style.display = 'block';
     hint.textContent = 'ใช้เลขที่ออกโดยหน่วยงานต้นสังกัด';
     submit.textContent = 'เข้าสู่ระบบตรวจประเมิน';

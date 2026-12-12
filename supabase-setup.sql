@@ -534,7 +534,7 @@ select id, 'BKK-004', 'นายสถานีกรุงเทพ', 'staff', 
 on conflict (id) do update set username = excluded.username, display_name = excluded.display_name, role = excluded.role, station_code = excluded.station_code;
 
 insert into public.profiles (id, username, display_name, role, station_code)
-select id, 'G-10-458821', 'เจ้าหน้าที่ GECC (คณะกรรมการ)', 'officer', null from auth.users where email = 'g-10-458821@gecc.app'
+select id, 'GECC01', 'เจ้าหน้าที่ GECC (คณะกรรมการ)', 'officer', null from auth.users where email = 'gecc01@gecc.app'
 on conflict (id) do update set username = excluded.username, display_name = excluded.display_name, role = excluded.role, station_code = excluded.station_code;
 
 -- ตัวอย่างการเพิ่มสถานีอื่น (สร้างผู้ใช้ nma-022@gecc.app ใน Authentication ก่อน):
