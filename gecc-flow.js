@@ -200,7 +200,7 @@
     lsSet(K.subs, JSON.stringify(a));
   };
   var _submit = F.submit;
-  F.submit = async function(roundId, code, ev){ await _submit(roundId, code, ev); await addHist(roundId, code, 'submitted', ev.total, ev.level, ev.status === 'pass'); };
+  F.submit = async function(roundId, code, ev){ await _submit(roundId, code, ev); await addHist(roundId, code, 'submitted', ev.total, ev.level, ev.status === 'pass'); try{ window.dispatchEvent(new CustomEvent('gecc-ai', { detail:{ type:'submitted' } })); }catch(e){} };
   /* decision: 'approved' | 'returned' ; actions: [{key,label,reason}] */
   F.review = async function(roundId, code, decision, note, acts){
     var d = DB(), now = new Date().toISOString();
@@ -290,8 +290,16 @@
   };
   F.actionLate = function(a){ return (a.status === 'open' || a.status === 'doing') && a.due && daysTo(a.due) < 0; };
 
+  var _review = F.review;
+  F.review = async function(roundId, code, decision){ var r = await _review.apply(this, arguments); if(decision === 'approved'){ try{ window.dispatchEvent(new CustomEvent('gecc-ai', { detail:{ type:'approved' } })); }catch(e){} } return r; };
+
   /* ---------- ข้อความเตือน (ศูนย์แจ้งเตือน + ป๊อปอัปตอนเข้าสู่ระบบ) ---------- */
-  F.notices = async function(){
+  var _nCache = null, _nAt = 0;
+  F.notices = function(){
+    if(_nCache && Date.now() - _nAt < 30000) return _nCache;
+    _nAt = Date.now(); _nCache = _notices(); return _nCache;
+  };
+  async function _notices(){
     await ready();
     var out = [];
     try{

@@ -2573,6 +2573,11 @@ css.textContent =
 '.ai-f button{border:none;background:#2563EB;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer;}' +
 '.ai-foot{font-size:12px;color:var(--text-dim,#777);text-align:center;padding:0 10px 8px;background:var(--surface,#fff);} .ai-foot a{color:inherit;}' +
 '@media (max-width:700px){.ai-char{width:80px;bottom:110px;} .ai-char.open{width:90px;} .ai-panel{left:8px;right:8px;width:auto;max-width:none;bottom:84px;height:min(430px,calc(100vh - 110px));} .ai-hint{right:50px;bottom:206px;}}' +
+'.ai-dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4;margin:0 2px;animation:ai-dt 1s infinite;} .ai-dots i:nth-child(2){animation-delay:.15s;} .ai-dots i:nth-child(3){animation-delay:.3s;}' +
+'@keyframes ai-dt{0%,60%,100%{opacity:.3;transform:none;}30%{opacity:1;transform:translateY(-3px);}}' +
+'.ai-m.rise{animation:ai-rise .3s ease-out;} @keyframes ai-rise{from{opacity:.2;transform:translateY(6px);}to{opacity:1;transform:none;}}' +
+'.ai-h button.off{opacity:.45;}' +
+'@media (prefers-reduced-motion:reduce){.ai-dots i,.ai-m.rise{animation:none!important;}}' +
 '@media print{.ai-char,.ai-hint,.ai-panel{display:none!important;}}' +
 '@media (prefers-reduced-motion:reduce){.ai-char{animation:none!important;}}';
 document.head.appendChild(css);
@@ -2615,8 +2620,10 @@ EY.forEach(function(e, i){
 mk('circle', { cx:160, cy:152, r:148, fill:'none', stroke:'#fff', 'stroke-width':7 }, svg);
 mk('circle', { cx:160, cy:152, r:151.5, fill:'none', stroke:'rgba(0,0,0,.18)', 'stroke-width':1.5 }, svg);
 var hint = document.createElement('div'); hint.className = 'ai-hint'; hint.textContent = 'ถามฉันได้นะคะ 👋';
+var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+function fxOn(){ if(REDUCED) return false; try{ return localStorage.getItem('gecc-ai-fx') !== '0'; }catch(e){ return true; } }
 var panel = document.createElement('div'); panel.className = 'ai-panel';
-panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำระบบ<small>ถาม-ตอบวิธีใช้งาน Smart Rail GECC</small></b><button type="button" data-a="hide" title="ซ่อนผู้ช่วย (เรียกกลับได้ที่แท็บขอบจอ)" aria-label="ซ่อนผู้ช่วย">🙈</button><button type="button" data-a="close" title="ปิด" aria-label="ปิด">✕</button></div>' +
+panel.innerHTML = '<div class="ai-h"><b>ผู้ช่วยประจำระบบ<small>ถาม-ตอบวิธีใช้งาน Smart Rail GECC</small></b><button type="button" data-a="fx" title="เปิด/ปิดลูกเล่น (เอฟเฟกต์)" aria-label="เปิดหรือปิดลูกเล่น">✨</button><button type="button" data-a="hide" title="ซ่อนผู้ช่วย (เรียกกลับได้ที่แท็บขอบจอ)" aria-label="ซ่อนผู้ช่วย">🙈</button><button type="button" data-a="close" title="ปิด" aria-label="ปิด">✕</button></div>' +
   '<div class="ai-body" id="ai-body"></div>' +
   '<form class="ai-f" id="ai-form"><input id="ai-in" type="text" placeholder="พิมพ์คำถาม เช่น แนบหลักฐานยังไง" autocomplete="off" maxlength="200"><button type="submit">ส่ง</button></form>' +
   '<div class="ai-foot">คำตอบอ้างอิงจากคู่มือของระบบ · <a href="gecc-guide.html">เปิดคู่มือเต็ม</a></div>';
@@ -2633,7 +2640,7 @@ function chips(items){
 }
 var SUG = ROLE === 'auditor' ? ['ดูภาพรวมประเทศยังไง', 'ตรวจหลักฐานของสถานี', 'สร้างรหัสเจ้าหน้าที่', 'ออกรายงาน PDF'] : ['แนบหลักฐานยังไง', 'คะแนนผ่านเกณฑ์เท่าไร', 'ส่งข้อร้องเรียน/ติดตามเรื่อง', 'ลืมรหัสผ่าน'];
 function greet(){
-  add('bot', 'สวัสดีค่ะ ฉันเป็นผู้ช่วยประจำระบบ ถามวิธีใช้งานได้เลยนะคะ เช่น ' + (ROLE === 'auditor' ? 'วิธีตรวจประเมินหรือดูรายงาน' : 'วิธีแนบหลักฐานหรือดูคะแนน'));
+  add('bot', (function(){ var h = new Date().getHours(); return h < 12 ? 'สวัสดีตอนเช้าค่ะ' : h < 17 ? 'สวัสดีตอนบ่ายค่ะ' : 'สวัสดีตอนเย็นค่ะ'; })() + ' ฉันเป็นผู้ช่วยประจำระบบ ถามวิธีใช้งานได้เลยนะคะ เช่น ' + (ROLE === 'auditor' ? 'วิธีตรวจประเมินหรือดูรายงาน' : 'วิธีแนบหลักฐานหรือดูคะแนน'));
   chips(SUG);
 }
 var greeted = false;
@@ -2646,6 +2653,7 @@ function close(){ panel.classList.remove('on'); ch.classList.remove('open'); set
 ch.addEventListener('click', function(){ panel.classList.contains('on') ? close() : open(); });
 panel.addEventListener('click', function(e){
   var a = e.target.getAttribute && e.target.getAttribute('data-a');
+  if(a === 'fx'){ var on = !fxOn(); try{ localStorage.setItem('gecc-ai-fx', on ? '1' : '0'); }catch(e3){} e.target.classList.toggle('off', !on || REDUCED); if(on) { setFace('joy'); setTimeout(function(){ setFace('happy'); }, 900); } return; }
   if(a === 'close') close();
   if(a === 'hide'){ try{ localStorage.setItem(HIDE_KEY, '1'); }catch(e2){} panel.remove(); ch.remove(); hint.remove(); showTab(); }
 });
@@ -2657,13 +2665,13 @@ function answerHTML(e){
   return h;
 }
 function send(q){
-  inp.value = ''; add('me', esc(q)); setFace('surprised'); setTimeout(function(){ setFace('joy'); }, 600);
+  inp.value = ''; add('me', esc(q)); setFace('surprised'); setTimeout(function(){ if(typing && !typing.classList.contains('rise')) setFace('joy'); }, 600);
   if(/พาชม|ทัวร์|พาดู|แนะนำหน้านี้|สอนใช้หน้านี้/.test(q)){ startTour(); return; }
-  var typing = add('bot', '…');
+  var typing = add('bot', '<span class="ai-dots" aria-label="กำลังพิมพ์"><i></i><i></i><i></i></span>');
   loadKB();
   var res = ask(q);
   function finish(html, rel){
-    typing.innerHTML = html; setFace('happy');
+    typing.innerHTML = html; typing.classList.add('rise'); setFace(res.best ? 'joy' : 'surprised'); setTimeout(function(){ setFace('happy'); }, 1800); if(!res.best) shake();
     if(rel && rel.length) chips(rel.map(function(x){ return x.t; }));
     body.scrollTop = body.scrollHeight;
   }
@@ -2706,7 +2714,7 @@ function step(){
 function onMove(x, y){ mouse = { x:x, y:y }; lastMove = Date.now(); aim(); if(!raf) raf = requestAnimationFrame(step); }
 document.addEventListener('mousemove', function(e){ onMove(e.clientX, e.clientY); }, { passive:true });
 document.addEventListener('touchmove', function(e){ var t = e.touches && e.touches[0]; if(t) onMove(t.clientX, t.clientY); }, { passive:true });
-setInterval(function(){ aim(); if(!raf) raf = requestAnimationFrame(step); }, 120);
+setInterval(function(){ if(document.hidden) return; aim(); if(!raf) raf = requestAnimationFrame(step); }, 250);
 (function blink(){ setTimeout(function(){ svg.classList.add('blink'); setTimeout(function(){ svg.classList.remove('blink'); blink(); }, 130); }, 2200 + Math.random() * 3000); })();
 aim(); step();
 
@@ -2828,7 +2836,7 @@ function avoid(){
   if(!isOpen){ ch.style.right = ''; ch.style.bottom = Math.max(104, innerHeight - c.t + 10) + 'px'; }
   else { var R = Math.max(0, innerWidth - c.l + 10); ch.style.bottom = ''; ch.style.right = R + 'px'; panel.style.right = (R + 126) + 'px'; }
 }
-setInterval(avoid, 250);
+setInterval(function(){ if(!document.hidden) avoid(); }, 500);
 
 /* ---------- ท่าทางตอนไม่ได้ใช้งาน: โผล่ๆ หลบๆ ที่ขอบจอ ---------- */
 var timers = [];
@@ -2838,16 +2846,45 @@ function idleLoop(){
   setTimeout(function(){ if(!panel.classList.contains('on')){ setFace('happy'); } }, 700);
   setTimeout(function(){ ch.classList.remove('pop'); }, 1900);
 }
-setInterval(idleLoop, 11000);
+setInterval(function(){ if(!document.hidden) idleLoop(); }, 11000);
 setTimeout(function(){
   var seen = false; try{ seen = sessionStorage.getItem(HINT_KEY) === '1'; sessionStorage.setItem(HINT_KEY, '1'); }catch(e){}
   if(!seen && !panel.classList.contains('on')){ hint.classList.add('show'); ch.classList.add('pop'); setTimeout(function(){ hint.classList.remove('show'); ch.classList.remove('pop'); }, 4500); }
 }, 2500);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && panel.classList.contains('on')) close(); });
+
+/* ---------- ลูกเล่นเสริม (เบา: ไม่มี timer ถาวรเพิ่ม, พลุสร้างเมื่อมีเหตุการณ์เท่านั้น) ---------- */
+var cvs = null, cx2 = null, PT = [], cr = 0;
+function tick(){
+  cr = 0; if(!cvs) return; cx2.clearRect(0, 0, cvs.width, cvs.height);
+  PT = PT.filter(function(p){ return p.l > 0; });
+  PT.forEach(function(p){ p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.l--; cx2.save(); cx2.translate(p.x, p.y); cx2.rotate(p.r); cx2.globalAlpha = Math.min(1, p.l / 30); cx2.fillStyle = p.c; cx2.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx2.restore(); });
+  if(PT.length) cr = requestAnimationFrame(tick); else { cvs.remove(); cvs = null; cx2 = null; }
+}
+function confetti(){
+  if(!fxOn() || document.hidden) return;
+  if(!cvs){ cvs = document.createElement('canvas'); cvs.setAttribute('aria-hidden', 'true'); cvs.width = innerWidth; cvs.height = innerHeight; cvs.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:470'; document.body.appendChild(cvs); cx2 = cvs.getContext('2d'); }
+  var r = ch.getBoundingClientRect(), C = ['#FFB020', '#047857', '#13233D', '#FFD27A', '#DC2626', '#60A5FA'];
+  for(var i = 0; i < 55; i++) PT.push({ x:r.left + r.width / 2, y:r.top + r.height / 3, vx:-Math.random() * 8 - 1, vy:-Math.random() * 11 - 4, s:5 + Math.random() * 5, c:C[i % 6], r:Math.random() * 6, vr:Math.random() * .4 - .2, l:90 + Math.random() * 40 });
+  if(!cr) cr = requestAnimationFrame(tick);
+}
+function shake(){ if(!fxOn() || !svg.animate) return; try{ svg.animate([{ transform:'translateX(0)' }, { transform:'translateX(-7px)' }, { transform:'translateX(5px)' }, { transform:'translateX(-3px)' }, { transform:'translateX(0)' }], { duration:450 }); }catch(e){} }
+function sayHint(html, ms, act){
+  if(panel.classList.contains('on')) return;
+  hint.textContent = html; hint.classList.add('show'); ch.classList.add('pop');
+  setTimeout(function(){ hint.classList.remove('show'); ch.classList.remove('pop'); if(!panel.classList.contains('on')) setFace('happy'); }, ms);
+}
+window.addEventListener('gecc-ai', function(e){
+  var t = e && e.detail && e.detail.type;
+  if(t === 'submitted' || t === 'approved'){ setFace('joy'); sayHint(t === 'submitted' ? 'ส่งผลประเมินเรียบร้อยแล้วค่ะ 🎉' : 'รับรองเรียบร้อยแล้วค่ะ 👍', 4500, false); confetti(); setTimeout(function(){ if(!panel.classList.contains('on')) setFace('happy'); }, 4500); }
+});
 window.geccAI = { open:open, close:close, ask:ask, tour:startTour };
 })();
 </script>
 <!--GECC_AI_END-->
+
+
+
 
 
 
