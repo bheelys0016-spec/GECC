@@ -930,6 +930,177 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 
 </script>
 <!--GECC_BACKEND_END-->
+<script>document.documentElement.classList.add('fx-on')</script>
+<style id="fx-css">
+/* ===== ลูกเล่นปฏิทิน (เปิด/ปิดด้วย html.fx-on) — ใช้เฉพาะ transform/opacity ===== */
+.fx-switch{position:fixed;left:14px;bottom:14px;z-index:650;display:flex;background:var(--surface);border:1px solid var(--input-border);border-radius:24px;padding:3px;box-shadow:0 8px 20px -10px rgba(20,20,50,.45)}
+.fx-switch button{border:none;background:transparent;color:var(--text-dim);font:700 12.5px var(--font-th);padding:8px 14px;border-radius:20px;cursor:pointer;min-height:36px}
+.fx-switch button.on{background:var(--ink);color:var(--cream)}
+html:not(.fx-on) .fx-only, html:not(.fx-on) #fx-next, html:not(.fx-on) .fx-dots, html:not(.fx-on) .fx-tag{display:none!important}
+
+#fx-next{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-left:8px solid var(--fxc,#E11D48);border-radius:14px;padding:12px 16px;margin-bottom:16px;box-shadow:0 2px 8px -2px rgba(20,20,50,.08)}
+#fx-next .t{flex:1;min-width:200px}
+#fx-next .k{font-size:12px;color:var(--text-dim);font-weight:600}
+#fx-next b{font-size:15px;color:var(--text-strong);display:block;margin:1px 0}
+#fx-next .when{font-size:12.5px;color:var(--text-dim)}
+#fx-next .cd{font-family:var(--font-mono);font-size:19px;font-weight:700;color:var(--text-strong);white-space:nowrap}
+#fx-next .acts{display:flex;gap:8px;flex-wrap:wrap}
+#fx-next[hidden]{display:none!important}
+
+.fx-tag{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:20px;font-size:11.5px;font-weight:700;color:#fff;vertical-align:1px;white-space:nowrap}
+.fx-tag.n{background:var(--surface-alt);color:var(--text-dim);border:1px solid var(--border)}
+
+.fx-dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;padding:0 2px}
+.fx-dots i{width:9px;height:9px;border-radius:50%;background:var(--c);display:block}
+@media (min-width:821px){ .fx-dots.few{display:none} }
+@media (max-width:820px){ .fx-on .cl-ev,.fx-on .cl-more{display:none} .fx-dots i{width:10px;height:10px} }
+.fx-on .cl-ev.fx-cont{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-5px;width:calc(100% + 5px)}
+
+.fx-on .cl-cell.today{position:relative}
+.fx-on .cl-cell.today::after{content:'';position:absolute;inset:0;border-radius:9px;border:2px solid #E11D48;pointer-events:none;opacity:.15;animation:fxRing 2.8s ease-in-out infinite}
+@keyframes fxRing{0%,100%{opacity:.12}50%{opacity:.9}}
+
+@media (hover:hover){
+ .fx-on .cl-cell{transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease}
+ .fx-on .cl-cell:hover{transform:translateY(-2px);box-shadow:0 10px 18px -12px rgba(20,20,50,.45)}
+ .fx-on .cl-card{transition:transform .16s ease, background .16s ease}
+ .fx-on .cl-card:hover{transform:translateX(3px)}
+}
+.fx-on .cl-ev{transition:filter .15s ease}
+.fx-on .cl-ev:hover{filter:brightness(1.1)}
+
+.fx-on #cl-grid.fx-l .cl-cell{animation:fxCellL .34s cubic-bezier(.2,.7,.2,1) backwards}
+.fx-on #cl-grid.fx-r .cl-cell{animation:fxCellR .34s cubic-bezier(.2,.7,.2,1) backwards}
+.fx-on #cl-grid.fx-u .cl-cell{animation:fxCellU .4s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes fxCellL{from{opacity:0;transform:translateX(-14px)}}
+@keyframes fxCellR{from{opacity:0;transform:translateX(14px)}}
+@keyframes fxCellU{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.fx-on .cl-cell.sel{animation:fxSel .28s ease}
+@keyframes fxSel{50%{transform:scale(1.035)}}
+.fx-on #cl-day.fx-in{animation:fxRise .32s cubic-bezier(.2,.7,.2,1)}
+.fx-on #cl-day.fx-in .cl-card, .fx-on #cl-upcoming.fx-in .cl-card, .fx-on .kpi-row.fx-in .kpi-card{animation:fxRise .35s cubic-bezier(.2,.7,.2,1) backwards}
+.fx-on #cl-day.fx-in .cl-card:nth-child(2),.fx-on #cl-upcoming.fx-in .cl-card:nth-child(2),.fx-on .kpi-row.fx-in .kpi-card:nth-child(2){animation-delay:.05s}
+.fx-on #cl-day.fx-in .cl-card:nth-child(3),.fx-on #cl-upcoming.fx-in .cl-card:nth-child(3),.fx-on .kpi-row.fx-in .kpi-card:nth-child(3){animation-delay:.1s}
+.fx-on #cl-day.fx-in .cl-card:nth-child(4),.fx-on #cl-upcoming.fx-in .cl-card:nth-child(4),.fx-on .kpi-row.fx-in .kpi-card:nth-child(4){animation-delay:.15s}
+.fx-on #cl-day.fx-in .cl-card:nth-child(n+5),.fx-on #cl-upcoming.fx-in .cl-card:nth-child(n+5){animation-delay:.2s}
+.fx-on #fx-next.fx-in{animation:fxRise .4s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes fxRise{from{opacity:0;transform:translateY(8px)}}
+.fx-on .cl-lg.fx-pop{animation:fxPop .3s ease}
+@keyframes fxPop{40%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){ .fx-on *,.fx-on *::after{animation:none!important;transition:none!important} }
+
+
+html[data-theme="dark"].fx-on .cl-today{background:var(--surface-alt);color:var(--text-strong);border:1px solid var(--input-border)}
+html[data-theme="dark"] .fx-switch button.on{background:var(--amber);color:#1a1a2e}
+#cl-upcoming .fx-gh{display:flex;align-items:center;gap:10px;margin:16px 2px 8px;font-size:12.5px;font-weight:700;color:var(--text-dim);letter-spacing:.2px}
+#cl-upcoming .fx-gh:first-child{margin-top:4px}
+#cl-upcoming .fx-gh::after{content:'';flex:1;height:1px;background:var(--border)}
+#cl-upcoming .fx-gh.now{color:#E11D48}
+#cl-upcoming .fx-gh.go{color:#047857}
+html:not(.fx-on) .fx-gh{display:none}
+/* ===== ชั้นความสวย (ใช้ชุดสีเดิมทั้งหมด) ===== */
+.fx-on .cl-block{border-radius:20px;box-shadow:0 1px 2px rgba(20,20,50,.05),0 24px 48px -28px rgba(20,20,60,.28);padding:22px 24px}
+.fx-on .cl-side{border-radius:20px}
+.fx-on .cl-navl h3{font-size:21px;letter-spacing:.2px}
+.fx-on .cl-navl button{box-shadow:0 4px 10px -6px rgba(20,20,50,.4);transition:transform .15s ease,background .15s ease}
+.fx-on .cl-navl button:hover{transform:scale(1.08);background:var(--surface-alt)}
+.fx-on .cl-navl button:active{transform:scale(.94)}
+.fx-on .cl-today{box-shadow:0 8px 16px -8px rgba(20,20,60,.6)}
+.fx-on .cl-grid{gap:7px}
+.fx-on .cl-cell{border-radius:14px;border-width:1px;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-alt) 100%);padding:7px 7px 5px}
+.fx-on .cl-cell.other{opacity:.5}
+.fx-on .cl-cell.today{background:linear-gradient(180deg,rgba(225,29,72,.13) 0%,rgba(225,29,72,.04) 100%);border-color:rgba(225,29,72,.55);box-shadow:0 10px 22px -14px rgba(225,29,72,.7)}
+.fx-on .cl-cell.today::after{border-radius:13px}
+.fx-on .cl-cell.today .cl-d span{background:linear-gradient(135deg,#E11D48,#9F1239);box-shadow:0 4px 10px -3px rgba(225,29,72,.8);font-weight:700}
+.fx-on .cl-cell.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset,0 12px 22px -14px rgba(20,20,60,.6)}
+.fx-on .cl-d{font-weight:700;margin-bottom:4px}
+.fx-on .cl-ev{border-radius:8px;background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.12))!important;box-shadow:0 3px 8px -4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);padding:4px 7px}
+.fx-on .cl-more{display:inline-block;margin-top:1px;padding:1px 8px;border-radius:20px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px}
+.fx-dots i{box-shadow:0 0 0 2px var(--surface),0 2px 4px -1px rgba(0,0,0,.35)}
+.fx-on .cl-lg{box-shadow:0 10px 20px -10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.14))!important;transition:transform .16s ease,filter .16s ease}
+.fx-on .cl-lg:hover{transform:translateY(-3px) scale(1.02)}
+.fx-on .cl-lg:active{transform:scale(.96)}
+.fx-on .cl-lg .ic{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.fx-on .cl-line{transition:transform .14s ease,background .14s ease}
+.fx-on .cl-line:hover{transform:translateY(-1px)}
+.fx-on .cl-line.on{box-shadow:0 8px 16px -8px rgba(20,20,60,.6)}
+.fx-on .cl-filters{border-radius:18px;box-shadow:0 18px 36px -28px rgba(20,20,60,.35)}
+
+.fx-on .kpi-row .kpi-card{position:relative;overflow:hidden;border-radius:18px;padding:18px 20px 18px 74px;transition:transform .18s ease,box-shadow .18s ease}
+.fx-on .kpi-row .kpi-card::before{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;background:linear-gradient(135deg,var(--surface-alt),var(--surface));border:1px solid var(--border);box-shadow:0 8px 16px -10px rgba(20,20,60,.5)}
+.fx-on .kpi-row .kpi-card:nth-child(1)::before{content:'🗓'}
+.fx-on .kpi-row .kpi-card:nth-child(2)::before{content:'📍'}
+.fx-on .kpi-row .kpi-card:nth-child(3)::before{content:'⏳';background:linear-gradient(135deg,rgba(225,29,72,.18),rgba(225,29,72,.05));border-color:rgba(225,29,72,.35)}
+.fx-on .kpi-row .kpi-card:nth-child(4)::before{content:'🗂'}
+.fx-on .kpi-row .kpi-card::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--ink),transparent 70%);opacity:.55}
+.fx-on .kpi-row .kpi-card.bad::after{background:linear-gradient(90deg,#E11D48,transparent 70%);opacity:.8}
+.fx-on .kpi-card .value{font-size:30px;line-height:1.1}
+@media (hover:hover){ .fx-on .kpi-row .kpi-card:hover{transform:translateY(-3px);box-shadow:0 22px 36px -22px rgba(20,20,60,.4)} }
+@media (max-width:820px){ .fx-on .kpi-row .kpi-card{padding:14px 14px 14px 62px} .fx-on .kpi-row .kpi-card::before{left:12px;width:38px;height:38px;font-size:18px} .fx-on .kpi-card .value{font-size:26px} .fx-on .cl-block{padding:16px 14px} }
+
+#fx-next{position:relative;overflow:hidden;border-radius:20px;border:1px solid color-mix(in srgb,var(--fxc,#E11D48) 35%,var(--border));border-left-width:1px;padding:16px 20px 16px 24px;background:linear-gradient(100deg,color-mix(in srgb,var(--fxc,#E11D48) 14%,var(--surface)) 0%,var(--surface) 62%);box-shadow:0 20px 40px -28px var(--fxc,#E11D48),0 2px 6px -2px rgba(20,20,50,.1)}
+#fx-next::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--fxc,#E11D48),color-mix(in srgb,var(--fxc,#E11D48) 55%,#000))}
+#fx-next .k{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.3px}
+#fx-next .k::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--fxc,#E11D48);animation:fxLive 2s ease-in-out infinite}
+@keyframes fxLive{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+#fx-next b{font-size:17px}
+#fx-next .cd{padding:8px 16px;border-radius:30px;background:var(--surface);border:1px solid color-mix(in srgb,var(--fxc,#E11D48) 40%,var(--border));box-shadow:0 8px 16px -10px var(--fxc,#E11D48);font-size:18px}
+#fx-next .cl-btn.light{box-shadow:0 6px 12px -8px rgba(20,20,60,.5);transition:transform .14s ease}
+#fx-next .cl-btn.light:hover{transform:translateY(-2px)}
+
+.fx-on .cl-card{border-radius:16px;border-left-width:6px;padding:12px 16px;box-shadow:0 10px 22px -18px rgba(20,20,60,.45);background:linear-gradient(180deg,var(--surface),var(--surface-alt))}
+.fx-on .cl-badge{border-radius:20px;padding:2px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.fx-on .cl-day{border-top:1px dashed var(--input-border);padding-top:18px;margin-top:20px}
+.fx-on .cl-day h4{font-size:16px}
+.fx-tag{box-shadow:0 4px 8px -4px rgba(0,0,0,.4)}
+.fx-tag.n{box-shadow:none}
+.fx-on .cl-modal>*{animation:fxRise .28s cubic-bezier(.2,.7,.2,1)}
+.fx-on .cl-btn{transition:transform .14s ease,box-shadow .14s ease}
+.fx-on .cl-btn:hover{transform:translateY(-2px)}
+.fx-on .cl-btn:active{transform:scale(.97)}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(1){animation-delay:0ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(2){animation-delay:20ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(3){animation-delay:40ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(4){animation-delay:60ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(5){animation-delay:80ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(6){animation-delay:100ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(7){animation-delay:120ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(8){animation-delay:14ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(9){animation-delay:34ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(10){animation-delay:54ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(11){animation-delay:74ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(12){animation-delay:94ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(13){animation-delay:114ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(14){animation-delay:134ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(15){animation-delay:28ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(16){animation-delay:48ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(17){animation-delay:68ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(18){animation-delay:88ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(19){animation-delay:108ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(20){animation-delay:128ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(21){animation-delay:148ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(22){animation-delay:42ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(23){animation-delay:62ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(24){animation-delay:82ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(25){animation-delay:102ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(26){animation-delay:122ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(27){animation-delay:142ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(28){animation-delay:162ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(29){animation-delay:56ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(30){animation-delay:76ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(31){animation-delay:96ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(32){animation-delay:116ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(33){animation-delay:136ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(34){animation-delay:156ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(35){animation-delay:176ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(36){animation-delay:70ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(37){animation-delay:90ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(38){animation-delay:110ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(39){animation-delay:130ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(40){animation-delay:150ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(41){animation-delay:170ms}
+.fx-on #cl-grid.fx-go .cl-cell:nth-child(42){animation-delay:190ms}
+</style>
 </head>
 <body>
 
@@ -1726,7 +1897,7 @@ function renderKpis(){
 }
 function chip(e, d){
   var k = KIND[e.kind], cont = e.start !== d;
-  return '<button class="cl-ev" style="background:' + k.c + '" onclick="event.stopPropagation(); cal.view(\'' + e.id + '\')" title="' + esc(k.t + ' · ' + e.title + ' · ' + timeTxt(e) + ' · ' + targetTxt(e)) + '"><span>' + (cont ? '↳ ' : k.i + ' ') + esc(e.title) + '</span></button>';
+  return '<button class="cl-ev' + (cont ? ' fx-cont' : '') + '" style="background:' + k.c + '" onclick="event.stopPropagation(); cal.view(\'' + e.id + '\')" title="' + esc(k.t + ' · ' + e.title + ' · ' + timeTxt(e) + ' · ' + targetTxt(e)) + '"><span>' + (cont ? '↳ ' : k.i + ' ') + esc(e.title) + '</span></button>';
 }
 function renderGrid(){
   var list = shownEvents(), t = todayStr();
@@ -1763,7 +1934,7 @@ function renderBanner(extra){
   if(S.mode === 'local') h += '<div class="cl-banner note">💾 ยังไม่ได้เชื่อมฐานข้อมูลกลาง — นัดหมายจะเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น สถานีอื่นจะไม่เห็นนัดหมายที่เจ้าหน้าที่สร้าง</div>';
   document.getElementById('cl-banner').innerHTML = h + (extra || '');
 }
-function renderAll(){ renderLegend(); renderFilters(); renderKpis(); renderGrid(); renderDay(); renderUpcoming(); }
+function renderAll(){ renderLegend(); renderFilters(); renderKpis(); renderGrid(); renderDay(); renderUpcoming(); if(window.__calAfter) window.__calAfter('all'); }
 
 /* ---------- loading ---------- */
 async function load(){
@@ -1801,7 +1972,7 @@ function viewEvent(id){
     '<div class="m" style="font-size:14px;line-height:2">📅 ' + rangeTxt(e) + '<br>⏰ ' + timeTxt(e) + (e.loc ? '<br>📍 ' + esc(e.loc) : '') + '<br>🏷 <b>' + esc(targetTxt(e)) + '</b>' + (e.scope === 'all' ? ' (' + ST.length + ' สถานี)' : ' (' + e.codes.length + ' สถานี)') + (names ? '<br><span style="font-size:12px;color:var(--text-dim)">' + esc(names) + '</span>' : '') + '</div>' +
     (e.note ? '<div style="margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--surface-alt);font-size:13.5px;line-height:1.7;white-space:pre-wrap">' + esc(e.note) + '</div>' : '') +
     (e.by ? '<div style="margin-top:12px;font-size:12px;color:var(--text-faint)">นัดหมายโดย ' + esc(e.by) + (e.created ? ' · ' + thDate(String(e.created).slice(0, 10)) : '') + '</div>' : '') +
-    '<div class="cl-foot">' + (S.officer ? '<button class="cl-btn dng" onclick="cal.del(\'' + e.id + '\')">ลบนัดหมาย</button><button class="cl-btn" onclick="cal.form(\'' + e.id + '\')">แก้ไข</button>' : '') + '<button class="cl-btn sec" onclick="cal.close()">ปิด</button></div>';
+    '<div class="cl-foot">' + (S.officer ? '<button class="cl-btn dng" onclick="cal.del(\'' + e.id + '\')">ลบนัดหมาย</button><button class="cl-btn" onclick="cal.form(\'' + e.id + '\')">แก้ไข</button>' : '') + '<button class="cl-btn sec fx-only" onclick="fxIcs(\'' + e.id + '\')">📲 เพิ่มลงปฏิทินมือถือ</button><button class="cl-btn sec" onclick="cal.close()">ปิด</button></div>';
   openModal(k.c, k.i + ' ' + k.t, h);
 }
 
@@ -1921,6 +2092,7 @@ async function delEvent(id){
   closeModal(); await load();
 }
 
+window.__cal = { S:S, shown:shownEvents, ymd:ymd, today:todayStr, th:thDate, esc:esc, find:find, time:timeTxt, parse:parseYmd, add:addDays, KIND:KIND };
 window.cal = {
   month: function(d){ S.m += d; if(S.m < 0){ S.m = 11; S.y--; } if(S.m > 11){ S.m = 0; S.y++; } renderKpis(); renderGrid(); },
   today: function(){ var n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth(); S.sel = todayStr(); renderAll(); },
@@ -1936,6 +2108,119 @@ setInterval(function(){ if(!document.hidden && !modalEl && dbOn()) load(); }, 60
 window.addEventListener('focus', function(){ if(!modalEl) load(); });
 })();
 
+</script>
+
+<script id="fx-js">
+(function(){
+var RM=false; try{ RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+var root=document.documentElement, C=window.__cal; if(!C) return;
+var REAL=true;
+if(REAL){ root.classList.add('fx-on'); } else { var on=true; try{ on=sessionStorage.getItem('fx-cal')!=='off'; }catch(e){} root.classList.toggle('fx-on', on); }
+var $=function(id){return document.getElementById(id)};
+function P(n){return (n<10?'0':'')+n}
+function dayDiff(a,b){ return Math.round((C.parse(b)-C.parse(a))/86400000); }
+function stamp(e,ed){ var t=ed?(e.et||e.st):e.st; var d=C.parse(ed?e.end:e.start); if(t){var p=t.split(':'); d.setHours(+p[0],+p[1]||0,0,0);} else if(ed){ d.setHours(23,59,0,0);} return d; }
+
+/* ---- จุดสีในช่องวัน ---- */
+function dots(){
+  var cells=$('cl-grid').children, list=C.shown();
+  for(var i=0;i<cells.length;i++){
+    var cell=cells[i], m=/pick\('([\d-]+)'\)/.exec(cell.getAttribute('onclick')||''); if(!m) continue;
+    var ds=m[1], evs=list.filter(function(e){return e.start<=ds&&ds<=e.end});
+    if(!evs.length) continue;
+    var d=document.createElement('div'); d.className='fx-dots'+(evs.length>3?'':' few'); d.setAttribute('aria-hidden','true');
+    d.innerHTML=evs.slice(0,10).map(function(e){return '<i style="--c:'+C.KIND[e.kind].c+'"></i>'}).join('');
+    cell.appendChild(d);
+  }
+}
+/* ---- หัวกลุ่มวันในรายการ "นัดหมายที่จะถึง" (แทนป้ายซ้ำๆ) ---- */
+function groups(){
+  var box=$('cl-upcoming'); if(!box) return; var t=C.today(), last=null;
+  box.querySelectorAll('.fx-gh').forEach(function(x){x.remove()});
+  Array.prototype.slice.call(box.querySelectorAll('.cl-card')).forEach(function(c){
+    var m=/view\('([^']+)'\)/.exec(c.getAttribute('onclick')||''); if(!m) return;
+    var e=C.find(m[1]); if(!e) return;
+    var key,label;
+    if(e.start<t){ key='going'; label='กำลังดำเนินการ'; }
+    else { key=e.start; var n=dayDiff(t,e.start), dn=C.parse(e.start).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});
+      label=(n===0?'วันนี้':n===1?'พรุ่งนี้':'อีก '+n+' วัน')+' · '+dn; }
+    if(key!==last){ last=key; var h=document.createElement('div'); h.className='fx-gh'+(key==='going'?' go':(key===t?' now':'')); h.textContent=label; box.insertBefore(h,c); }
+  });
+}
+/* ---- นัดถัดไป + นับถอยหลัง ---- */
+function until(d){ var ms=d-new Date(); if(ms<=0) return 'กำลังดำเนินการ'; var mi=Math.round(ms/60000); if(mi<60) return 'อีก '+mi+' นาที'; var h=Math.floor(mi/60); if(h<24) return 'อีก '+h+' ชม. '+(mi%60)+' นาที'; return 'อีก '+dayDiff(C.today(),C.ymd(d.getFullYear(),d.getMonth(),d.getDate()))+' วัน'; }
+var nextId=null;
+function nextBox(first){
+  var box=$('fx-next'); if(!box) return;
+  var now=new Date(), t=C.today();
+  var all=C.shown().filter(function(e){ return e.end>=t && stamp(e,true)>=now; }).sort(function(a,b){ return stamp(a,false)-stamp(b,false); });
+  var cand=all.filter(function(e){ return stamp(e,false)>now; }); if(!cand.length) cand=all;
+  var e=cand[0]; if(!e){ box.hidden=true; nextId=null; return; }
+  var wasHidden=box.hidden||nextId!==e.id; nextId=e.id;
+  var k=C.KIND[e.kind], st=stamp(e,false), going=st<=now;
+  box.style.setProperty('--fxc',k.c); box.hidden=false;
+  var dayTxt=e.start===t?'วันนี้':(e.start===C.add(t,1)?'พรุ่งนี้':C.th(e.start));
+  box.innerHTML='<div class="t"><div class="k">'+(going?'กำลังดำเนินการ':'นัดถัดไป')+' · '+k.i+' '+k.t+'</div><b>'+C.esc(e.title)+'</b><div class="when">📅 '+dayTxt+' · '+C.time(e)+'</div></div>'
+   +'<div class="cd" aria-live="off">'+(going?'อยู่ระหว่างนัด':until(st))+'</div>'
+   +'<div class="acts"><button class="cl-btn light" onclick="cal.view(\''+e.id+'\')">ดูรายละเอียด</button><button class="cl-btn light" onclick="fxIcs(\''+e.id+'\')">📲 เพิ่มลงมือถือ</button></div>';
+  if(first&&wasHidden&&!RM){ box.classList.remove('fx-in'); void box.offsetWidth; box.classList.add('fx-in'); }
+}
+/* ---- ตัวเลข KPI นับขึ้น ---- */
+function countUp(el){
+  var to=+el.textContent; if(isNaN(to)) return; var from=+(el.getAttribute('data-fx')||0); el.setAttribute('data-fx',to);
+  if(RM||from===to||!root.classList.contains('fx-on')) return;
+  if(el._r) cancelAnimationFrame(el._r); var t0=null, dur=420;
+  function step(ts){ if(t0===null) t0=ts; var p=Math.min(1,(ts-t0)/dur), v=Math.round(from+(to-from)*(1-Math.pow(1-p,3))); el.textContent=v; if(p<1) el._r=requestAnimationFrame(step); }
+  el.textContent=from; el._r=requestAnimationFrame(step);
+}
+function kpis(){ ['ck-month','ck-today','ck-week','ck-all'].forEach(function(i){ var el=$(i); if(el) countUp(el); }); }
+
+function replay(el,cls,ms){ if(RM||!root.classList.contains('fx-on')) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el['_t'+cls]); el['_t'+cls]=setTimeout(function(){ el.classList.remove(cls); },ms); }
+var booted=false;
+window.__calAfter=function(mode){
+  try{
+    dots(); groups(); nextBox(mode==='all'); kpis();
+    if(!booted){ booted=true; var g=$('cl-grid'); g.classList.add('fx-go'); replay(g,'fx-u',650); setTimeout(function(){g.classList.remove('fx-go')},700); replay(document.querySelector('.kpi-row'),'fx-in',700); replay($('cl-upcoming'),'fx-in',700); }
+  }catch(e){ if(window.console) console.warn('fx',e); }
+};
+/* ---- ห่อฟังก์ชันของปฏิทินเดิม (ไม่แก้ตรรกะเดิม) ---- */
+var o=window.cal, om=o.month, op=o.pick, ok=o.kind;
+o.month=function(d){ om(d); var g=$('cl-grid'); g.classList.add('fx-go'); g.classList.remove('fx-l','fx-r','fx-u'); replay(g,d>0?'fx-r':'fx-l',600); setTimeout(function(){g.classList.remove('fx-go')},620); window.__calAfter('grid'); };
+o.pick=function(d){ op(d); replay($('cl-day'),'fx-in',600); window.__calAfter('grid'); };
+o.kind=function(k){ ok(k); var b=document.querySelector('.cl-lg[onclick*="\''+k+'\'"]'); if(b&&!RM) { b.classList.add('fx-pop'); setTimeout(function(){b.classList.remove('fx-pop')},350); } };
+
+/* ---- .ics ---- */
+function esc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function fold(l){ var enc=new TextEncoder(), out='', cur='', n=0; for(var ch of l){ var b=enc.encode(ch).length; if(n+b>72){ out+=cur+'\r\n '; cur=''; n=1; } cur+=ch; n+=b; } return out+cur; }
+function dstr(s){ return s.replace(/-/g,''); }
+function vevent(e){
+  var L=['BEGIN:VEVENT','UID:'+e.id+'@gecc.smart-rail','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,'')];
+  if(e.st){ var et=e.et||(P((+e.st.slice(0,2)+1)%24)+e.st.slice(2)); L.push('DTSTART:'+dstr(e.start)+'T'+e.st.replace(':','')+'00','DTEND:'+dstr(e.end)+'T'+et.replace(':','')+'00'); L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(e.title),'TRIGGER:-PT30M','END:VALARM'); }
+  else { L.push('DTSTART;VALUE=DATE:'+dstr(e.start),'DTEND;VALUE=DATE:'+dstr(C.add(e.end,1))); L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(e.title),'TRIGGER:-P1D','END:VALARM'); }
+  L.splice(3,0,'SUMMARY:'+esc(C.KIND[e.kind].t+' · '+e.title));
+  if(e.loc) L.push('LOCATION:'+esc(e.loc));
+  var desc=[e.scope==='all'?'ทุกสถานี':(e.label||''),e.note].filter(Boolean).join('\n'); if(desc) L.push('DESCRIPTION:'+esc(desc));
+  L.push('END:VEVENT'); return L;
+}
+function saveIcs(list,name){
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smart Rail GECC//TH','CALSCALE:GREGORIAN','X-WR-CALNAME:นัดหมาย GECC']; list.forEach(function(e){ L=L.concat(vevent(e)); }); L.push('END:VCALENDAR');
+  var txt=L.map(fold).join('\r\n')+'\r\n', b=new Blob([txt],{type:'text/calendar;charset=utf-8'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },600);
+}
+window.fxIcs=function(id){ var e=C.find(id); if(e) saveIcs([e],'gecc-appointment-'+e.start.replace(/-/g,'')+'.ics'); };
+window.fxIcsMonth=function(){ var s=C.S, ms=C.ymd(s.y,s.m,1), me=C.ymd(s.y,s.m,new Date(s.y,s.m+1,0).getDate()), l=C.shown().filter(function(e){return e.start<=me&&e.end>=ms}); if(!l.length){ alert('เดือนนี้ไม่มีนัดหมายให้ส่งออก'); return; } saveIcs(l,'gecc-appointments-'+s.y+P(s.m+1)+'.ics'); };
+
+/* ---- ปุ่มส่งออกเดือน + สวิตช์ดูแบบเดิม/ใหม่ + กล่องนัดถัดไป ---- */
+var gr=$('cl-grid'); if(gr){ var rw=document.createElement('div'); rw.className='fx-only'; rw.style.cssText='display:flex;justify-content:flex-end;margin-top:10px'; rw.innerHTML='<button class="cl-btn light" onclick="fxIcsMonth()">📲 ส่งออกนัดหมายเดือนนี้ลงมือถือ (.ics)</button>'; gr.parentNode.insertBefore(rw,gr.nextSibling); }
+var nb=document.createElement('div'); nb.id='fx-next'; nb.hidden=true; var kr=document.querySelector('.kpi-row'); kr.parentNode.insertBefore(nb,kr);
+if(!REAL){ var sw=document.createElement('div'); sw.className='fx-switch'; sw.setAttribute('role','group'); sw.setAttribute('aria-label','เลือกแบบที่ดู');
+sw.innerHTML='<button data-m="old" aria-pressed="false">ดูแบบเดิม</button><button data-m="new" aria-pressed="true">✨ ดูแบบใหม่</button>';
+function sync(){ var n=root.classList.contains('fx-on'); sw.children[0].classList.toggle('on',!n); sw.children[1].classList.toggle('on',n); sw.children[0].setAttribute('aria-pressed',!n); sw.children[1].setAttribute('aria-pressed',n); }
+sw.onclick=function(ev){ var m=ev.target.getAttribute&&ev.target.getAttribute('data-m'); if(!m) return; root.classList.toggle('fx-on',m==='new'); try{ sessionStorage.setItem('fx-cal',m==='new'?'on':'off'); }catch(e){} sync(); if(m==='new'){ kpis(); nextBox(true); } };
+document.body.appendChild(sw); sync(); }
+setInterval(function(){ if(!document.hidden&&root.classList.contains('fx-on')) nextBox(false); },60000);
+window.__calAfter('all');
+})();
 </script>
 <!--GECC_NAV_START-->
 <style>
