@@ -786,6 +786,33 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 
 </script>
 <!--GECC_BACKEND_END-->
+
+<style id="mt-css">
+#mt{display:none;margin:0 0 18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px 12px}
+#mt.on{display:block}
+#mt .mt-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#mt .mt-h b{font-size:15px;color:var(--text-strong)}
+#mt .mt-h small{color:var(--text-dim);font-size:12px}
+#mt .mt-n{min-width:24px;height:22px;padding:0 8px;border-radius:11px;background:var(--amber);color:#1a1405;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+#mt .mt-n.ok{background:var(--good);color:#fff}
+#mt .mt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mt a.mt-i{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);border-left:4px solid var(--teal-grey);text-decoration:none;color:inherit;min-height:48px}
+#mt a.mt-i:hover,#mt a.mt-i:focus-visible{border-color:var(--amber);outline:none}
+#mt a.mt-i.bad{border-left-color:var(--signal)}
+#mt a.mt-i.warn{border-left-color:var(--amber)}
+#mt a.mt-i.info{border-left-color:#3B82F6}
+#mt .mt-ic{font-size:18px;flex:none}
+#mt .mt-t{display:flex;flex-direction:column;min-width:0;flex:1}
+#mt .mt-t b{font-size:13.5px;color:var(--text-strong);font-weight:600;line-height:1.35}
+#mt .mt-t small{font-size:12px;color:var(--text-dim);line-height:1.35}
+#mt .mt-go{font-size:12px;color:var(--text-dim);flex:none}
+#mt .mt-more{margin-top:8px;background:none;border:0;color:var(--text-dim);font:inherit;font-size:12.5px;cursor:pointer;padding:6px 2px;text-decoration:underline}
+#mt .mt-empty{font-size:13.5px;color:var(--text-dim);padding:2px 0 4px}
+#mt.mt-in{animation:mtIn .35s ease-out both}
+@keyframes mtIn{from{opacity:0}to{opacity:1}}
+@media (max-width:720px){#mt .mt-g{grid-template-columns:1fr}#mt{padding:12px 12px 10px}}
+@media (prefers-reduced-motion:reduce){#mt.mt-in{animation:none}}
+</style>
 </head>
 <body>
 
@@ -2010,6 +2037,74 @@ document.addEventListener('keydown', function(e){
     closeSearch();
   }
 });
+</script>
+
+<script id="mt-js">
+(function(){
+var role=''; try{ role=localStorage.getItem('gecc-role')||''; }catch(e){}
+if(role!=='staff') return;
+var host=document.createElement('section'); host.id='mt'; host.setAttribute('aria-label','งานของสถานีฉัน');
+var page=document.querySelector('.page'), lay=document.querySelector('.page .layout');
+if(!page||!lay) return; page.insertBefore(host,lay);
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var EXP=false, ITEMS=[], F=null, CODE='', first=true;
+function flow(){ return new Promise(function(res){
+  if(window.GeccFlow) return res(window.GeccFlow);
+  if(!document.querySelector('script[src*="gecc-flow.js"]')){ var s=document.createElement('script'); s.src='gecc-flow.js'; s.onerror=function(){res(null)}; document.head.appendChild(s); }
+  var n=0,t=setInterval(function(){ if(window.GeccFlow){clearInterval(t);res(window.GeccFlow)} else if(++n>30){clearInterval(t);res(null)} },100);
+});}
+function d10(v){ return String(v||'').slice(0,10); }
+function when(n){ return n===0?'วันนี้':(n===1?'พรุ่งนี้':'อีก '+n+' วัน'); }
+async function load(){
+  F=await flow(); if(!F) return null;
+  try{ if(F.ready) await F.ready(); }catch(e){}
+  CODE=F.ownCode(); if(!CODE) return null;
+  var r=await Promise.all([F.listRounds().catch(function(){return[]}),F.listSubs().catch(function(){return[]}),F.listActions({code:CODE}).catch(function(){return[]})]);
+  var ap=[]; try{ if(window.GeccDB&&window.GeccDB.enabled){ ap=await window.GeccDB.listAppointments(); } else { ap=JSON.parse(localStorage.getItem('gecc-appointments')||'[]'); } }catch(e){ ap=[]; }
+  return {rounds:r[0].filter(function(x){return !x.closed}),subs:r[1].filter(function(s){return s.code===CODE}),acts:r[2],appts:ap};
+}
+function build(D){
+  var out=[], by={}; D.subs.forEach(function(s){ by[s.roundId]=s; });
+  D.rounds.forEach(function(rd){
+    var s=by[rd.id], st=F.stateOf(rd,s), dl=F.daysTo(rd.due), href='gecc-audit.html';
+    if(st.key==='returned') out.push({lv:'bad',w:0,ic:'↩️',t:'ผลประเมินถูกส่งกลับให้แก้ไข',s:rd.title+(s&&s.note?' · '+s.note:' · แก้แล้วส่งใหม่'),href:href});
+    else if(st.key==='todo'){
+      if(dl<0) out.push({lv:'bad',w:dl,ic:'⏰',t:'เลยกำหนดส่งผลประเมินแล้ว (เลย '+(-dl)+' วัน)',s:rd.title+' · กำหนดส่ง '+F.thDate(rd.due),href:href});
+      else if(dl<=14) out.push({lv:dl<=3?'bad':'warn',w:dl,ic:'📅',t:(dl===0?'ส่งผลประเมินภายในวันนี้':'ส่งผลประเมินภายใน '+dl+' วัน'),s:rd.title+' · กำหนดส่ง '+F.thDate(rd.due),href:href});
+    }
+    else if(st.key==='submitted') out.push({lv:'info',w:50,ic:'📥',t:'ส่งผลประเมินแล้ว รอเจ้าหน้าที่ตรวจ',s:rd.title,href:'gecc-review.html'});
+  });
+  var open=D.acts.filter(function(a){return a.status==='open'||a.status==='doing'});
+  var late=open.filter(F.actionLate);
+  if(late.length) out.push({lv:'bad',w:-1,ic:'🛠',t:'งานแก้ไขเลยกำหนด '+late.length+' รายการ',s:(late[0].label||'ดูรายละเอียด')+(late.length>1?' และอีก '+(late.length-1)+' รายการ':''),href:'gecc-review.html'});
+  var ontime=open.length-late.length;
+  if(ontime>0) out.push({lv:'warn',w:10,ic:'🧰',t:'งานแก้ไขที่ต้องทำ '+ontime+' รายการ',s:'ปรับปรุงตามข้อที่ตรวจพบ แล้วกดแจ้งว่าแก้เสร็จ',href:'gecc-review.html'});
+  var done=D.acts.filter(function(a){return a.status==='done'}).length;
+  if(done) out.push({lv:'info',w:60,ic:'✅',t:'แจ้งแก้แล้ว รอเจ้าหน้าที่ยืนยัน '+done+' รายการ',s:'ไม่ต้องทำอะไรเพิ่ม',href:'gecc-review.html'});
+  var t=F.today();
+  D.appts.filter(function(e){ var s=d10(e.start_date||e.start), en=d10(e.end_date||e.start_date||e.start); if(!s||en<t) return false; var n=F.daysTo(s); if(n>14) return false; return e.scope==='all'||(e.station_codes||e.codes||[]).indexOf(CODE)>-1; })
+   .sort(function(a,b){return d10(a.start_date||a.start)<d10(b.start_date||b.start)?-1:1}).slice(0,3)
+   .forEach(function(e){ var s=d10(e.start_date||e.start), n=Math.max(0,F.daysTo(s)), tm=e.start_time||e.time||''; out.push({lv:n<=1?'warn':'info',w:20+n,ic:'🗓',t:'นัดหมาย: '+(e.title||'ไม่มีชื่อ')+' ('+when(n)+')',s:F.thDate(s)+(tm?' · '+String(tm).slice(0,5)+' น.':'')+(e.location?' · '+e.location:''),href:'gecc-calendar.html'}); });
+  var rk={bad:0,warn:1,info:2};
+  out.sort(function(a,b){return rk[a.lv]-rk[b.lv]||a.w-b.w});
+  return out;
+}
+function paint(D){
+  var esc=F.esc||function(x){return String(x)}; var n=ITEMS.length, show=EXP?ITEMS:ITEMS.slice(0,4);
+  var nm=''; try{ nm=F.stName?F.stName(CODE):''; }catch(e){}
+  var h='<div class="mt-h"><b>📋 งานของสถานีฉัน</b><span class="mt-n'+(n?'':' ok')+'">'+n+'</span><small>'+esc(nm?('สถานี'+String(nm).replace(/^สถานี/,'')+' · '):'')+'รหัส '+esc(CODE)+'</small></div>';
+  if(!n) h+='<div class="mt-empty">'+((D.rounds.length||D.acts.length)?'🎉 ไม่มีเรื่องค้างของสถานีตอนนี้':'📭 ยังไม่มีรอบประเมินหรืองานแก้ไขที่เปิดอยู่')+'</div>';
+  else{
+    h+='<div class="mt-g">'+show.map(function(i){ return '<a class="mt-i '+i.lv+'" href="'+i.href+'"><span class="mt-ic" aria-hidden="true">'+i.ic+'</span><span class="mt-t"><b>'+esc(i.t)+'</b><small>'+esc(i.s)+'</small></span><span class="mt-go" aria-hidden="true">ไปที่ ›</span></a>'; }).join('')+'</div>';
+    if(n>4) h+='<button type="button" class="mt-more" aria-expanded="'+EXP+'" onclick="window.__mt.more()">'+(EXP?'ย่อรายการ':'ดูทั้งหมด '+n+' เรื่อง')+'</button>';
+  }
+  host.innerHTML=h; host.classList.add('on');
+  if(first&&!RM){ host.classList.add('mt-in'); setTimeout(function(){host.classList.remove('mt-in')},500); } first=false;
+}
+var DATA=null;
+window.__mt={ more:function(){ EXP=!EXP; if(DATA) paint(DATA); } };
+load().then(function(D){ if(!D){ host.remove(); return; } DATA=D; ITEMS=build(D); paint(D); }).catch(function(){ host.remove(); });
+})();
 </script>
 <!--GECC_NAV_START-->
 <style>
