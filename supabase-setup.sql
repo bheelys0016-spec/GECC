@@ -7,7 +7,7 @@
 -- ---------- 1) ผู้ใช้และสิทธิ์ ----------
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  username text unique not null,          -- รหัสที่ใช้ล็อกอิน เช่น BKK-004
+  username text unique not null,          -- รหัสที่ใช้ล็อกอิน เช่น 1001 (รหัสสถานี) หรือ GECC01
   display_name text,
   role text not null check (role in ('staff','officer')),   -- staff = นายสถานี, officer = เจ้าหน้าที่
   station_code text                       -- รหัสสถานี 4 หลัก (เฉพาะ staff) เช่น 1001
@@ -528,18 +528,18 @@ create policy complaints_delete on public.complaints for delete to authenticated
 
 -- ---------- 6) ผูกบัญชีทดสอบกับสิทธิ์ ----------
 -- ต้องสร้างผู้ใช้ใน Authentication → Users ก่อน (ดูคู่มือ) แล้วค่อยรันส่วนนี้ (หรือรันทั้งไฟล์ซ้ำ)
--- อีเมลของแต่ละบัญชี = รหัสผู้ใช้ (ตัวพิมพ์เล็ก) + @gecc.app   เช่น  bkk-004@gecc.app
+-- อีเมลของแต่ละบัญชี = รหัสผู้ใช้ (ตัวพิมพ์เล็ก) + @gecc.app   เช่น  1001@gecc.app
 insert into public.profiles (id, username, display_name, role, station_code)
-select id, 'BKK-004', 'นายสถานีกรุงเทพ', 'staff', '1001' from auth.users where email = 'bkk-004@gecc.app'
+select id, '1001', 'นายสถานีกรุงเทพ', 'staff', '1001' from auth.users where email = '1001@gecc.app'
 on conflict (id) do update set username = excluded.username, display_name = excluded.display_name, role = excluded.role, station_code = excluded.station_code;
 
 insert into public.profiles (id, username, display_name, role, station_code)
 select id, 'GECC01', 'เจ้าหน้าที่ GECC (คณะกรรมการ)', 'officer', null from auth.users where email = 'gecc01@gecc.app'
 on conflict (id) do update set username = excluded.username, display_name = excluded.display_name, role = excluded.role, station_code = excluded.station_code;
 
--- ตัวอย่างการเพิ่มสถานีอื่น (สร้างผู้ใช้ nma-022@gecc.app ใน Authentication ก่อน):
+-- ตัวอย่างการเพิ่มสถานีอื่น (สร้างผู้ใช้ 2114@gecc.app ใน Authentication ก่อน):
 -- insert into public.profiles (id, username, display_name, role, station_code)
--- select id, 'NMA-022', 'นายสถานีนครราชสีมา', 'staff', '2114' from auth.users where email = 'nma-022@gecc.app'
+-- select id, '2114', 'นายสถานีนครราชสีมา', 'staff', '2114' from auth.users where email = '2114@gecc.app'
 -- on conflict (id) do update set username = excluded.username, display_name = excluded.display_name, role = excluded.role, station_code = excluded.station_code;
 
 

@@ -1056,7 +1056,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <form onsubmit="return false;">
       <div class="field" id="field-primary">
         <label id="label-primary" for="input-primary">รหัสสถานี</label>
-        <input id="input-primary" type="text" placeholder="เช่น BKK-004">
+        <input id="input-primary" type="text" placeholder="เช่น 1001">
         <div class="station-id-hint" id="hint-primary">รหัส 3 ตัวอักษรตามด้วยหมายเลขสถานี</div>
       </div>
 
@@ -1080,7 +1080,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 
     <div class="demo-box" id="demo-box">
       <span class="demo-box-title">รหัสสำหรับทดสอบระบบ</span>
-      <div class="demo-row" id="demo-row-staff"><span>รหัสสถานี</span><code>BKK-004</code><span>รหัสผ่าน</span><code>rail2569</code></div>
+      <div class="demo-row" id="demo-row-staff"><span>รหัสสถานี</span><code>1001</code><span>รหัสผ่าน</span><code>rail2569</code></div>
       <div class="demo-row" id="demo-row-auditor" style="display:none;"><span>เลขบัตร</span><code>GECC01</code><span>รหัสผ่าน</span><code>gecc2569</code></div>
       <div class="demo-row demo-line" style="display:none;font-size:12px;flex-wrap:wrap;gap:4px 8px"><span>เจ้าหน้าที่เฉพาะสาย (ตัวอย่าง)</span><code>LINE-N</code><code>LINE-NE</code><code>LINE-E</code><code>LINE-S</code><code>LINE-M</code><span>รหัสผ่านเดียวกัน</span></div>
     </div>
@@ -1093,7 +1093,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 let currentRole = 'staff';
 
 const CREDENTIALS = {
-  staff:   { id: 'BKK-004',      password: 'rail2569' },
+  staff:   { id: '1001',      password: 'rail2569' },
   auditor: { id: 'GECC01',  password: 'gecc2569' }
 };
 
@@ -1116,9 +1116,9 @@ function setRole(role){
     auditorTab.classList.remove('active');
     title.textContent = 'สำหรับเจ้าหน้าที่สถานี';
     label.textContent = 'รหัสสถานี';
-    input.placeholder = (window.GeccDB && window.GeccDB.enabled) ? 'เช่น 1001' : 'เช่น BKK-004';
+    input.placeholder = 'เช่น 1001';
     hint.style.display = 'block';
-    hint.textContent = (window.GeccDB && window.GeccDB.enabled) ? 'รหัสสถานี 4 หลักตามสมุดเลขรหัสสถานี รฟท. (รหัสผ่านขอได้จากเจ้าหน้าที่ GECC)' : 'รหัส 3 ตัวอักษรตามด้วยหมายเลขสถานี';
+    hint.textContent = (window.GeccDB && window.GeccDB.enabled) ? 'รหัสสถานี 4 หลักตามสมุดเลขรหัสสถานี รฟท. (รหัสผ่านขอได้จากเจ้าหน้าที่ GECC)' : 'รหัสสถานี 4 หลักตามสมุดเลขรหัสสถานี รฟท.';
     submit.textContent = 'เข้าสู่ระบบ';
     demoStaffRow.style.display = 'flex';
     demoAuditorRow.style.display = 'none';
@@ -1155,7 +1155,7 @@ function showLoginError(msg){
 }
 
 async function tryLogin(){
-  const idVal = document.getElementById('input-primary').value.trim();
+  let idVal = document.getElementById('input-primary').value.trim();
   const pwVal = document.getElementById('input-password').value;
 
   // ===== central database mode (Supabase Auth) =====
@@ -1184,6 +1184,7 @@ async function tryLogin(){
   const DEMO_LINE = { 'line-n':[0], 'line-ne':[1], 'line-e':[2], 'line-s':[3], 'line-m':[4] };
   let demoLines = null;
   let expected = CREDENTIALS[currentRole];
+  if(currentRole === 'staff' && idVal.toUpperCase() === 'BKK-004'){ idVal = '1001'; }
   if(currentRole === 'auditor' && DEMO_LINE[idVal.toLowerCase()] && pwVal === CREDENTIALS.auditor.password){ demoLines = DEMO_LINE[idVal.toLowerCase()]; expected = { id:idVal.toUpperCase(), password:pwVal }; }
   if(idVal.toLowerCase() === expected.id.toLowerCase() && pwVal === expected.password){
     try{
@@ -1194,7 +1195,7 @@ async function tryLogin(){
         hist.unshift({ username:expected.id, name:(currentRole === 'staff' ? 'นายสถานี ' : 'เจ้าหน้าที่ ') + expected.id, role:(currentRole === 'staff' ? 'staff' : 'officer'), station:(currentRole === 'staff' ? '1001' : ''), at:new Date().toISOString(), agent:String(navigator.userAgent || '').slice(0, 300) });
         localStorage.setItem('gecc-login-history', JSON.stringify(hist.slice(0, 300)));
       }catch(e){}
-      if(currentRole === 'staff'){ localStorage.setItem('gecc-station-code', expected.id.toUpperCase()); }
+      if(currentRole === 'staff'){ localStorage.setItem('gecc-station-code', (typeof LEGACY_OF !== 'undefined' && LEGACY_OF[expected.id]) || expected.id.toUpperCase()); }
       else{ localStorage.removeItem('gecc-station-code'); }
     }catch(e){}
     geccGo((currentRole === 'staff' ? 'gecc-station.html' : 'gecc-dashboard.html') + '?role=' + currentRole);
