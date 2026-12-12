@@ -949,6 +949,55 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 
 </script>
 <!--GECC_BACKEND_END-->
+<script>document.documentElement.classList.add('dzx-on')</script>
+<style id="dzx-css">
+.dzx-switch{position:fixed;left:14px;bottom:14px;z-index:650;display:flex;background:var(--surface);border:1px solid var(--input-border);border-radius:24px;padding:3px;box-shadow:0 8px 20px -10px rgba(20,20,50,.45)}
+.dzx-switch button{border:none;background:transparent;color:var(--text-dim);font:700 12.5px var(--font-th);padding:8px 14px;border-radius:20px;cursor:pointer;min-height:36px}
+.dzx-switch button.on{background:var(--ink);color:var(--cream)}
+html[data-theme="dark"] .dzx-switch button.on{background:var(--amber);color:#1a1a2e}
+html:not(.dzx-on) #dzx{display:none}
+#dzx{margin-bottom:22px}
+.dzx-bar{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 14px 30px -26px rgba(20,20,60,.4)}
+.dzx-bar .lb{font-size:12.5px;font-weight:700;color:var(--text-dim)}
+.dzx-chips{display:flex;gap:5px;flex-wrap:wrap;flex:1;min-width:0}
+.dzx-chip{font:600 12.5px var(--font-th);padding:7px 11px;border-radius:20px;border:1.5px solid var(--input-border);background:var(--surface);color:var(--text-dim);cursor:pointer;transition:transform .14s ease,background .14s ease}
+.dzx-chip small{opacity:.75;margin-left:5px;font-weight:600}
+.dzx-chip:hover{transform:translateY(-1px)}
+.dzx-chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 8px 16px -8px rgba(20,20,60,.6)}
+html[data-theme="dark"] .dzx-chip.on{background:var(--amber);color:#1a1a2e;border-color:var(--amber)}
+.dzx-sel{font:600 12.5px var(--font-th);padding:8px 12px;border-radius:10px;border:1px solid var(--input-border);background:var(--surface-alt);color:var(--text-strong);min-height:36px}
+.dzx-sum{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--border);padding:18px 22px 18px 26px;margin-bottom:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--amber) 13%,var(--surface)) 0%,var(--surface) 65%);box-shadow:0 20px 40px -30px rgba(20,20,60,.5)}
+.dzx-sum::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--amber),color-mix(in srgb,var(--amber) 50%,#000))}
+.dzx-sum .k{font-size:12px;font-weight:700;color:var(--text-dim);letter-spacing:.3px;margin-bottom:6px}
+.dzx-sum p{margin:0;font-size:15.5px;line-height:1.75;color:var(--text-strong)}
+.dzx-sum b{font-weight:700}
+.dzx-sum .pill{display:inline-block;padding:0 10px;border-radius:20px;font-weight:700;font-size:13.5px;color:#fff;background:#047857;margin:0 2px}
+.dzx-sum .pill.bad{background:#E11D48}
+.dzx-h{display:flex;align-items:center;gap:10px;margin:2px 2px 10px;font-size:15px;font-weight:700;color:var(--text-strong)}
+.dzx-h .n{min-width:26px;height:26px;border-radius:13px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:#E11D48}
+.dzx-h .n.ok{background:#047857}
+.dzx-h small{font-weight:500;color:var(--text-dim);font-size:12.5px}
+.dzx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.dzx-c{--c:#2563EB;display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--text-strong);background:linear-gradient(180deg,var(--surface),var(--surface-alt));border:1px solid var(--border);border-left:6px solid var(--c);border-radius:16px;padding:13px 16px;box-shadow:0 12px 24px -20px rgba(20,20,60,.5);transition:transform .16s ease,box-shadow .16s ease}
+.dzx-c.bad{--c:#E11D48}.dzx-c.warn{--c:#EA580C}.dzx-c.info{--c:#2563EB}.dzx-c.ok{--c:#047857}
+.dzx-c .ic{flex:none;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 35%,var(--border))}
+.dzx-c .tx{flex:1;min-width:0}
+.dzx-c b{display:block;font-size:14.5px;line-height:1.4}
+.dzx-c small{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
+.dzx-c .go{flex:none;font-size:12.5px;font-weight:700;color:var(--text-dim);white-space:nowrap}
+@media (hover:hover){ .dzx-c:hover{transform:translateY(-3px);box-shadow:0 22px 32px -22px rgba(20,20,60,.55)} .dzx-c:hover .go{color:var(--text-strong)} }
+.dzx-c:focus-visible,.dzx-chip:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.dzx-empty{padding:16px 18px;border-radius:16px;border:1px dashed var(--input-border);color:var(--text-dim);font-size:14px;background:var(--surface)}
+.dzx-in .dzx-sum,.dzx-in .dzx-c{animation:dzxRise .4s cubic-bezier(.2,.7,.2,1) backwards}
+.dzx-in .dzx-c:nth-child(2){animation-delay:.05s}.dzx-in .dzx-c:nth-child(3){animation-delay:.1s}.dzx-in .dzx-c:nth-child(4){animation-delay:.15s}.dzx-in .dzx-c:nth-child(n+5){animation-delay:.2s}
+@keyframes dzxRise{from{opacity:0;transform:translateY(8px)}}
+/* การ์ดตัวเลขด้านล่าง: ยกตัวเมื่อชี้ + นุ่มขึ้น */
+html.dzx-on .kpi-card{border-radius:18px;transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){ html.dzx-on .kpi-card:hover{transform:translateY(-3px);box-shadow:0 22px 36px -22px rgba(20,20,60,.4)} }
+html.dzx-on .dz-panel{border-radius:18px}
+@media (max-width:700px){ .dzx-bar{padding:10px 12px} .dzx-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .dzx-chip{white-space:nowrap} .dzx-sum p{font-size:14.5px} }
+@media (prefers-reduced-motion:reduce){ .dzx-in *,.dzx-c{animation:none!important;transition:none!important} }
+</style>
 </head>
 <body>
 
@@ -1778,10 +1827,11 @@ function build(data){
     return { code:r[0], name:r[1], abbr:r[2], abbrEn:r[3], cls:r[4], lines:r[5], e:e, keys:[norm(r[1]), norm('สถานี' + r[1]), r[0], norm(r[2]), norm(r[3])] };
   });
 }
+function __post(){ if(window.__dzMock) window.__dzMock(S.rows); }
 function count(rows, st){ return rows.filter(function(r){ return r.e.status === st; }).length; }
 
 function renderKpis(){
-  var rows = S.rows, n = rows.length, p = count(rows, 'pass'), f = count(rows, 'fail'), z = count(rows, 'none');
+  var rows = (window.__dzScope ? window.__dzScope() : S.rows), n = rows.length, p = count(rows, 'pass'), f = count(rows, 'fail'), z = count(rows, 'none');
   function pct(x){ return n ? (x / n * 100).toFixed(1) + '% ของทั้งหมด' : ''; }
   document.getElementById('k-total').textContent = n.toLocaleString('en-US');
   document.getElementById('k-pass').textContent = p; document.getElementById('k-pass-d').textContent = pct(p);
@@ -1797,6 +1847,7 @@ function renderKpis(){
 function renderBoard(){
   var h = '';
   LINE_NAMES.forEach(function(nm, li){
+    if(window.__dzSkipLine && window.__dzSkipLine(li)) return;
     var sts = S.rows.filter(function(r){ return r.lines.indexOf(li) > -1; });
     var p = count(sts, 'pass'), f = count(sts, 'fail'), z = count(sts, 'none'), n = sts.length || 1;
     var started = sts.filter(function(r){ return r.e.started; });
@@ -1861,18 +1912,20 @@ async function load(){
   var err = document.getElementById('dz-err');
   try{
     var data = await loadItems();
-    build(data);
+    build(data); __post();
     err.innerHTML = '';
     document.getElementById('dz-source').innerHTML = data.mode === 'db'
       ? '☁ ข้อมูลจากฐานข้อมูลกลาง — คะแนนคำนวณจากผลการประเมินตนเองจริงของทุกสถานี (รีเฟรชอัตโนมัติทุก 1 นาที) <button class="dz-refresh" onclick="dz.reload()">↻ รีเฟรชตอนนี้</button>'
       : '💾 ข้อมูลจากเบราว์เซอร์เครื่องนี้ — ยังไม่ได้เชื่อมฐานข้อมูลกลาง จึงเห็นเฉพาะสถานีที่บันทึกผลประเมินไว้ในเครื่องนี้ (สถานีอื่นขึ้นว่ายังไม่เริ่มประเมิน)';
     document.getElementById('dz-updated').innerHTML = 'อัปเดตล่าสุด<br>' + thDate(data.updated ? new Date(data.updated) : new Date());
     renderKpis(); renderBoard(); renderTable();
+    if(window.__dzAfter) window.__dzAfter('load');
   }catch(e){
     err.innerHTML = '<div class="dz-err">โหลดข้อมูลจากฐานข้อมูลกลางไม่สำเร็จ: ' + esc(e && e.message || e) + ' · <a href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a></div>';
     if(!S.rows.length){ build({ map:{} }); renderKpis(); renderBoard(); renderTable(); }
   }
 }
+window.__dz = { S:S, LINE_NAMES:LINE_NAMES, renderKpis:renderKpis, renderBoard:renderBoard, renderTable:renderTable, esc:esc, count:count };
 window.dz = {
   search: function(v){ S.q = v; S.pg = 0; renderTable(); },
   status: function(v){ S.status = v; S.pg = 0; renderTable(); },
@@ -1885,6 +1938,127 @@ document.getElementById('dz-line').innerHTML += LINE_NAMES.map(function(n, i){ r
 if(window.GeccDB && window.GeccDB.enabled && window.GeccDB.me === null){ /* guard handles redirect */ }
 load();
 setInterval(function(){ if(window.GeccDB && window.GeccDB.enabled && !document.hidden) load(); }, 60000);
+})();
+</script>
+
+<script id="dzx-js">
+(function(){
+var D=window.__dz; if(!D) return; var S=D.S, root=document.documentElement, REAL=true;
+var RM=false; try{ RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+var on=true; if(!REAL){ try{ on=sessionStorage.getItem('dzx')!=='off'; }catch(e){} } root.classList.toggle('dzx-on',on);
+var PERIOD=7, X={rounds:[],subs:[],acts:[],appts:[],at:0}, busy=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return D.esc(s)}
+function P(n){return (n<10?'0':'')+n}
+function todayS(){var d=new Date();return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())}
+function dd(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000)}
+function thd(s){return new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})}
+function isOn(){return root.classList.contains('dzx-on')}
+function scoped(){ return S.line==='all'?S.rows:S.rows.filter(function(r){return r.lines.indexOf(S.line)>-1}); }
+window.__dzScope=function(){ return isOn()?scoped():S.rows; };
+window.__dzSkipLine=function(li){ return isOn()&&S.line!=='all'&&li!==S.line; };
+function scopeName(){ return S.line==='all'?'ทั้งประเทศ':D.LINE_NAMES[S.line]; }
+
+/* ---- ข้อมูลรอบ/การส่ง/งานแก้ไข/นัดหมาย (ดึงครั้งเดียว เก็บแคช 30 วินาที — ตัวกรองไม่ยิงฐานข้อมูลซ้ำ) ---- */
+function flow(){ return new Promise(function(res){
+  if(window.GeccFlow) return res(window.GeccFlow);
+  if(!document.querySelector('script[src*="gecc-flow.js"]')){ var s=document.createElement('script'); s.src='gecc-flow.js'; s.onerror=function(){res(null)}; document.head.appendChild(s); }
+  var n=0,t=setInterval(function(){ if(window.GeccFlow){clearInterval(t);res(window.GeccFlow)} else if(++n>30){clearInterval(t);res(null)} },100);
+});}
+async function fetchAll(force){
+  if(busy||(!force&&Date.now()-X.at<30000)) return; busy=true;
+  try{
+    if(!REAL){ if(!X.mock) X.mock=mockData(); X.rounds=X.mock.rounds; X.subs=X.mock.subs; X.acts=X.mock.acts; X.appts=X.mock.appts; X.at=Date.now(); return; }
+    var F=await flow(); if(F){ try{ if(F.ready) await F.ready(); }catch(e){}
+      var r=await Promise.all([F.listRounds().catch(function(){return[]}),F.listSubs().catch(function(){return[]}),F.listActions().catch(function(){return[]})]);
+      X.rounds=r[0].filter(function(x){return !x.closed}); X.subs=r[1]; X.acts=r[2]; X.F=F; }
+    try{ if(window.GeccDB&&window.GeccDB.enabled){ X.appts=await window.GeccDB.listAppointments(); } else { X.appts=JSON.parse(localStorage.getItem('gecc-appointments')||'[]'); } }catch(e){ X.appts=[]; }
+    X.at=Date.now();
+  }finally{ busy=false; }
+}
+
+/* ---- ข้อมูลจำลองเพื่อให้ตัวอย่างเห็นภาพ (เฉพาะไฟล์ตัวอย่าง) ---- */
+function mockData(){
+  var t=todayS(), A=function(k){var d=new Date();d.setDate(d.getDate()+k);return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
+  var rounds=[{id:'dzx-r1',title:'รอบประเมินประจำเดือน ธ.ค.',due:A(-3),note:'',closed:false},{id:'dzx-r2',title:'รอบพิเศษ ก่อนตรวจใหญ่',due:A(5),note:'',closed:false}];
+  var subs=[],acts=[],started=S.rows.filter(function(r){return r.e.started});
+  function hs(s){var x=0;for(var i=0;i<s.length;i++)x=(x*131+s.charCodeAt(i))>>>0;return x}
+  started.forEach(function(r){ var k=hs(r.code+'s')%10; if(k<7){ var st=k<2?'submitted':(k<6?'approved':'returned'); subs.push({id:'s1'+r.code,roundId:'dzx-r1',code:r.code,status:st,score:r.e.total,level:r.e.level,passed:r.e.status==='pass',submittedAt:t+'T08:00:00Z',reviewedAt:st==='submitted'?null:t+'T09:00:00Z',reviewedBy:'',note:'',resubmits:0}); }
+    if(hs(r.code+'r')%3===0) subs.push({id:'s2'+r.code,roundId:'dzx-r2',code:r.code,status:'submitted',score:r.e.total,level:r.e.level,passed:r.e.status==='pass',submittedAt:t+'T08:00:00Z',reviewedAt:null,reviewedBy:'',note:'',resubmits:0}); });
+  started.filter(function(r){return r.e.status==='fail'}).slice(0,26).forEach(function(r,i){ acts.push({id:'a'+i,code:r.code,roundId:'dzx-r1',key:'11_'+(1+i%15),label:'ข้อ '+(1+i%15),reason:'ยังไม่ผ่านเกณฑ์',owner:'นายสถานี',due:A(i%3===0?-2-(i%4):3+i%5),status:['open','doing','done'][i%3],createdAt:t}); });
+  var ap=[['ตรวจประเมินสถานี','inspect',0,0,'14:00'],['ประชุมสรุปรอบประเมิน','meeting',1,1,'10:00'],['อบรมนายสถานี','training',2,3,''],['กำหนดส่งแผนแก้ไข','deadline',4,4,''],['เยี่ยมสถานี','visit',6,6,'09:30'],['ตรวจประเมินสถานี','inspect',12,12,'']].map(function(a,i){ return {id:'dzx-ap'+i,title:a[0],kind:a[1],start_date:A(a[2]),end_date:A(a[3]),start_time:a[4],end_time:'',location:'',note:'',scope:'all',station_codes:[],target_label:'',created_by_name:'ตัวอย่าง',created_at:t+'T08:00:00Z',remind_days:1}; });
+  return {rounds:rounds,subs:subs,acts:acts,appts:ap};
+}
+
+/* ---- "ต้องทำวันนี้" ---- */
+function todo(){
+  var rows=scoped(), codes={}; rows.forEach(function(r){codes[r.code]=r}); var n=rows.length, t=todayS(), out=[], win=PERIOD===0?9999:PERIOD;
+  X.rounds.forEach(function(rd){
+    var sent={}; X.subs.forEach(function(s){ if(s.roundId===rd.id&&codes[s.code]) sent[s.code]=1; });
+    var miss=n-Object.keys(sent).length, dl=dd(t,rd.due);
+    if(miss>0&&dl<0) out.push({lv:'bad',ic:'⏰',t:rd.title+' · เลยกำหนด ยังไม่ส่ง '+miss+' สถานี',s:'กำหนดส่ง '+thd(rd.due)+' (เลย '+(-dl)+' วัน)',href:'gecc-review.html#rounds',w:0});
+    else if(miss>0&&dl<=win) out.push({lv:'warn',ic:'📅',t:rd.title+' · อีก '+dl+' วัน ยังไม่ส่ง '+miss+' สถานี',s:'กำหนดส่ง '+thd(rd.due),href:'gecc-review.html#rounds',w:2});
+  });
+  var wait=X.subs.filter(function(s){return s.status==='submitted'&&codes[s.code]}).length;
+  if(wait) out.push({lv:'info',ic:'📥',t:'ผลประเมินรอตรวจรับรอง '+wait+' รายการ',s:'เปิดหน้าตรวจรับรองเพื่อรับรองหรือส่งกลับแก้',href:'gecc-review.html',w:3});
+  var late=0,lateSt={},ver=0; X.acts.forEach(function(a){ if(!codes[a.code]) return; var lt=(a.status==='open'||a.status==='doing')&&a.due&&dd(t,a.due)<0; if(lt){late++;lateSt[a.code]=1} if(a.status==='done') ver++; });
+  if(late) out.push({lv:'bad',ic:'🛠',t:'งานแก้ไขเลยกำหนด '+late+' รายการ',s:'จาก '+Object.keys(lateSt).length+' สถานี · ควรติดตามวันนี้',href:'gecc-review.html',w:1});
+  if(ver) out.push({lv:'info',ic:'✅',t:'งานแก้ไขรอตรวจยืนยัน '+ver+' รายการ',s:'สถานีแก้แล้ว รอเจ้าหน้าที่ยืนยัน',href:'gecc-review.html',w:4});
+  var ap=X.appts.filter(function(e){ var s=String(e.start_date||e.start).slice(0,10), en=String(e.end_date||e.start_date||e.start).slice(0,10); if(en<t||dd(t,s)>win) return false; if(S.line==='all'||e.scope==='all') return true; return (e.station_codes||e.codes||[]).some(function(c){return codes[c]}); }).sort(function(a,b){return String(a.start_date||a.start)<String(b.start_date||b.start)?-1:1});
+  if(ap.length){ var f=ap[0], fs=String(f.start_date||f.start).slice(0,10), dn=dd(t,fs); out.push({lv:'info',ic:'🗓',t:'นัดหมาย '+(PERIOD===0?'ที่จะถึง':'ใน '+PERIOD+' วัน')+' '+ap.length+' รายการ',s:'ถัดไป: '+f.title+' · '+(dn<=0?'วันนี้':dn===1?'พรุ่งนี้':thd(fs)),href:'gecc-calendar.html',w:5}); }
+  var fails=rows.filter(function(r){return r.e.status==='fail'}).sort(function(a,b){return a.e.total-b.e.total});
+  if(fails.length) out.push({lv:'warn',ic:'🔎',t:'สถานีที่เริ่มประเมินแล้วแต่ยังไม่ผ่าน '+fails.length+' แห่ง',s:'คะแนนต่ำสุด: '+(fails[0].name)+' ('+fails[0].e.total+'/300)',act:'fail',w:2.5});
+  var rk={bad:0,warn:1,info:2,ok:3}; out.sort(function(a,b){return rk[a.lv]-rk[b.lv]||a.w-b.w});
+  return out;
+}
+/* ---- สรุปภาษาง่ายๆ (สร้างจากตัวเลขตรงๆ ไม่ใช้ AI) ---- */
+function summary(items){
+  var rows=scoped(), n=rows.length; if(!n) return 'ยังไม่มีสถานีในขอบเขตที่เลือก';
+  var c=D.count, p=c(rows,'pass'), f=c(rows,'fail'), z=c(rows,'none'), st=rows.filter(function(r){return r.e.started}), avg=st.length?st.reduce(function(s,r){return s+r.e.total},0)/st.length:0;
+  var pc=function(x){return Math.round(x/n*100)};
+  var s='<b>'+scopeName()+':</b> ผ่านมาตรฐาน GECC <b>'+pc(p)+'%</b> ('+p+' จาก '+n+' สถานี) · เริ่มประเมินแล้ว '+pc(n-z)+'%'+(st.length?' · คะแนนเฉลี่ย <b>'+avg.toFixed(1)+'</b> จาก 300':'');
+  if(S.line==='all'){ var worst=null,best=null; D.LINE_NAMES.forEach(function(nm,li){ var rs=S.rows.filter(function(r){return r.lines.indexOf(li)>-1}); if(rs.length<5) return; var r1=c(rs,'pass')/rs.length; if(!worst||r1<worst.r) worst={nm:nm,r:r1}; if(!best||r1>best.r) best={nm:nm,r:r1}; }); if(worst&&best&&best.r>worst.r) s+=' · <b>'+worst.nm+'</b>ผ่านน้อยที่สุด ('+Math.round(worst.r*100)+'%)'; }
+  else { var lv=[0,1,2].map(function(l){return rows.filter(function(r){return r.e.level===l}).length}); s+=' · ระดับเป็นเลิศ '+lv[2]+' · ก้าวหน้า '+lv[1]+' · พื้นฐาน '+lv[0]; }
+  var urgent=items.filter(function(i){return i.lv==='bad'}).length;
+  s+='<br>วันนี้มี <b>'+items.length+'</b> เรื่องที่ควรดำเนินการ'+(urgent?' <span class="pill bad">เร่งด่วน '+urgent+'</span>':'');
+  return s;
+}
+function bar(){
+  var chips=[['all','ทุกสาย',S.rows.length]].concat(D.LINE_NAMES.map(function(nm,i){return [i,nm.replace('สาย',''),S.rows.filter(function(r){return r.lines.indexOf(i)>-1}).length]}));
+  return '<span class="lb">ดูข้อมูลของ</span><div class="dzx-chips" role="group" aria-label="เลือกสาย">'+chips.map(function(c){ var a=String(S.line)===String(c[0]); return '<button type="button" class="dzx-chip'+(a?' on':'')+'" aria-pressed="'+a+'" onclick="dzx.line(\''+c[0]+'\')">'+(c[0]==='all'?c[1]:'สาย'+c[1])+'<small>'+c[2]+'</small></button>'; }).join('')+'</div>'
+   +'<label class="lb" for="dzx-per">ช่วงเวลาที่ต้องติดตาม</label><select id="dzx-per" class="dzx-sel" onchange="dzx.period(this.value)">'+[[7,'7 วันข้างหน้า'],[14,'14 วันข้างหน้า'],[30,'30 วันข้างหน้า'],[0,'ทั้งหมด']].map(function(o){return '<option value="'+o[0]+'"'+(PERIOD===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>';
+}
+var first=true, EXP=false;
+function paint(){
+  var box=$('dzx'); if(!box||!isOn()) return;
+  var items=todo();
+  var lab=document.querySelector('.kpi-card .label'); if(lab){ if(!lab.__o) lab.__o=lab.textContent; lab.textContent=S.line==='all'?lab.__o:'สถานีใน'+D.LINE_NAMES[S.line]; }
+  box.innerHTML='<div class="dzx-bar">'+bar()+'</div><div class="dzx-sum" aria-live="polite"><div class="k">สรุปภาพรวมวันนี้</div><p>'+summary(items)+'</p></div>'
+   +'<div class="dzx-h" id="dzx-h">ต้องทำวันนี้ <span class="n'+(items.length?'':' ok')+'">'+items.length+'</span><small>'+(S.line==='all'?'ทั้งประเทศ':D.LINE_NAMES[S.line])+'</small></div>'
+   +(items.length?'<div class="dzx-grid">'+items.map(function(i){ var inner='<span class="ic" aria-hidden="true">'+i.ic+'</span><span class="tx"><b>'+esc(i.t)+'</b><small>'+esc(i.s)+'</small></span><span class="go">ไปดู ›</span>'; return i.act?'<a class="dzx-c '+i.lv+'" href="#dz-body" onclick="dzx.show(\''+i.act+'\');return false">'+inner+'</a>':'<a class="dzx-c '+i.lv+'" href="'+i.href+'">'+inner+'</a>'; }).join('')+'</div>':'<div class="dzx-empty">'+(scoped().some(function(r){return r.e.started})?'🎉 ไม่มีเรื่องเร่งด่วนใน'+scopeName()+'ตอนนี้':'📭 ยังไม่มีผลประเมินใน'+scopeName()+'ให้ติดตาม')+'</div>');
+  if(first&&!RM){ box.classList.add('dzx-in'); setTimeout(function(){box.classList.remove('dzx-in')},700); } first=false;
+}
+function sync(){ var sel=$('dz-line'); if(sel) sel.value=S.line==='all'?'all':String(S.line); paint(); }
+window.dzx={
+  line:function(v){ window.dz.line(v); },
+  more:function(){ EXP=!EXP; paint(); },
+  period:function(v){ PERIOD=parseInt(v,10); paint(); },
+  show:function(st){ window.dz.status(st); var t=document.querySelector('.table-block'); if(t&&t.scrollIntoView) t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); }
+};
+var ol=window.dz.line; window.dz.line=function(v){ ol(v); if(isOn()){ D.renderKpis(); D.renderBoard(); } sync(); };
+window.__dzAfter=function(mode){ fetchAll(mode==='load').then(function(){ paint(); }); };
+/* ---- ปุ่มสลับ + จุดวางแผง ---- */
+var host=document.createElement('section'); host.id='dzx'; host.setAttribute('aria-label','สรุปและเรื่องที่ต้องทำวันนี้');
+var kr=document.querySelector('.kpi-row'); kr.parentNode.insertBefore(host,kr);
+if(!REAL){
+  var sw=document.createElement('div'); sw.className='dzx-switch'; sw.setAttribute('role','group'); sw.setAttribute('aria-label','เลือกแบบที่ดู');
+  sw.innerHTML='<button data-m="old">ดูแบบเดิม</button><button data-m="new">✨ ดูแบบใหม่</button>';
+  var sy=function(){ sw.children[0].classList.toggle('on',!isOn()); sw.children[1].classList.toggle('on',isOn()); sw.children[0].setAttribute('aria-pressed',!isOn()); sw.children[1].setAttribute('aria-pressed',isOn()); };
+  sw.onclick=function(ev){ var m=ev.target.getAttribute&&ev.target.getAttribute('data-m'); if(!m) return; root.classList.toggle('dzx-on',m==='new'); try{sessionStorage.setItem('dzx',m)}catch(e){}
+    if(m==='old'){ window.dz.line('all'); } D.renderKpis(); D.renderBoard(); paint(); sy(); };
+  document.body.appendChild(sw); sy();
+}
+window.__dzAfter('load');
 })();
 </script>
 <!--GECC_NAV_START-->
