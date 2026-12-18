@@ -868,6 +868,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     <a class="nav-tab" href="gecc-innovation.html">นวัตกรรม</a>
     <a class="nav-tab" href="gecc-notifications.html">แจ้งเตือน<span class="notif-badge"></span></a>
     <a class="nav-tab" href="gecc-users.html">ผู้ใช้งาน</a>
+    <a class="nav-tab" href="gecc-criteria-builder.html">ตัวสร้างเกณฑ์</a>
     <a class="nav-tab" href="gecc-forecast.html">พยากรณ์</a>
     <a class="nav-tab" href="gecc-activity-log.html">ประวัติ</a>
     <a class="nav-tab" href="gecc-calendar.html">ปฏิทิน</a>
@@ -966,6 +967,7 @@ draw();
       <a class="qn-link" href="gecc-innovation.html">✨ นวัตกรรม</a>
       <a class="qn-link" href="gecc-notifications.html">🔔 แจ้งเตือน<span class="notif-badge"></span></a>
       <a class="qn-link" href="gecc-users.html">👤 ผู้ใช้งาน</a>
+      <a class="qn-link" href="gecc-criteria-builder.html">🧩 ตัวสร้างเกณฑ์</a>
       <a class="qn-link" href="gecc-forecast.html">🔮 พยากรณ์</a>
       <a class="qn-link" href="gecc-activity-log.html">🕒 ประวัติ</a>
       <a class="qn-link" href="gecc-calendar.html">📅 ปฏิทิน</a>
@@ -999,7 +1001,7 @@ document.addEventListener('click', function(e){
   var role = null;
   try{ role = localStorage.getItem('gecc-role'); }catch(e){}
   if(role === 'staff'){
-    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"], a[href="gecc-compare.html"], a[href="gecc-monthly.html"], a[href="gecc-progress.html"]').forEach(function(a){
+    document.querySelectorAll('a[href="gecc-dashboard.html"], a[href="gecc-users.html"], a[href="gecc-criteria-builder.html"], a[href="gecc-forecast.html"], a[href="gecc-activity-log.html"], a[href="gecc-compare.html"], a[href="gecc-monthly.html"], a[href="gecc-progress.html"]').forEach(function(a){
       a.classList.add('nav-restricted');
       a.setAttribute('title', 'ต้องใช้สิทธิ์คณะกรรมการ/ผู้บริหาร');
     });
@@ -1018,6 +1020,7 @@ const SEARCH_PAGES = [
   { label:'นวัตกรรม', sub:'ตู้แปลภาษาและ AR', href:'gecc-innovation.html', icon:'✨', restricted:false },
   { label:'แจ้งเตือน', sub:'ศูนย์รวมการแจ้งเตือน', href:'gecc-notifications.html', icon:'🔔', restricted:false },
   { label:'ผู้ใช้งาน', sub:'จัดการบัญชีและสิทธิ์', href:'gecc-users.html', icon:'👤', restricted:true },
+  { label:'ตัวสร้างเกณฑ์', sub:'ปรับระดับคะแนนและข้อความเกณฑ์', href:'gecc-criteria-builder.html', icon:'🧩', restricted:true },
   { label:'พยากรณ์', sub:'วิเคราะห์เชิงคาดการณ์', href:'gecc-forecast.html', icon:'🔮', restricted:true },
   { label:'ประวัติ', sub:'บันทึกการใช้งานระบบ', href:'gecc-activity-log.html', icon:'🕒', restricted:true },
   { label:'ปฏิทิน', sub:'ตารางตรวจประเมิน', href:'gecc-calendar.html', icon:'📅', restricted:true },
@@ -1181,7 +1184,7 @@ document.addEventListener('keydown', function(e){
     { label:'ตรวจประเมิน', pos:'gecc-feedback.html', hrefs:['gecc-audit.html','gecc-review.html'] },
     { label:'รายงานและแผน', pos:'gecc-notifications.html', hrefs:['gecc-report.html','gecc-innovation.html','gecc-calendar.html','gecc-plan.html'] },
     { label:'วิเคราะห์', pos:'gecc-notifications.html', hrefs:['gecc-compare.html','gecc-monthly.html','gecc-progress.html','gecc-certificate.html'] },
-    { label:'ผู้ดูแลระบบ', pos:'gecc-guide.html', hrefs:['gecc-users.html','gecc-forecast.html','gecc-activity-log.html'] }
+    { label:'ผู้ดูแลระบบ', pos:'gecc-guide.html', hrefs:['gecc-users.html','gecc-criteria-builder.html','gecc-forecast.html','gecc-activity-log.html'] }
   ];
   var all = [].slice.call(bar.querySelectorAll('a.nav-tab')), byHref = {};
   all.forEach(function(a){ byHref[(a.getAttribute('href') || '').split('?')[0]] = a; });
