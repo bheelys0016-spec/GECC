@@ -733,7 +733,7 @@ GeccDB.staleStations = async function(days){
 };
 /* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
 GeccDB.loadAllAuditHistory = async function(withCheckedAt){
-  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,checked_at,updated_at' : 'station_code,crit,item_no,checked,updated_at';
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,sub_checks,checked_at,updated_at' : 'station_code,crit,item_no,checked,sub_checks,updated_at';
   var out = [], from = 0, size = 1000;
   for(;;){
     var r = await sb.from('audit_items').select(cols).gte('crit', 11)
