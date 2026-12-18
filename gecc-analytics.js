@@ -62,7 +62,7 @@ function at(st, t){
   for(var i = 0; i < st.items.length; i++){ it = st.items[i]; if(it.t > t) break; n++; c1 += it.c1; q21 += it.q21; q22 += it.q22; res += it.res; }
   q21 = r1(Math.min(100, q21)); q22 = r1(Math.min(100, q22)); res = r1(Math.min(100, res));
   var total = r1(q21 + q22 + res), gate = c1 >= 15;
-  var level = !gate ? -1 : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1)));
+  var level = !gate ? -1 : (window.GeccCriteria ? GeccCriteria.idx(total) : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1))));
   return { c1:c1, q21:q21, q22:q22, res:res, total:total, level:level, started:n > 0, pass:level >= 0, n:n };
 }
 /* off 0 = ตอนนี้, 1 = สิ้นเดือนที่แล้ว, 2 = สิ้นเดือนก่อนหน้านั้น ... */

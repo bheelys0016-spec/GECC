@@ -470,6 +470,7 @@ window.GeccPicker = { mount: mount };
 <!--GECC_PICKER_END-->
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="gecc-criteria.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
 <script>
@@ -1072,7 +1073,7 @@ function calcScore(){
   const q22 = g(13).filter(i => i.narrative && i.checked).length * 10;
   const res = g(14).reduce((t, i) => t + itemPts(i), 0);
   const total = Math.round((q21 + q22 + res) * 10) / 10;
-  const level = c1 < 15 ? 'ยังไม่ผ่านเกณฑ์ด้านกายภาพ (ต้องครบ 15 ข้อ)' : total >= 280 ? 'ระดับเป็นเลิศ' : total >= 260 ? 'ระดับก้าวหน้า' : total >= 240 ? 'ระดับพื้นฐาน' : 'ต่ำกว่า 240 คะแนน';
+  const level = c1 < 15 ? 'ยังไม่ผ่านเกณฑ์ด้านกายภาพ (ต้องครบ 15 ข้อ)' : (window.GeccCriteria ? GeccCriteria.label(total) : (total >= 280 ? 'ระดับเป็นเลิศ' : total >= 260 ? 'ระดับก้าวหน้า' : total >= 240 ? 'ระดับพื้นฐาน' : 'ต่ำกว่า 240 คะแนน'));
   return { c1, q21:Math.round(q21 * 10) / 10, q22, res, total, level };
 }
 function subCap(it){ return it.mode === 'radio' ? 'เลือกได้ 1 ข้อ (ได้คะแนนตามข้อที่เลือก):' : 'เลือกได้หลายข้อ (ได้คะแนนตามข้อที่ดำเนินการ):'; }

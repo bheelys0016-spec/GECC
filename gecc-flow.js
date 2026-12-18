@@ -58,7 +58,7 @@
     Object.keys(RES).forEach(function(k){ it = items['14_' + k]; if(!it) return; if(it.c) all++; if(it.e) e++; res += resPts(k, it.s); });
     q21 = Math.round(q21 * 10) / 10;
     var total = Math.round((q21 + q22 + res) * 10) / 10, gate = c1 === 15;
-    var level = !gate ? -1 : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1)));
+    var level = !gate ? -1 : (window.GeccCriteria ? GeccCriteria.idx(total) : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1))));
     var started = all > 0 || e > 0;
     return { c1:c1, total:total, level:level, gate:gate, all:all, started:started, status: level >= 0 ? 'pass' : (started ? 'fail' : 'none') };
   }

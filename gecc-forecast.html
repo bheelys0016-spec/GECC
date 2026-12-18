@@ -253,6 +253,7 @@
 </style>
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="gecc-criteria.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
 <script>
@@ -1518,7 +1519,7 @@ var G70 = (function(){
     Object.keys(RES).forEach(function(k){ it = items['14_' + k]; if(!it) return; if(it.c) all++; if(it.e) e++; res += resPts(k, it.s); });
     q21 = Math.round(q21 * 10) / 10;
     var total = Math.round((q21 + q22 + res) * 10) / 10, gate = c1 === 15;
-    var level = !gate ? -1 : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1)));
+    var level = !gate ? -1 : (window.GeccCriteria ? GeccCriteria.idx(total) : (total >= 280 ? 2 : (total >= 260 ? 1 : (total >= 240 ? 0 : -1))));
     var started = all > 0 || e > 0;
     return { c1:c1, q21:q21, q22:q22, c2:Math.round((q21 + q22) * 10) / 10, c3:res, total:total, level:level, gate:gate, all:all, started:started, status: level >= 0 ? 'pass' : (started ? 'fail' : 'none') };
   }
@@ -1548,10 +1549,11 @@ function velocity(st, now){
   var s0 = stateAt(st, now), s1 = stateAt(st, now - VEL_DAYS * DAY);
   return { c1:(s0.c1 - s1.c1) / VEL_DAYS, q21:(s0.q21 - s1.q21) / VEL_DAYS, q22:(s0.q22 - s1.q22) / VEL_DAYS, res:(s0.res - s1.res) / VEL_DAYS, s0:s0 };
 }
+function GMIN(){ return window.GeccCriteria ? GeccCriteria.min() : 240; }
 function totalOf(s){ return Math.min(100, s.q21) + Math.min(100, s.q22) + Math.min(100, s.res); }
 function evalState(s){ // s: {c1,q21,q22,res,n} (may be fractional)
   var total = totalOf(s), gate = s.c1 >= 15 - 1e-9;
-  var level = !gate ? -1 : (total >= 280 - 1e-9 ? 2 : (total >= 260 - 1e-9 ? 1 : (total >= 240 - 1e-9 ? 0 : -1)));
+  var level = !gate ? -1 : (window.GeccCriteria ? GeccCriteria.idx(total, 1e-9) : (total >= 280 - 1e-9 ? 2 : (total >= 260 - 1e-9 ? 1 : (total >= 240 - 1e-9 ? 0 : -1))));
   return { total:total, level:level, started:s.n > 0, pass:level >= 0 };
 }
 function project(v, h, mult){
@@ -1562,12 +1564,12 @@ function velTotal(v){ return v.q21 + v.q22 + v.res; }
 function etaDays(v){
   var s = v.s0, inf = Infinity;
   function days(gap, rate){ return gap <= 1e-9 ? 0 : (rate > 1e-9 ? gap / rate : inf); }
-  return Math.max(days(15 - s.c1, v.c1), days(240 - totalOf(s), velTotal(v)));
+  return Math.max(days(15 - s.c1, v.c1), days(GMIN() - totalOf(s), velTotal(v)));
 }
 function missing(v){
   var s = v.s0, out = [], t = totalOf(s);
   if(s.c1 < 15) out.push('เกณฑ์ 1 ด้านกายภาพ เหลือ ' + (15 - s.c1) + ' ข้อ');
-  if(t < 240) out.push('คะแนนรวมขาดอีก ' + (Math.round((240 - t) * 10) / 10) + ' คะแนน (ถึง 240)');
+  if(t < GMIN()) out.push('คะแนนรวมขาดอีก ' + (Math.round((GMIN() - t) * 10) / 10) + ' คะแนน (ถึง ' + GMIN() + ')');
   if(!(v.c1 + velTotal(v) > 1e-9) && s.n > 0) out.push('ไม่มีความคืบหน้า 30 วันล่าสุด');
   return out;
 }

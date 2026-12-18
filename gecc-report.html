@@ -389,6 +389,7 @@ window.GeccPicker = { mount: mount };
 <!--GECC_PICKER_END-->
 <!--GECC_BACKEND_START-->
 <script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="gecc-criteria.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
 <script>
@@ -1610,10 +1611,11 @@ function rpScores(crits){
   const gate1 = c1Done === c1.items.length;
   let levelIdx = -1, levelText;
   if(!gate1) levelText = 'ยังไม่ผ่านเกณฑ์ด้านกายภาพ (ต้องดำเนินการให้ครบทั้ง 15 ข้อ จึงจะได้รับการตรวจประเมินในลำดับต่อไป)';
-  else if(total >= 280){ levelIdx = 2; levelText = 'ระดับเป็นเลิศ'; }
-  else if(total >= 260){ levelIdx = 1; levelText = 'ระดับก้าวหน้า'; }
-  else if(total >= 240){ levelIdx = 0; levelText = 'ระดับพื้นฐาน'; }
-  else levelText = 'คะแนนต่ำกว่า 240 คะแนน (ยังไม่ผ่านเกณฑ์การคัดกรองเอกสาร)';
+  else if(window.GeccCriteria && GeccCriteria.idx(total) >= 0){ levelIdx = GeccCriteria.idx(total); levelText = GeccCriteria.levelName(levelIdx); }
+  else if(!window.GeccCriteria && total >= 280){ levelIdx = 2; levelText = 'ระดับเป็นเลิศ'; }
+  else if(!window.GeccCriteria && total >= 260){ levelIdx = 1; levelText = 'ระดับก้าวหน้า'; }
+  else if(!window.GeccCriteria && total >= 240){ levelIdx = 0; levelText = 'ระดับพื้นฐาน'; }
+  else levelText = 'คะแนนต่ำกว่า ' + (window.GeccCriteria ? GeccCriteria.min() : 240) + ' คะแนน (ยังไม่ผ่านเกณฑ์การคัดกรองเอกสาร)';
   const evCount = crits.reduce((s, c) => s + c.items.filter(i => (i.note && i.note.trim()) || i.driveLink || (i.images && i.images.length)).length, 0);
   const imgCount = crits.reduce((s, c) => s + c.items.reduce((t, i) => t + (i.images ? i.images.length : 0), 0), 0);
   const noteCount = crits.reduce((s, c) => s + c.items.filter(i => i.note && i.note.trim()).length, 0);
