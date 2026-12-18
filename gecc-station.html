@@ -111,6 +111,40 @@
   .dir-pager button:hover:not(:disabled){ border-color:var(--amber-dim); color:var(--amber-dim); }
   .dir-pager button:disabled{ opacity:.4; cursor:default; }
   .dir-pager .pg-info{ font-size:12px; color:var(--text-dim); text-align:center; line-height:1.4; }
+
+  /* ===== รายสถานี: อ่านง่ายขึ้น (ค้นหาใหญ่ · วงแหวนคะแนน · เลื่อนโหลดต่อ) ===== */
+  .sb-wrap{ position:relative; }
+  .sb-wrap input{ font-size:14.5px !important; padding:12px 38px 12px 40px !important; border-radius:14px !important; }
+  .sb-wrap input:focus{ border-color:var(--amber) !important; box-shadow:0 0 0 2px rgba(255,176,32,.35); }
+  .sb-ic{ position:absolute; left:13px; top:50%; transform:translateY(-50%); opacity:.6; font-size:14px; pointer-events:none; }
+  .sb-k{ position:absolute; right:11px; top:50%; transform:translateY(-50%); font-size:11px; border:1px solid var(--input-border); border-radius:6px; padding:0 6px; color:var(--text-dim); background:var(--surface-alt); pointer-events:none; font-family:var(--font-mono); }
+  .dir-sort{ padding:10px 14px 0; }
+  .dir-sort select{ width:100%; font-family:var(--font-th); font-size:13px; padding:8px 10px; border-radius:12px; border:1px solid var(--input-border); background:var(--surface); color:var(--text-strong); }
+  .dir-list{ position:relative; max-height:calc(100vh - 380px); min-height:340px; overflow-y:auto; overscroll-behavior:contain; }
+  .dir-pager{ display:none; }
+  .dir-item{ justify-content:flex-start; gap:11px; }
+  .dir-item .mid{ flex:1; min-width:0; }
+  .dir-item .mid .line, .dir-item .mid .line2{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mr{ position:relative; width:42px; height:42px; flex:none; }
+  .mr svg{ transform:rotate(-90deg); display:block; }
+  .mr b{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:11.5px; font-weight:600; }
+  .lvb{ font-size:11px; font-weight:600; padding:2px 9px; border-radius:99px; border:1px solid var(--input-border); background:var(--surface-alt); color:var(--text-dim); white-space:nowrap; flex:none; }
+  .lvb.x, .status-pill.lvx{ background:rgba(255,176,32,.16); color:#A14A08; border-color:rgba(255,176,32,.5); }
+  .lvb.f, .status-pill.lvf{ background:rgba(99,102,241,.12); color:#4f46e5; border-color:rgba(99,102,241,.35); }
+  .lvb.p{ background:rgba(16,185,129,.12); color:#0A7753; border-color:rgba(16,185,129,.4); }
+  .lvb.w{ background:rgba(239,68,68,.1); color:#b91c1c; border-color:rgba(239,68,68,.4); }
+  html[data-theme="dark"] .lvb.x{ color:#F49B00; } html[data-theme="dark"] .lvb.f{ color:#a5b4fc; } html[data-theme="dark"] .lvb.p{ color:#34d399; } html[data-theme="dark"] .lvb.w{ color:#fca5a5; }
+  .sc-card{ display:grid; grid-template-columns:130px 1fr; gap:22px; align-items:center; margin:0 0 22px; padding:18px 20px; background:var(--surface-alt); border:1px solid var(--border); border-radius:16px; }
+  .bigr{ position:relative; width:120px; height:120px; }
+  .bigr svg{ transform:rotate(-90deg); display:block; }
+  .bigr b{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:26px; font-weight:600; }
+  .bigr b small{ font-family:var(--font-th); font-size:11px; font-weight:400; color:var(--text-dim); }
+  .b3{ margin-bottom:11px; font-size:13.5px; } .b3:last-of-type{ margin-bottom:0; }
+  .b3 div{ display:flex; justify-content:space-between; margin-bottom:4px; } .b3 div b{ font-family:var(--font-mono); font-weight:500; }
+  .b3 i{ display:block; height:9px; border-radius:9px; background:var(--divider); overflow:hidden; } .b3 u{ display:block; height:100%; background:linear-gradient(90deg,var(--amber),#ffcf6b); }
+  .gate-l{ margin-top:12px; font-size:13px; } .gate-l.ok{ color:#0A7753; } .gate-l.no{ color:#b91c1c; }
+  @media (max-width:900px){ .dir-list{ max-height:60vh; min-height:240px; } .sc-card{ grid-template-columns:1fr; justify-items:center; } .sc-card > div:last-child{ width:100%; } }
+  @media (prefers-reduced-motion:reduce){ .sb-wrap input{ transition:none; } }
   .src-note{ font-size:12px; color:var(--text-faint); margin:-14px 0 20px; }
   .reg-title{ font-size:13px; font-weight:700; margin:0 0 10px; color:var(--text-strong); }
   .noscore{ background:var(--surface-alt); border:1px dashed var(--input-border); border-radius:12px; padding:16px 18px; font-size:13px; color:var(--text-dim); line-height:1.7; }
@@ -858,8 +892,9 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
 
   <div class="layout">
     <div class="directory">
-      <div class="search-box"><input type="text" id="dir-search" placeholder="ค้นหาชื่อ / รหัส / ชื่อย่อสถานี..." oninput="filterList(this.value)" autocomplete="off"></div>
+      <div class="search-box"><div class="sb-wrap"><span class="sb-ic">🔍</span><input type="text" id="dir-search" placeholder="ค้นหาชื่อ / รหัส / ชื่อย่อสถานี..." oninput="filterList(this.value)" autocomplete="off"><kbd class="sb-k">/</kbd></div></div>
       <div class="line-chips" id="line-chips"></div>
+      <div class="dir-sort"><select id="dir-sort" onchange="setSort(this.value)" aria-label="เรียงลำดับ"><option value="code">เรียงตามรหัสสถานี</option><option value="name">เรียงตามชื่อ ก–ฮ</option><option value="hi">คะแนนสูง → ต่ำ</option><option value="lo">คะแนนต่ำ → สูง (ต้องดูแล)</option></select></div>
       <div class="dir-count" id="dir-count"></div>
       <div class="dir-list" id="dir-list"></div>
       <div class="dir-pager">
@@ -873,6 +908,8 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
   </div>
 </div>
 
+<script src="gecc-flow.js"></script>
+<script src="gecc-analytics.js"></script>
 <script>
 // ===== Station directory (source: SRT station code book, 18 Sep 2024) =====
 // row = [code, name TH, name EN, abbr TH, abbr EN, class (0 = unspecified), km, km reference, line indexes, branch]
@@ -1343,7 +1380,7 @@ function normKey(s){ return String(s || '').toLowerCase().replace(/[\s\.\-_()\/]
 function buildStation(r, x){
   const o = { id:r[0], name:r[1], en:r[2], abbr:r[3], abbrEn:r[4], cls:r[5], km:r[6], ref:r[7], lines:r[8], branch:r[9] };
   const d = DEMO[o.id];
-  if(d){ Object.assign(o, d); } else { o.status = 'none'; }
+  if(d){ Object.assign(o, d); } o.status = 'none'; delete o.dims;  /* คะแนนจริงมาจากผลประเมิน (GeccAn) ไม่ใช้ตัวเลขตัวอย่างเดิม */
   if(x){ o.custom = true; o.refName = x.refName || ''; if(x.coord) o.coord = x.coord; if(x.passengers) o.passengers = x.passengers; }
   o.keys = [normKey(o.name), normKey('สถานี' + o.name), normKey(o.en), normKey('station' + o.en), o.id, normKey(o.abbr), normKey(o.abbrEn)];
   if(o.legacy) o.keys.push(normKey(o.legacy));
@@ -1354,6 +1391,8 @@ function buildStation(r, x){
 const STATIONS = STATION_DATA.map(function(r){ return buildStation(r); });
 function stationByAnyId(id){ return STATIONS.find(function(s){ return s.id === id || s.legacy === id; }); }
 
+const SC = {}; let scoresReady = false;   // คะแนนจริงของแต่ละสถานี (จากผลประเมิน)
+let shown = 40, sortMode = 'code', scrollActive = false;
 let activeId = STATIONS[0].id;
 let lineFilter = 'all', queryText = '', pageNo = 0, jumpToActive = false;
 (function(){
@@ -1379,7 +1418,7 @@ function rankOf(s, q){
 function filteredStations(){
   const q = normKey(queryText);
   const list = STATIONS.filter(function(s){ return (lineFilter === 'all' || s.lines.indexOf(lineFilter) > -1) && matchesQuery(s, q); });
-  if(!q) return list;
+  if(!q) return sortList(list);
   return list.map(function(s, i){ return { s:s, i:i, r:rankOf(s, q) }; }).sort(function(a, b){ return a.r - b.r || a.i - b.i; }).map(function(x){ return x.s; });
 }
 
@@ -1394,46 +1433,69 @@ function renderChips(){
   }).join('');
 }
 
-function renderList(){
+function totalOf(s){ const c = SC[s.id]; return c && c.started ? c.total : null; }
+function sortList(list){
+  const a = list.slice();
+  if(sortMode === 'name') a.sort(function(x, y){ return x.name.localeCompare(y.name, 'th'); });
+  else if(sortMode === 'hi') a.sort(function(x, y){ const p = totalOf(x), q = totalOf(y); return (q == null ? -1 : q) - (p == null ? -1 : p); });
+  else if(sortMode === 'lo') a.sort(function(x, y){ const p = totalOf(x), q = totalOf(y); return (p == null ? 9999 : p) - (q == null ? 9999 : q); });
+  return a;
+}
+function lvKind(c){ return !c || !c.started ? 'n' : (c.level >= 2 ? 'x' : (c.level === 1 ? 'f' : (c.level === 0 ? 'p' : 'w'))); }
+function lvText(c){
+  if(!c || !c.started) return scoresReady ? 'ยังไม่เริ่ม' : '…';
+  if(c.level < 0) return 'ยังไม่ผ่าน';
+  return (window.GeccCriteria ? GeccCriteria.levelName(c.level) : GeccAn.lvName(c.level)).replace(/^ระดับ/, '');
+}
+function ringSvg(total, sz, R, W, c){
+  const col = !c || !c.started ? '#94A3B8' : (c.level >= 2 ? '#FFB020' : (c.level >= 0 ? '#10B981' : '#EF4444')), C = 2 * Math.PI * R, p = Math.min(1, (total || 0) / 300);
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + R + '" fill="none" stroke="var(--divider)" stroke-width="' + W + '"/><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + W + '" stroke-linecap="round" stroke-dasharray="' + (C * p) + ' ' + C + '"/></svg>';
+}
+function renderList(keepScroll){
   const list = filteredStations();
-  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   if(jumpToActive){
     const idx = list.findIndex(function(s){ return s.id === activeId; });
-    if(idx > -1) pageNo = Math.floor(idx / PAGE_SIZE);
+    if(idx > -1){ shown = Math.max(shown, idx + 10); scrollActive = true; }
     jumpToActive = false;
   }
-  pageNo = Math.min(Math.max(0, pageNo), pages - 1);
-  const from = pageNo * PAGE_SIZE;
-  const slice = list.slice(from, from + PAGE_SIZE);
+  shown = Math.max(40, Math.min(shown, Math.max(40, list.length)));
+  const slice = list.slice(0, shown);
   renderChips();
-  const listEl = document.getElementById('dir-list');
+  const listEl = document.getElementById('dir-list'), prevTop = listEl.scrollTop;
   listEl.innerHTML = '';
   if(!slice.length){
-    listEl.innerHTML = '<div class="dir-empty">ไม่พบสถานีที่ตรงกับ “' + queryText.replace(/</g, '&lt;') + '”<br>ลองพิมพ์ชื่อสถานี รหัสสถานี หรือชื่อย่อ (เช่น กท. / BKK / 1001)</div>';
+    listEl.innerHTML = '<div class="dir-empty">ไม่พบสถานีที่ตรงกับ “' + queryText.replace(/</g, '&lt;') + '”<br>ลองพิมพ์ชื่อสถานี รหัสสถานี หรือชื่อย่อ</div>';
   }
   slice.forEach(function(s){
+    const c = SC[s.id], t = c && c.started ? c.total : null;
     const div = document.createElement('div');
     div.className = 'dir-item' + (s.id === activeId ? ' active' : '');
-    div.onclick = function(){ activeId = s.id; renderList(); renderProfile(); };
+    div.onclick = function(){
+      activeId = s.id; renderList(true); renderProfile();
+      if(window.innerWidth <= 900){ const p = document.getElementById('profile'); if(p) p.scrollIntoView({ block:'start' }); }
+    };
     div.innerHTML =
-      '<div>' +
+      '<span class="mr">' + ringSvg(t, 42, 17, 5, c) + '<b>' + (t == null ? '–' : Math.round(t)) + '</b></span>' +
+      '<div class="mid">' +
         '<div class="name">' + escS(s.name) + (s.cls ? '<span class="cls">ชั้น ' + s.cls + '</span>' : '') + (s.custom ? '<span class="own-tag">เพิ่มเอง</span>' : '') + '</div>' +
         '<div class="line">รหัส ' + s.id + ' · ' + escS(s.abbr) + ' · ' + escS(s.abbrEn) + '</div>' +
         '<div class="line2">' + s.lines.map(function(i){ return LINE_NAMES[i]; }).join(' · ') + '</div>' +
-      '</div><span class="dot ' + s.status + '"></span>';
+      '</div><span class="lvb ' + lvKind(c) + '">' + lvText(c) + '</span>';
     listEl.appendChild(div);
   });
-  document.getElementById('dir-count').textContent = list.length ? 'แสดง ' + (from + 1) + '–' + (from + slice.length) + ' จาก ' + list.length + ' สถานี' : 'ไม่พบสถานี';
-  document.getElementById('pg-info').innerHTML = 'หน้า ' + (pageNo + 1) + ' / ' + pages;
-  document.getElementById('pg-prev').disabled = pageNo <= 0;
-  document.getElementById('pg-next').disabled = pageNo >= pages - 1;
-  const nxt = Math.min(PAGE_SIZE, list.length - (from + PAGE_SIZE));
-  document.getElementById('pg-next').textContent = nxt > 0 ? 'ถัดไป ' + nxt + ' ›' : 'ถัดไป ›';
+  if(keepScroll) listEl.scrollTop = prevTop;
+  if(scrollActive){
+    const a = listEl.querySelector('.dir-item.active');
+    if(a) listEl.scrollTop = Math.max(0, a.offsetTop - listEl.clientHeight / 2 + a.offsetHeight / 2);
+    scrollActive = false;
+  }
+  document.getElementById('dir-count').textContent = list.length ? 'แสดง ' + slice.length + ' จาก ' + list.length + ' สถานี' + (slice.length < list.length ? ' · เลื่อนลงเพื่อดูเพิ่ม' : '') : 'ไม่พบสถานี';
 }
 
 function pageMove(d){ pageNo += d; renderList(); }
-function setLine(k){ lineFilter = k; pageNo = 0; renderList(); }
-function filterList(val){ queryText = val; pageNo = 0; renderList(); }
+function setLine(k){ lineFilter = k; shown = 40; renderList(); }
+function setSort(v){ sortMode = v; shown = 40; renderList(); }
+function filterList(val){ queryText = val; shown = 40; renderList(); }
 
 // ===== Station photos (persisted in browser, downscaled) =====
 const MAX_PHOTOS = 6;
@@ -1627,7 +1689,7 @@ function renderPhotoArea(stationId){
   const warn = DBON() ? '' : sharedState === 'blocked' ? 'เปิดไฟล์จากในเครื่อง (file://) จึงโหลดรูปที่เผยแพร่ไม่ได้ — ต้องเปิดผ่านเว็บ เช่น GitHub Pages'
     : (sharedState === 'none' ? 'ยังไม่พบไฟล์ station-photos.json บนเว็บ (ยังไม่เคยเผยแพร่ หรือยังอัปโหลดไม่เสร็จ)' : '');
   const busyHtml = (photoBusy ? '<div class="pub-warn" style="color:var(--text-dim)">⏳ กำลังอัปโหลดรูปขึ้นฐานข้อมูลกลาง...</div>' : '') + (DBON() && dbPhotoError ? '<div class="pub-warn">' + dbPhotoError + '</div>' : '') + (DBON() && dbLoading[stationId] ? '<div class="pub-warn" style="color:var(--text-dim)">⏳ กำลังโหลดรูปจากฐานข้อมูลกลาง...</div>' : '');
-  const pub = (pending || warn) ? `
+  const pub = false ? `
     <div class="pub-box">
       <div class="pub-t">☁ ให้เครื่องอื่นเห็นรูปด้วย</div>
       รูปที่เพิ่มในหน้านี้เก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น${pending ? ' (ยังไม่เผยแพร่ ' + pending + ' รายการ)' : ''}
@@ -1663,43 +1725,34 @@ function distanceText(s){
 function renderProfile(){
   const s = STATIONS.find(function(x){ return x.id === activeId; });
   const lineText = s.lines.map(function(i){ return LINE_NAMES[i]; }).join(' · ');
-  const hasScore = !!s.dims;
-  const overall = hasScore ? Math.round((s.dims.physical + s.dims.quality + s.dims.outcome) / 3) : null;
-  const scoreHtml = hasScore ? `
-    <div class="info-grid">
-      <div class="info-item"><div class="label">พิกัดแผนที่</div><div class="val">${s.coord}</div></div>
-      <div class="info-item"><div class="label">ปริมาณผู้โดยสาร</div><div class="val">${s.passengers}</div></div>
-      <div class="info-item"><div class="label">คะแนนรวม GECC</div><div class="val">${overall} / 100</div></div>
-    </div>
-
-    <div class="dims">
-      <h3>คะแนนแยกตาม 3 ด้าน <span class="realtime-tag"><span class="blip"></span>เรียลไทม์</span></h3>
-      <div class="dim-row">
-        <div class="dim-top"><span class="name">ด้านกายภาพ (สถานที่ / สิ่งอำนวยความสะดวก)</span><span class="score">${s.dims.physical}</span></div>
-        <div class="dim-bar"><div class="dim-bar-fill" style="width:${s.dims.physical}%"></div></div>
+  const sc = SC[s.id];
+  const extraInfo = (s.coord || s.passengers) ? '<div class="info-grid" style="margin:0 0 22px">' + (s.coord ? '<div class="info-item"><div class="label">พิกัดแผนที่</div><div class="val">' + escS(s.coord) + '</div></div>' : '') + (s.passengers ? '<div class="info-item"><div class="label">ปริมาณผู้โดยสาร</div><div class="val">' + escS(s.passengers) + '</div></div>' : '') + '</div>' : '';
+  const bar3 = function(n, v){ return '<div class="b3"><div><span>' + n + '</span><b>' + v + '/100</b></div><i><u style="width:' + Math.min(100, v) + '%"></u></i></div>'; };
+  const scoreHtml = (sc && sc.started) ? `
+    <div class="sc-card">
+      <div class="bigr">${ringSvg(sc.total, 120, 52, 10, sc)}<b>${sc.total}<small>จาก 300</small></b></div>
+      <div>
+        ${bar3('คุณภาพ 2.1 (ประเมินคุณภาพการบริการ)', sc.q21)}${bar3('คุณภาพ 2.2 (การเขียนบรรยาย)', sc.q22)}${bar3('ผลลัพธ์', sc.res)}
+        <div class="gate-l ${sc.c1 >= 15 ? 'ok' : 'no'}">${sc.c1 >= 15 ? '✓ ผ่านเงื่อนไขขั้นต้น 15/15 ข้อ' : '✗ เงื่อนไขขั้นต้น ' + sc.c1 + '/15 ข้อ — ยังไม่ผ่าน'}</div>
       </div>
-      <div class="dim-row">
-        <div class="dim-top"><span class="name">ด้านคุณภาพการให้บริการ</span><span class="score">${s.dims.quality}</span></div>
-        <div class="dim-bar"><div class="dim-bar-fill" style="width:${s.dims.quality}%"></div></div>
-      </div>
-      <div class="dim-row">
-        <div class="dim-top"><span class="name">ด้านผลลัพธ์ / ความพึงพอใจ</span><span class="score">${s.dims.outcome}</span></div>
-        <div class="dim-bar"><div class="dim-bar-fill" style="width:${s.dims.outcome}%"></div></div>
-      </div>
-    </div>` : `
-    ${(s.coord || s.passengers) ? '<div class="info-grid">' + (s.coord ? '<div class="info-item"><div class="label">พิกัดแผนที่</div><div class="val">' + escS(s.coord) + '</div></div>' : '') + (s.passengers ? '<div class="info-item"><div class="label">ปริมาณผู้โดยสาร</div><div class="val">' + escS(s.passengers) + '</div></div>' : '') + '</div>' : ''}
-    <div class="noscore">ยังไม่มีข้อมูลคะแนน GECC ของสถานีนี้ในระบบ — เมื่อมีการประเมินตนเองหรือตรวจประเมิน คะแนนแยก 3 ด้านจะแสดงที่นี่</div>`;
+    </div>${extraInfo}` : `
+    <div class="noscore" style="margin-bottom:22px">${scoresReady ? 'ยังไม่มีข้อมูลคะแนน GECC ของสถานีนี้ — คะแนนจะแสดงเมื่อสถานีเริ่มประเมินตนเอง' : 'กำลังโหลดคะแนน…'}</div>${extraInfo}`;
+  const pill = (sc && sc.started)
+    ? (sc.level >= 0 ? '<span class="status-pill good">' + lvText(sc) + '</span>' : '<span class="status-pill amber">ยังไม่ผ่านมาตรฐาน</span>')
+    : '<span class="status-pill none">' + (scoresReady ? 'ยังไม่เริ่มประเมิน' : 'กำลังโหลด…') + '</span>';
   document.getElementById('profile').innerHTML = `
     <div class="profile-head">
       <div>
         <h2>${escS(displayName(s))}</h2>
-        <div class="meta">${lineText}${s.branch ? ' · สาย' + escS(s.branch) : ''} · รหัสสถานี ${s.id}</div>
+        <div class="meta">${lineText} · รหัสสถานี ${s.id}</div>
       </div>
-      <span class="status-pill ${s.status}">${statusLabel(s.status)}</span>
+      ${pill}
     </div>
 
     ${(s.custom && isOfficer()) ? '<div class="cs-bar">🆕 สถานีที่เพิ่มเอง <span style="flex:1"></span><button onclick="openStationForm(\'' + s.id + '\')">✏️ แก้ไขข้อมูลสถานี</button><button class="danger" onclick="deleteCustomStation(\'' + s.id + '\')">🗑 ลบสถานี</button></div>' : ''}
     ${renderPhotoArea(s.id)}
+
+    ${scoreHtml}
 
     <div class="reg-title">ข้อมูลทะเบียนสถานี (ตามสมุดเลขรหัสแทนชื่อสถานี)</div>
     <div class="info-grid">
@@ -1710,7 +1763,6 @@ function renderProfile(){
       <div class="info-item"><div class="label">ระยะทาง</div><div class="val">${distanceText(s)}</div></div>
       <div class="info-item"><div class="label">สายการเดินรถ</div><div class="val">${lineText}</div></div>
     </div>
-    ${scoreHtml}
   `;
 }
 
@@ -1832,6 +1884,29 @@ async function deleteCustomStation(code){
 renderList();
 renderProfile();
 loadCustom();
+async function loadScores(){
+  try{
+    if(!window.GeccAn || !window.GeccFlow) return;
+    const d = await GeccAn.load(), now = Date.now();
+    d.sts.forEach(function(st){ SC[st.code] = GeccAn.at(st, now); });
+  }catch(e){}
+  scoresReady = true; renderList(true); renderProfile();
+}
+loadScores();
+document.getElementById('dir-list').addEventListener('scroll', function(){
+  const el = this;
+  if(el.scrollTop + el.clientHeight > el.scrollHeight - 160){
+    const n = filteredStations().length;
+    if(shown < n){ shown += 40; renderList(true); }
+  }
+});
+document.addEventListener('keydown', function(e){
+  const t = document.activeElement, tag = t && t.tagName;
+  if(e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT'){
+    const i = document.getElementById('dir-search');
+    if(i && i.offsetParent){ e.preventDefault(); i.focus(); }
+  }
+});
 </script>
 
 <script>
