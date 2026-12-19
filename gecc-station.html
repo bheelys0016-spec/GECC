@@ -1473,6 +1473,7 @@ function renderList(keepScroll){
     const c = SC[s.id], t = c && c.started ? c.total : null;
     const div = document.createElement('div');
     div.className = 'dir-item' + (s.id === activeId ? ' active' : '');
+    div.setAttribute('data-sid', s.id);
     div.onclick = function(){
       activeId = s.id; renderList(true); renderProfile();
       if(window.innerWidth <= 900){ const p = document.getElementById('profile'); if(p) p.scrollIntoView({ block:'start' }); }
