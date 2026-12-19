@@ -111,6 +111,10 @@ var CSS = '@media screen and (prefers-reduced-motion:no-preference){'
 + '.gm-au i:nth-child(3){left:20%;bottom:-220px;background:radial-gradient(circle,var(--a3) 0,transparent 66%);animation-duration:31s;animation-delay:-14s}'
 + '.gm-day{--a1:rgba(255,176,32,.20);--a2:rgba(255,120,120,.14);--a3:rgba(96,165,250,.16)}'
 + '.gm-night{--a1:rgba(99,102,241,.26);--a2:rgba(45,212,191,.16);--a3:rgba(255,176,32,.12)}'
++ '#gm-fx{position:fixed;inset:0;z-index:9990;pointer-events:none;overflow:hidden;view-transition-name:gm-fx}'
++ '#gm-fx .gm-train{position:absolute;left:0;bottom:0;will-change:transform;filter:drop-shadow(0 0 30px rgba(0,0,0,.5))}'
++ '#gm-fx .gm-sp{position:absolute;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55));opacity:0}'
++ 'html.gm-vt::view-transition-group(gm-fx){animation:none}html.gm-vt::view-transition-old(gm-fx){display:none}html.gm-vt::view-transition-new(gm-fx){animation:none}'
 + '.gm-tk{position:fixed;inset:0;z-index:9996;display:grid;place-items:center;pointer-events:none;background:rgba(14,17,40,0);transition:background .3s}'
 + '.gm-tk.show{background:rgba(14,17,40,.38)}'
 + '.gm-tkw{position:relative;width:min(340px,86vw);height:132px;transform:translateY(24px) scale(.92);opacity:0;transition:transform .45s cubic-bezier(.2,1.2,.3,1),opacity .3s}'
@@ -521,9 +525,48 @@ if(typeof origTheme === 'function' && document.startViewTransition){
     if(tg && (!e.clientX && !e.clientY)){ var b = tg.getBoundingClientRect(); lx = b.left + b.width / 2; ly = b.top + b.height / 2; }
     else if(e.clientX || e.clientY){ lx = e.clientX; ly = e.clientY; }
   }, true);
+
+  /* รถไฟขบวนสูงเต็มจอวิ่งผ่านหน้า — โหมดใหม่โผล่ตามหางขบวนพอดี (เครื่องประหยัดใช้วงแหวนแทน) */
+  function trainSVG(cars, right, sc){
+    var H = 170, W = 380 + cars * 310, g = '', i, k;
+    for(i = 0; i < cars; i++){ var x = i * 310;
+      g += '<rect x="' + x + '" y="6" width="306" height="164" fill="#2c3270"/><rect x="' + x + '" y="6" width="306" height="12" fill="#232a5e"/><rect x="' + x + '" y="112" width="306" height="14" fill="#FFB020"/><rect x="' + x + '" y="146" width="306" height="24" fill="#161A3A"/>';
+      for(k = 0; k < 5; k++) g += '<rect x="' + (x + 20 + k * 56) + '" y="32" width="42" height="64" rx="9" fill="#ffd27a"/><rect x="' + (x + 20 + k * 56) + '" y="32" width="42" height="64" rx="9" fill="#fff" opacity=".16"/>';
+      g += '<rect x="' + (x + 302) + '" y="40" width="10" height="100" fill="#161A3A"/>';
+      [56, 250].forEach(function(c){ g += '<circle cx="' + (x + c) + '" cy="168" r="16" fill="#0e1130"/><circle cx="' + (x + c) + '" cy="168" r="6" fill="#8d94c9"/>'; });
+    }
+    var x0 = cars * 310;
+    g += '<path d="M' + x0 + ' 6h236q40 0 70 46l24 34v84H' + x0 + 'z" fill="#FFB020"/><path d="M' + (x0 + 226) + ' 14q50 2 76 44l12 20h-88z" fill="#161A3A"/><path d="M' + (x0 + 240) + ' 24q36 4 56 36l6 12h-62z" fill="#8fd0ff" opacity=".8"/>';
+    g += '<rect x="' + (x0 + 22) + '" y="30" width="160" height="64" rx="10" fill="#161A3A"/><rect x="' + (x0 + 34) + '" y="42" width="44" height="40" rx="6" fill="#ffd27a"/><rect x="' + (x0 + 92) + '" y="42" width="44" height="40" rx="6" fill="#ffd27a"/>';
+    g += '<rect x="' + x0 + '" y="112" width="' + (W - x0) + '" height="14" fill="#161A3A" opacity=".9"/><rect x="' + x0 + '" y="146" width="' + (W - x0) + '" height="24" fill="#161A3A"/><circle cx="' + (x0 + 366) + '" cy="112" r="9" fill="#fff6c9"/><circle cx="' + (x0 + 366) + '" cy="112" r="34" fill="#fff6c9" opacity=".28"/>';
+    [60, 140, 290].forEach(function(c){ g += '<circle cx="' + (x0 + c) + '" cy="168" r="16" fill="#0e1130"/><circle cx="' + (x0 + c) + '" cy="168" r="6" fill="#8d94c9"/>'; });
+    var w = Math.round(W * sc), h = Math.round(H * sc);
+    return { w:w, svg:'<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + (right ? g : '<g transform="translate(' + W + ',0) scale(-1,1)">' + g + '</g>') + '</svg>' };
+  }
+  function trainSwitch(root){
+    var vw = innerWidth, vh = innerHeight, toDark = root.getAttribute('data-theme') !== 'dark', right = toDark, sc = vh / 170, cars = 1, T = trainSVG(cars, right, sc);
+    while(T.w < vw * 1.15 && cars < 8){ cars++; T = trainSVG(cars, right, sc); }
+    var L = T.w, dur = 2100, ease = 'cubic-bezier(.5,0,.5,1)', dist = vw + L;
+    var fx = document.createElement('div'); fx.id = 'gm-fx'; fx.setAttribute('aria-hidden', 'true');
+    var tr = document.createElement('div'); tr.className = 'gm-train'; tr.innerHTML = T.svg; tr.style.left = (right ? -L : vw) + 'px';
+    fx.appendChild(tr); document.body.appendChild(fx); root.classList.add('gm-vt');
+    for(var i = 0; i < 8; i++){ var sp = document.createElement('i'), w = 120 + Math.random() * 220; sp.className = 'gm-sp'; sp.style.width = w + 'px'; sp.style.bottom = (20 + Math.random() * (vh - 40)) + 'px'; sp.style.left = (right ? -w : vw) + 'px'; fx.appendChild(sp);
+      (function(sp, w, i){ var d = right ? vw + w * 2 : -(vw + w * 2), fl = right ? '' : ' scaleX(-1)';
+        sp.animate([{ opacity:0, transform:'translateX(0)' + fl }, { opacity:.9, offset:.3 }, { opacity:0, transform:'translateX(' + d + 'px)' + fl }], { duration:dur * .7, delay:dur * .12 + i * 40, easing:'ease-in' }); })(sp, w, i); }
+    var a = tr.animate([{ transform:'translateX(0)' }, { transform:'translateX(' + (right ? dist : -dist) + 'px)' }], { duration:dur, easing:ease, fill:'forwards' });
+    function done(){ if(fx.parentNode) fx.remove(); root.classList.remove('gm-vt'); }
+    var t;
+    try{ t = document.startViewTransition(function(){ origTheme(); }); }catch(err){ done(); return origTheme(); }
+    t.ready.then(function(){
+      var from = right ? 'inset(0 ' + dist + 'px 0 0)' : 'inset(0 0 0 ' + dist + 'px)', to = right ? 'inset(0 0px 0 0)' : 'inset(0 0 0 0px)';
+      root.animate({ clipPath:[from, to] }, { duration:dur, easing:ease, fill:'forwards', pseudoElement:'::view-transition-new(root)' });
+    }).catch(function(){});
+    a.onfinish = done; setTimeout(done, dur + 600);
+  }
   window.toggleTheme = function(){
     var root = document.documentElement;
     if(RM() || root.classList.contains('gm-vt')) return origTheme();
+    if(!LITE) return trainSwitch(root);
     var x = lx, y = ly, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add('gm-vt');
     var t;
