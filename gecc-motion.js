@@ -48,6 +48,7 @@ var CSS = '@media screen and (prefers-reduced-motion:no-preference){'
 + '#gm-toast.show{opacity:1;transform:translate(-50%,0)}'
 + '#gm-cf{position:fixed;inset:0;pointer-events:none;z-index:9998}'
 + 'html.gm-vt::view-transition-old(root),html.gm-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}'
++ 'html .gm-odo,html .gm-odo .dg,html .gm-odo .col,html .gm-odo .ch{font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;color:inherit!important;letter-spacing:inherit}'
 + '.gm-odo{display:inline-flex;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:bottom;font-variant-numeric:tabular-nums}'
 + '.gm-odo .dg{display:inline-block;height:1.2em;overflow:hidden}'
 + '.gm-odo .col{display:block;transition:transform 1.3s cubic-bezier(.2,.8,.2,1);transition-delay:var(--dl,0ms)}'
@@ -87,6 +88,49 @@ var CSS = '@media screen and (prefers-reduced-motion:no-preference){'
 + '@media screen and (prefers-reduced-motion:no-preference) and (hover:hover){'
 + '.kpi-card,.ex-card,.ex-k,.sumbox{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}'
 + '.kpi-card:hover,.ex-card:hover,.ex-k:hover,.sumbox:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(22,26,58,.14)}'
+
++ '@keyframes gm-puff{0%{opacity:0;transform:translate(0,0) scale(.5)}30%{opacity:.5}100%{opacity:0;transform:translate(14px,-26px) scale(1.5)}}'
++ '@keyframes gm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}'
++ '.gm-em{display:block;width:150px;max-width:60%;height:auto;margin:0 auto 8px;color:inherit;overflow:visible}'
++ '.dir-empty .gm-em{width:110px}'
++ '.gm-em .wt{animation:gm-bob 2.4s ease-in-out infinite}'
++ '.gm-em .pf{transform-box:fill-box;transform-origin:center;animation:gm-puff 2.6s ease-out infinite;opacity:0}'
++ '.gm-em .pf:nth-of-type(2){animation-delay:.85s}.gm-em .pf:nth-of-type(3){animation-delay:1.7s}'
++ '.gm-gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,176,32,.13),transparent 62%)}'
++ '.gm-gl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:radial-gradient(150px circle at var(--mx,50%) var(--my,50%),rgba(255,176,32,.95),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}'
++ '.gm-tl-on>.gm-gl{opacity:1}'
++ '.gm-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}'
++ '.gm-orb{position:absolute;width:46px;height:46px;border-radius:50%;transition:left 1.2s cubic-bezier(.2,.8,.2,1),top 1.2s cubic-bezier(.2,.8,.2,1),background .8s,box-shadow .8s;opacity:.95}'
++ '.gm-st{position:absolute;inset:0;opacity:0;transition:opacity 1s}.gm-night .gm-st{opacity:1}'
++ '.gm-st i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:gm-tw 3.2s ease-in-out infinite}'
++ '@keyframes gm-tw{0%,100%{opacity:.25}50%{opacity:1}}'
++ '.gm-au i{position:absolute;width:460px;height:460px;border-radius:50%;opacity:.5;animation:gm-dr 22s ease-in-out infinite alternate;will-change:transform}'
++ '@keyframes gm-dr{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-40px) scale(1.18)}}'
++ '.gm-au i:nth-child(1){left:-120px;top:-100px;background:radial-gradient(circle,var(--a1) 0,transparent 66%)}'
++ '.gm-au i:nth-child(2){right:-160px;top:30%;background:radial-gradient(circle,var(--a2) 0,transparent 66%);animation-duration:27s;animation-delay:-8s}'
++ '.gm-au i:nth-child(3){left:20%;bottom:-220px;background:radial-gradient(circle,var(--a3) 0,transparent 66%);animation-duration:31s;animation-delay:-14s}'
++ '.gm-day{--a1:rgba(255,176,32,.20);--a2:rgba(255,120,120,.14);--a3:rgba(96,165,250,.16)}'
++ '.gm-night{--a1:rgba(99,102,241,.26);--a2:rgba(45,212,191,.16);--a3:rgba(255,176,32,.12)}'
++ '.gm-tk{position:fixed;inset:0;z-index:9996;display:grid;place-items:center;pointer-events:none;background:rgba(14,17,40,0);transition:background .3s}'
++ '.gm-tk.show{background:rgba(14,17,40,.38)}'
++ '.gm-tkw{position:relative;width:min(340px,86vw);height:132px;transform:translateY(24px) scale(.92);opacity:0;transition:transform .45s cubic-bezier(.2,1.2,.3,1),opacity .3s}'
++ '.gm-tk.show .gm-tkw{transform:none;opacity:1}'
++ '.gm-tk.out .gm-tkw{transform:translateY(-18px) scale(.96);opacity:0;transition:transform .35s,opacity .3s}'
++ '.gm-tkp{position:absolute;top:0;height:100%;background:linear-gradient(135deg,#FFE3A3,#FFB020);color:#161A3A;box-shadow:0 14px 34px rgba(0,0,0,.35);padding:14px 16px;box-sizing:border-box;font-family:inherit;overflow:hidden}'
++ '.gm-tkl{left:0;width:68%;border-radius:12px 0 0 12px}'
++ '.gm-tkr{right:0;width:32%;border-radius:0 12px 12px 0;border-left:2px dashed rgba(22,26,58,.35);display:grid;place-items:center;text-align:center;font-weight:800;font-size:13px}'
++ '.gm-tkl b{display:block;font-size:17px;margin-top:2px}.gm-tkl small{display:block;font-size:12px;opacity:.75;margin-top:4px}.gm-tkl em{font-style:normal;font-size:11px;letter-spacing:.14em;opacity:.65;font-family:"JetBrains Mono",monospace}'
++ '.gm-tkp::before,.gm-tkp::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:rgba(14,17,40,.9);top:50%;margin-top:-8px}'
++ '.gm-tkl::before{left:-8px}.gm-tkr::after{right:-8px}'
++ '.gm-tkl::after{right:-8px;opacity:0;transition:opacity .2s .1s}.gm-tkr::before{left:-8px;opacity:0;transition:opacity .2s .1s}'
++ '.gm-tk.tear .gm-tkl::after,.gm-tk.tear .gm-tkr::before{opacity:1}'
++ '.gm-hol{position:absolute;left:16px;bottom:12px;display:flex;gap:6px}.gm-hol i{width:9px;height:9px;border-radius:50%;background:rgba(14,17,40,.85);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.4,1)}'
++ '.gm-hol i.on{transform:scale(1)}'
++ '.gm-tk.tear .gm-tkl{transform:translate(-14px,6px) rotate(-5deg);transition:transform .55s cubic-bezier(.3,1.4,.4,1)}'
++ '.gm-tk.tear .gm-tkr{transform:translate(16px,-4px) rotate(6deg);transition:transform .55s cubic-bezier(.3,1.4,.4,1)}'
++ '.gm-tkr span{display:block;transform:rotate(-8deg);border:2px solid #047857;color:#047857;border-radius:6px;padding:2px 7px;opacity:0;transform:scale(1.6) rotate(-8deg);transition:transform .35s cubic-bezier(.3,1.5,.4,1) .35s,opacity .2s .35s}'
++ '.gm-tk.tear .gm-tkr span{opacity:1;transform:scale(1) rotate(-8deg)}'
++ '.gm-tk.lite .gm-tkl,.gm-tk.lite .gm-tkr{transform:none!important}'
 + '}';
 var st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS;
 (document.head || document.documentElement).appendChild(st);
@@ -365,6 +409,107 @@ if(certEl && certEl.animate){
     certEl.animate([{ transform:'translateY(-10px)', opacity:.4 }, { transform:'translateY(3px)', opacity:1, offset:.55 }, { transform:'translateY(-1px)', offset:.8 }, { transform:'none' }], { duration:520, easing:'ease-out' });
   }).observe(certEl, { childList:true });
 }
+
+
+/* ================= v4: เอฟเฟกต์เมาส์ · ฉากฟ้ากลางวัน/กลางคืน · หน้าว่าง · ตั๋วส่งผล ================= */
+var FINE = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+/* ---------- 7) การ์ดเอียงตามเมาส์ + ขอบเรืองแสงตามเมาส์ (เฉพาะเมาส์จริง, ไม่ใช้ในโหมดประหยัด) ---------- */
+if(FINE && !LITE){
+  var TILT = '.kpi-card,.ex-k,.sumbox', tcur = null, traf = 0, tev = null;
+  function tdo(){
+    traf = 0; var el = tcur, e = tev; if(!el || !e) return;
+    var r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', (px * 100) + '%'); el.style.setProperty('--my', (py * 100) + '%');
+    el.style.transform = 'perspective(800px) rotateX(' + ((.5 - py) * 7).toFixed(2) + 'deg) rotateY(' + ((px - .5) * 9).toFixed(2) + 'deg) translateY(-3px)';
+  }
+  function tend(el){ if(!el) return; el.classList.remove('gm-tl-on'); el.style.transform = ''; }
+  document.addEventListener('pointermove', function(e){
+    if(e.pointerType && e.pointerType !== 'mouse') return;
+    var el = e.target && e.target.closest ? e.target.closest(TILT) : null;
+    if(el !== tcur){ tend(tcur); tcur = el;
+      if(el){ if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        if(!el.querySelector(':scope>.gm-gl')){ var g = document.createElement('i'); g.className = 'gm-gl'; g.setAttribute('aria-hidden', 'true'); el.appendChild(g); }
+        el.classList.add('gm-tl-on'); } }
+    if(el){ tev = e; if(!traf) traf = requestAnimationFrame(tdo); }
+  }, { passive:true });
+  document.addEventListener('pointerout', function(e){ if(!e.relatedTarget){ tend(tcur); tcur = null; } }, true);
+  /* ปุ่มเข้าสู่ระบบ: ดึงเข้าหาเมาส์เบาๆ (ระยะใกล้ๆ เท่านั้น) */
+  var lb = document.getElementById('submit-btn');
+  if(lb){ lb.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+    document.addEventListener('pointermove', function(e){
+      var r = lb.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      lb.style.transform = Math.hypot(dx, dy) < 90 ? 'translate(' + (dx * .12).toFixed(1) + 'px,' + (dy * .2).toFixed(1) + 'px)' : '';
+    }, { passive:true }); }
+}
+
+/* ---------- 8 + 10) ฉากหลังหน้าเข้าสู่ระบบ: ดวงอาทิตย์/ดวงจันทร์ตามเวลาจริง + หมอกสีไล่เฉด ---------- */
+var scn = document.querySelector('body > .stage > .scene');
+if(scn && !scn.querySelector('.gm-sky')){
+  var sky = document.createElement('div'); sky.className = 'gm-sky'; sky.setAttribute('aria-hidden', 'true');
+  var orb = document.createElement('i'); orb.className = 'gm-orb';
+  var stars = document.createElement('div'); stars.className = 'gm-st';
+  for(var si = 0; si < 26; si++){ var sx = document.createElement('i'); sx.style.left = (Math.random() * 100) + '%'; sx.style.top = (Math.random() * 62) + '%'; sx.style.animationDelay = (Math.random() * 3) + 's'; if(LITE) sx.style.animation = 'none'; stars.appendChild(sx); }
+  sky.appendChild(stars);
+  if(!LITE){ var au = document.createElement('div'); au.className = 'gm-au'; au.innerHTML = '<i></i><i></i><i></i>'; sky.appendChild(au); }
+  sky.appendChild(orb); scn.insertBefore(sky, scn.firstChild);
+  function skyNow(){
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    var dark = rt.getAttribute('data-theme') === 'dark';
+    var night = dark || h >= 18.5 || h < 5.5;
+    var prog = night ? (dark && h >= 5.5 && h < 18.5 ? .5 : (((h >= 18.5 ? h - 18.5 : h + 5.5)) / 11)) : (h - 5.5) / 13;
+    scn.classList.toggle('gm-night', night); scn.classList.toggle('gm-day', !night); rt.classList.toggle('gm-night', night);
+    orb.style.left = (60 + prog * 30) + '%'; orb.style.top = (27 - Math.sin(prog * Math.PI) * 20) + '%';
+    orb.style.background = night ? '#EEF0FF' : '#FFD66B';
+    orb.style.boxShadow = night ? '0 0 32px 8px rgba(220,225,255,.35)' : '0 0 54px 16px rgba(255,200,80,.45)';
+  }
+  skyNow(); setInterval(skyNow, 300000);
+  try{ new MutationObserver(skyNow).observe(rt, { attributes:true, attributeFilter:['data-theme'] }); }catch(e){}
+}
+
+/* ---------- 9) หน้าว่าง: รถไฟจอดรอพร้อมไอน้ำ ---------- */
+var EMPTY = '.rv-empty,.pl-empty,.ex-empty,.sat-empty,.empty-state,.dir-empty';
+var EMSVG = '<svg class="gm-em" viewBox="0 0 220 90" aria-hidden="true" focusable="false"><g stroke="currentColor" opacity=".3"><line x1="0" y1="80" x2="220" y2="80" stroke-width="3"/><line x1="0" y1="86" x2="220" y2="86" stroke-width="1.5"/></g>'
+  + '<g class="wt"><rect x="20" y="40" width="108" height="32" rx="7" fill="#2c3270"/><rect x="34" y="47" width="16" height="12" rx="2" fill="#FFB020"/><rect x="58" y="47" width="16" height="12" rx="2" fill="#FFB020"/><rect x="82" y="47" width="16" height="12" rx="2" fill="#FFB020" opacity=".7"/>'
+  + '<rect x="128" y="46" width="34" height="26" rx="5" fill="#FFB020"/><rect x="136" y="51" width="12" height="9" rx="2" fill="#161A3A"/><circle cx="42" cy="74" r="5" fill="#161A3A"/><circle cx="104" cy="74" r="5" fill="#161A3A"/><circle cx="144" cy="74" r="5" fill="#161A3A"/>'
+  + '<circle class="pf" cx="152" cy="38" r="7" fill="currentColor" opacity=".35"/><circle class="pf" cx="152" cy="38" r="7" fill="currentColor" opacity=".35"/><circle class="pf" cx="152" cy="38" r="7" fill="currentColor" opacity=".35"/></g></svg>';
+function emptyize(el){
+  if(el._gme) return;
+  var t = (el.textContent || '').trim(); if(!t || /กำลังโหลด/.test(t)) return;
+  if(el.querySelector(':scope>.gm-em') || el.closest('.no-gm')) return;
+  el._gme = 1; el.insertAdjacentHTML('afterbegin', EMSVG);
+}
+function scanEmpty(root){
+  if(!root || !root.querySelectorAll) return;
+  if(root.matches && root.matches(EMPTY)) emptyize(root);
+  var l = root.querySelectorAll(EMPTY); for(var i = 0; i < l.length; i++) emptyize(l[i]);
+}
+scanEmpty(document);
+try{ new MutationObserver(function(ms){
+  for(var i = 0; i < ms.length; i++){ var a = ms[i].addedNodes; for(var j = 0; j < a.length; j++) if(a[j].nodeType === 1) scanEmpty(a[j]); }
+}).observe(document.body, { childList:true, subtree:true }); }catch(e){}
+
+/* ---------- 6) ตั๋วโดยสาร: เจาะรูแล้วฉีกตามรอยปรุ เมื่อส่งผลประเมิน/ตรวจรับรอง ---------- */
+function ticket(kind){
+  var old = document.getElementById('gm-tk'); if(old) old.remove();
+  var d = new Date(), pad = function(n){ return n < 10 ? '0' + n : '' + n; };
+  var no = String(d.getFullYear() % 100) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+  var ttl = kind === 'approved' ? 'ตรวจรับรองแล้ว' : 'ส่งผลประเมินแล้ว';
+  var el = document.createElement('div'); el.id = 'gm-tk'; el.className = 'gm-tk' + (LITE ? ' lite' : ''); el.setAttribute('role', 'status');
+  el.innerHTML = '<div class="gm-tkw"><div class="gm-tkp gm-tkl"><em>SMART RAIL · GECC</em><b>' + ttl + '</b><small>เลขที่ ' + no + ' · ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + (d.getFullYear() + 543) + '</small><div class="gm-hol"><i></i><i></i><i></i><i></i><i></i></div></div><div class="gm-tkp gm-tkr"><span>ผ่าน ✓</span></div></div>';
+  document.body.appendChild(el);
+  var hs = el.querySelectorAll('.gm-hol i'), T = [];
+  function at(fn, ms){ T.push(setTimeout(fn, ms)); }
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+  if(LITE){ for(var i = 0; i < hs.length; i++) hs[i].classList.add('on'); at(function(){ el.classList.add('tear'); }, 200); }
+  else { for(var k = 0; k < hs.length; k++) (function(n){ at(function(){ hs[n].classList.add('on'); }, 450 + n * 160); })(k); at(function(){ el.classList.add('tear'); }, 450 + hs.length * 160 + 250); }
+  at(function(){ el.classList.add('out'); }, LITE ? 2200 : 3600); at(function(){ el.remove(); }, LITE ? 2600 : 4000);
+}
+window.addEventListener('gecc-ai', function(e){
+  var t = e && e.detail && e.detail.type;
+  if(t === 'submitted' || t === 'approved') ticket(t);
+});
+window.GeccMotion.ticket = ticket;
 
 window.GeccMotion.celebrate = celebrate;
 /* ---------- สลับกลางวัน/กลางคืนแบบวงกลมขยายจากจุดที่กด ---------- */
