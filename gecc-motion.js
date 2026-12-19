@@ -14,13 +14,13 @@ try{
   try{ sv = localStorage.getItem('gecc-motion'); }catch(e){}
   var nv = navigator, cn = nv.connection || {};
   var weak = (nv.deviceMemory && nv.deviceMemory <= 2) || (nv.hardwareConcurrency && nv.hardwareConcurrency <= 2) || cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '');
-  MODE = qm ? qm[1] : (sv === 'full' || sv === 'lite' || sv === 'off') ? sv : (weak ? 'lite' : 'full');
+  MODE = qm ? qm[1] : (sv === 'full' || sv === 'lite' || sv === 'off') ? sv : 'lite';
 }catch(e){}
 var LITE = MODE === 'lite';
 function RM(){ return !!mq.matches || MODE === 'off'; }
 window.GeccMotion = { enabled:function(){ return !RM(); }, mode:MODE };
 if(MODE === 'off') return;
-var XVT = !LITE && 'PageSwapEvent' in window && !mq.matches;   /* เปลี่ยนหน้าข้ามไฟล์แบบต่อเนื่อง (เบราว์เซอร์รุ่นใหม่) */
+var XVT = false;   /* เปลี่ยนหน้าข้ามไฟล์แบบต่อเนื่อง (เบราว์เซอร์รุ่นใหม่) */
 var rt = document.documentElement; if(LITE) rt.classList.add('gm-lite'); if(XVT) rt.classList.add('gm-xvt');
 
 var CSS = '@media screen and (prefers-reduced-motion:no-preference){'
@@ -30,7 +30,6 @@ var CSS = '@media screen and (prefers-reduced-motion:no-preference){'
 + '@keyframes gm-ring{from{box-shadow:0 0 0 0 rgba(255,176,32,.75)}to{box-shadow:0 0 0 13px rgba(255,176,32,0)}}'
 + '@keyframes gm-shine{to{left:130%}}'
 + '@keyframes gm-bob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}'
-+ 'html:not(.gm-xvt){animation:gm-fade .4s ease backwards}'
 + 'html.gm-out{opacity:0;transition:opacity .15s ease}'
 + 'html .gm-pre{opacity:0;transform:translateY(14px)}'
 + 'html .gm-in{opacity:1;transform:none;transition:opacity .5s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:var(--gd,0ms)}'
@@ -81,8 +80,6 @@ var CSS = '@media screen and (prefers-reduced-motion:no-preference){'
 + '@keyframes gm-up{to{opacity:1;transform:none}}'
 + '.gm-lc button{margin-top:16px;border:0;background:#FFB020;color:#161A3A;font:inherit;font-weight:700;padding:8px 22px;border-radius:10px;cursor:pointer}'
 + '}'
-+ '@media screen and (prefers-reduced-motion:no-preference){html.gm-xvt .topbar{view-transition-name:gm-top}}'
-+ '@media screen and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}html.gm-xvt::view-transition-old(root){animation-duration:.18s}html.gm-xvt::view-transition-new(root){animation-duration:.28s}}'
 + '@media screen and (prefers-reduced-motion:no-preference){'
 + '}'
 + '@media screen and (prefers-reduced-motion:no-preference) and (hover:hover){'
@@ -156,7 +153,7 @@ function whenVisible(el, fn){
 /* ---------- การ์ดลอยขึ้น ---------- */
 var batchAt = 0, batchN = 0;
 function rise(el){
-  if(el._gmr) return; el._gmr = 1;
+  if(LITE || el._gmr) return; el._gmr = 1;
   if(el.closest && el.closest('.no-gm')) return;
   el.classList.add('gm-pre');
   whenVisible(el, function(){
@@ -264,8 +261,7 @@ document.addEventListener('click', function(e){
   var u; try{ u = new URL(a.href, location.href); }catch(x){ return; }
   if(u.origin !== location.origin && location.protocol !== 'file:') return;
   if(u.pathname === location.pathname && u.search === location.search) return;
-  e.preventDefault(); document.documentElement.classList.add('gm-out');
-  setTimeout(function(){ location.href = a.href; }, 140);
+  return;   /* เปลี่ยนหน้าทันที ไม่หน่วงเวลา */
 }, false);
 addEventListener('pageshow', function(e){ if(e.persisted) document.documentElement.classList.remove('gm-out'); });
 
