@@ -5,6 +5,26 @@
               · ติ๊กแล้วเด้ง · รถไฟวิ่งบนแถบความคืบหน้า (หน้าตรวจประเมิน) · แสงบนป้ายผ่านเกณฑ์ · ดอกไม้ไฟเมื่อผ่านเกณฑ์ */
 (function(){
 'use strict';
+/* โหมดมืดแบบใหม่: CSS ภาพนิ่งล้วน (ไม่มีสคริปต์/อนิเมชั่น/เบลอ) มีผลเฉพาะ html[data-theme="dark"] — ลบบล็อกนี้ทิ้งได้ถ้าไม่ต้องการ */
+try{ if(!document.getElementById('gm-dark')){ var dk = document.createElement('style'); dk.id = 'gm-dark'; dk.textContent = ''
++ 'html[data-theme="dark"]:root{color-scheme:dark;\n'
++ '  --page-bg:#0B0D1C;--surface:#171B3B;--surface-alt:#1E2348;\n'
++ '  --border:rgba(255,255,255,.085);--divider:rgba(255,255,255,.06);--input-border:rgba(255,255,255,.14);\n'
++ '  --text-strong:#ECEAF6;--text-dim:#A9ACC8;--text-faint:#8E92B2}\n'
++ 'html[data-theme="dark"] body{background:radial-gradient(900px 460px at 12% -120px,rgba(88,98,214,.26),transparent 70%),radial-gradient(700px 400px at 100% 0,rgba(255,176,32,.06),transparent 70%),var(--page-bg);background-repeat:no-repeat}\n'
++ 'html[data-theme="dark"] :is(.kpi-card,.dz-panel,.directory,.profile,.sc-card,.dzx-c,.ex-card,.ex-k,.sumbox,.card,.table-block,.chart-block){\n'
++ '  background-image:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 60%);\n'
++ '  border-color:var(--border);\n'
++ '  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35)}\n'
++ 'html[data-theme="dark"] .topbar{box-shadow:0 1px 0 rgba(255,176,32,.14)}\n'
++ 'html[data-theme="dark"] :is(.add-st-btn,.btn-primary){box-shadow:0 0 0 1px rgba(255,176,32,.35),0 8px 22px -10px rgba(255,176,32,.55)}\n'
++ 'html[data-theme="dark"] .dir-item.active{background:rgba(255,176,32,.13);box-shadow:inset 3px 0 0 #FFB020}\n'
++ 'html[data-theme="dark"] .dir-item{border-color:var(--divider)}\n'
++ 'html[data-theme="dark"] .status-pill{background:rgba(52,211,153,.12);color:#6EE7B7;border:1px solid rgba(52,211,153,.3)}\n'
++ 'html[data-theme="dark"] .lvb{background:rgba(255,176,32,.12);color:#FFC24D;border-color:rgba(255,176,32,.4)}\n'
++ 'html[data-theme="dark"] :is(input,select,textarea){background-color:rgba(255,255,255,.05);border-color:var(--input-border);color:var(--text-strong)}\n'
++ 'html[data-theme="dark"] *{scrollbar-color:rgba(255,255,255,.2) transparent}\n'
+; (document.head || document.documentElement).appendChild(dk); } }catch(e){}
 if(window.GeccMotion) return;
 var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
 /* โหมด: full (เต็ม) · lite (ประหยัดเครื่อง) · off (ปิด) — ตรวจเครื่องอัตโนมัติ หรือบังคับด้วย ?motion=lite หรือ localStorage 'gecc-motion' */
