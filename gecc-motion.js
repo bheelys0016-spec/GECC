@@ -25,6 +25,74 @@ try{ if(!document.getElementById('gm-dark')){ var dk = document.createElement('s
 + 'html[data-theme="dark"] :is(input,select,textarea){background-color:rgba(255,255,255,.05);border-color:var(--input-border);color:var(--text-strong)}\n'
 + 'html[data-theme="dark"] *{scrollbar-color:rgba(255,255,255,.2) transparent}\n'
 ; (document.head || document.documentElement).appendChild(dk); } }catch(e){}
+/* ไอคอนเส้นแทนอีโมจิ (เฉพาะจุดแสดงผลล้วน ไม่แตะปุ่ม/ช่องกรอก) + การ์ดตัวเลขหน้าแดชบอร์ด — ภาพนิ่ง ไม่มีอนิเมชั่น · ลบบล็อกนี้ทิ้งได้ */
+(function(){
+try{
+var P = {
+'🛠':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7V21h3.3l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+'📅':'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+'🔎':'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+'🔍':'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+'✅':'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+'🔔':'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+'💾':'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+'📷':'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+'🖼':'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>'
+};
+var KP = ['<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l2-4M16 21l-2-4"/>', P['✅'], '<path d="M12 4 3 19h18z"/><path d="M12 10v4M12 17v.1"/>', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'];
+var KC = ['#8F95FF', '#34D399', '#FBBF24', '#A9ACC8'];
+function svg(p){ return '<svg class="ei" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+var RE = /(🛠|📅|🔎|🔍|✅|🔔|💾|📷|🖼)\uFE0F?/;
+var SEL = '.qn-link,.gp-h,.search-trigger,.search-icon,.sb-ic,.ic,.es-i,.photo-empty,.dz-source,.src-note,.cl-banner,.ag-h,.ag-li b,.when,.rv-sub';
+function one(el){
+  if(!el || !RE.test(el.textContent || '')) return;
+  var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, ls = [];
+  while((n = w.nextNode())){ var pe = n.parentElement; if(pe && RE.test(n.nodeValue) && !pe.closest('script,style,svg,textarea,select,option,input,[contenteditable],.no-ei')) ls.push(n); }
+  ls.forEach(function(t){
+    var m = RE.exec(t.nodeValue); if(!m) return;
+    var sp = document.createElement('span'); sp.className = 'ei-w'; sp.innerHTML = svg(P[m[1]]);
+    var a = t.nodeValue.slice(0, m.index), b = t.nodeValue.slice(m.index + m[0].length), par = t.parentNode;
+    if(a) par.insertBefore(document.createTextNode(a), t); par.insertBefore(sp, t); if(b) par.insertBefore(document.createTextNode(b), t); par.removeChild(t);
+    if(RE.test(b)) one(par);
+  });
+}
+function sweep(root){
+  if(!root || root.nodeType !== 1) return;
+  if(root.matches && root.matches(SEL)) one(root);
+  var l = root.querySelectorAll ? root.querySelectorAll(SEL) : []; for(var i = 0; i < l.length; i++) one(l[i]);
+  var up = root.closest ? root.closest(SEL) : null; if(up) one(up);
+}
+var pend = [], tm = 0;
+function flush(){ tm = 0; var q = pend; pend = []; for(var i = 0; i < q.length; i++) sweep(q[i]); }
+function kpi(){
+  if(!document.getElementById('k-total')) return;
+  document.documentElement.classList.add('gm-dash');
+  var ks = document.querySelectorAll('.kpi-card');
+  if(ks.length !== 4) return;
+  ks.forEach(function(k, i){ var l = k.querySelector('.label'); if(l && !l.querySelector('.kic')) l.insertAdjacentHTML('afterbegin', '<span class="kic" style="color:' + KC[i] + '">' + svg(KP[i]) + '</span>'); });
+}
+function go(){
+  var st = document.createElement('style'); st.id = 'gm-ui';
+  st.textContent = '.ei{vertical-align:-.17em;flex:none}.ei-w{display:inline-flex;align-items:center}'
+  + '.dzx-c .ic{color:#FFB020;font-size:20px}.dzx-c.bad .ic{color:#FF7A8A}'
+  + '.sb-ic .ei,.photo-empty .ei{width:1.6em;height:1.6em;opacity:.8}'
+  + 'html.gm-dash .kpi-card .label{display:flex;align-items:center;gap:8px}'
+  + 'html.gm-dash .kpi-card .kic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(127,127,160,.14);flex:none}'
+  + 'html.gm-dash .kpi-card .value{font-size:44px!important;line-height:1.05;letter-spacing:-.02em;margin-top:6px}'
+  + '@media (max-width:640px){html.gm-dash .kpi-card .value{font-size:34px!important}}'
+  + 'html.gm-dash .dz-bar{height:10px!important;border-radius:99px!important;overflow:hidden}'
+  + 'html.gm-dash .dz-bar i.pass{background:linear-gradient(90deg,#10B981,#34D399)!important}'
+  + 'html.gm-dash .dz-bar i.fail{background:linear-gradient(90deg,#F59E0B,#FBBF24)!important}';
+  document.head.appendChild(st);
+  sweep(document.body); kpi();
+  if(window.MutationObserver) new MutationObserver(function(ms){
+    for(var i = 0; i < ms.length; i++){ var a = ms[i].addedNodes; for(var j = 0; j < a.length; j++){ var nd = a[j]; if(nd.nodeType === 3) nd = nd.parentElement; if(nd && nd.nodeType === 1) pend.push(nd); } }
+    if(pend.length && !tm) tm = setTimeout(function(){ flush(); kpi(); }, 90);
+  }).observe(document.body, { childList:true, subtree:true });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+}catch(e){ if(window.console) console.warn('gecc-ui', e); }
+})();
 if(window.GeccMotion) return;
 var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
 /* โหมด: full (เต็ม) · lite (ประหยัดเครื่อง) · off (ปิด) — ตรวจเครื่องอัตโนมัติ หรือบังคับด้วย ?motion=lite หรือ localStorage 'gecc-motion' */
