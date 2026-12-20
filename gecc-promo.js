@@ -10,7 +10,7 @@ function scene(i){if(i===cur)return;cur=i;S.forEach(function(s,k){s.classList.re
 function count(){var el=$('n444'),st=performance.now();(function f(n){var k=Math.min(1,(n-st)/1500);k=1-Math.pow(1-k,3);el.textContent=Math.round(444*k);if(k<1&&cur===1)requestAnimationFrame(f)})(st)}
 function now(){return off+(performance.now()-t0)/1000}
 function anim(st){F.querySelectorAll('.layer,.stars,.sc.on *').forEach(function(e){e.style.animationPlayState=st})}
-function tick(){if(!run)return;var t=now();if(t>=END){run=false;F.classList.add('paused');$('pp').textContent='เล่นใหม่';off=END;scene(5);tl.forEach(function(x){x.className='done'});return}
+function tick(){if(!run)return;var t=now();if(t>=END){off=0;t0=performance.now();t=0;cur=-1;F.querySelectorAll('.layer,.stars,.sc *').forEach(function(e){e.style.animationPlayState='running'})}
  var i=0;for(var k=0;k<T.length;k++)if(t>=T[k])i=k;scene(i);var a=T[i],b=T[i+1]||END;tl[i].firstChild.style.transform='scaleX('+Math.min(1,(t-a)/(b-a))+')';raf=requestAnimationFrame(tick)}
 function play(){if(run||!vis)return;run=true;t0=performance.now();F.classList.remove('paused');$('pp').textContent='หยุด';anim('running');raf=requestAnimationFrame(tick)}
 function pause(){if(!run)return;off=now();run=false;cancelAnimationFrame(raf);F.classList.add('paused');$('pp').textContent='เล่นต่อ';anim('paused')}

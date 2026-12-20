@@ -613,3 +613,31 @@ if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:2500});else
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{go()}catch(e){}});else{try{go()}catch(e){}}
 })();
+
+/* gecc-doors: ทรานซิชัน "ประตูชานชาลา" หลังล็อกอิน — หน้า login ปิดประตู แล้วหน้าปลายทางเปิดประตูออก (เฉพาะเมื่อเปิดอนิเมชัน) */
+(function(){
+var KEY='gecc-arrive',D=document,H=D.documentElement;
+function rm(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches||localStorage.getItem('gecc-motion')==='off'||/[?&]motion=off(&|$)/.test(location.search)}catch(e){return false}}
+function css(){if(D.getElementById('gm-door'))return;var s=D.createElement('style');s.id='gm-door';s.textContent=".gd{position:fixed;inset:0;z-index:2147483640;overflow:hidden;font-family:\"Noto Sans Thai\",system-ui,sans-serif}.gd-l,.gd-r{position:absolute;top:0;bottom:0;width:50.2%;background:linear-gradient(180deg,#161A3A,#0d1030);will-change:transform}.gd-l{left:0;border-right:2px solid #FFB020;transform:translateX(-101%)}.gd-r{right:0;border-left:2px solid #FFB020;transform:translateX(101%)}.gd-l:after,.gd-r:after{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,255,255,.035) 58px 60px)}.gd-w{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;opacity:0;color:#fff;padding:0 20px}.gd-w img{width:104px;max-width:30vw;filter:drop-shadow(0 10px 24px rgba(255,176,32,.45));transform:scale(.4) rotate(-14deg);opacity:0}.gd-t{font-size:clamp(20px,4.4vw,30px);font-weight:800}.gd-t em{font-style:normal;color:#FFB020}.gd-s{font:500 12.5px ui-monospace,monospace;letter-spacing:.22em;color:#B9BDD6}.gd-st{display:grid;gap:9px;margin-top:10px;text-align:left}.gd-st div{display:flex;align-items:center;gap:10px;font-size:15px;color:#C9CCE6;opacity:.35;transition:opacity .3s,color .3s}.gd-st b{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:12px;color:transparent;transition:all .3s;font-weight:700}.gd-st div.ok{opacity:1;color:#fff}.gd-st div.ok b{background:#34D399;border-color:#34D399;color:#06281d}.gd-pb{width:220px;max-width:70vw;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:12px}.gd-pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFB020,#ffd37a);transition:width .5s ease}.gd.dep .gd-l{animation:gd-in .7s cubic-bezier(.7,0,.2,1) forwards}.gd.dep .gd-r{animation:gd-in .7s cubic-bezier(.7,0,.2,1) forwards}.gd.dep .gd-w{animation:gd-fade .5s .6s ease forwards}.gd.dep .gd-w img{animation:gd-pop .8s .7s cubic-bezier(.2,1.5,.4,1) forwards}.gd.arr .gd-l,.gd.arr .gd-r{transform:none}.gd.arr .gd-w{opacity:1}.gd.arr .gd-w img{opacity:1;transform:none}.gd.arr.open .gd-l{animation:gd-lo .8s cubic-bezier(.7,0,.2,1) forwards}.gd.arr.open .gd-r{animation:gd-ro .8s cubic-bezier(.7,0,.2,1) forwards}.gd.arr.open .gd-w{animation:gd-fo .35s ease forwards}@keyframes gd-in{to{transform:none}}@keyframes gd-fade{to{opacity:1}}@keyframes gd-pop{to{opacity:1;transform:none}}@keyframes gd-lo{from{transform:none}to{transform:translateX(-101%)}}@keyframes gd-ro{from{transform:none}to{transform:translateX(101%)}}@keyframes gd-fo{from{opacity:1}to{opacity:0}}html.gx .page>*{animation:gd-up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--gi,0)*70ms + .25s)}@keyframes gd-up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}";D.head.appendChild(s)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function build(label,cls){css();var e=D.createElement('div');e.className='gd '+cls;e.id='gm-gd';e.setAttribute('aria-live','polite');
+ e.innerHTML='<div class="gd-l"></div><div class="gd-r"></div><div class="gd-w"><img src="logo.png" alt=""><div class="gd-t">ยินดีต้อนรับ <em>'+esc(label)+'</em></div><div class="gd-s">SMART RAIL · GECC</div><div class="gd-st"><div><b>✓</b>ตรวจสอบสิทธิ์เรียบร้อย</div><div><b>✓</b>เตรียมหน้าทำงานของคุณ</div><div><b>✓</b>เข้าสู่ระบบ</div></div><div class="gd-pb"><i></i></div></div>';return e}
+function depart(url,label){
+ if(rm())return false;
+ var e=build(label,'dep');D.body.appendChild(e);var st=e.querySelectorAll('.gd-st div'),pb=e.querySelector('.gd-pb i');
+ [1000,1400,1800].forEach(function(t,i){setTimeout(function(){st[i].classList.add('ok');pb.style.width=((i+1)*33.4)+'%'},t)});
+ setTimeout(function(){try{sessionStorage.setItem(KEY,JSON.stringify({t:Date.now(),l:label}))}catch(x){}window.location.href=url},2300);
+ return true}
+function arrive(){
+ var raw=null;try{raw=sessionStorage.getItem(KEY);sessionStorage.removeItem(KEY)}catch(x){}
+ var o=null;try{o=raw&&JSON.parse(raw)}catch(x){}
+ if(!o||Date.now()-o.t>20000||rm()){H.classList.remove('gm-arr0');return}
+ var e=build(o.l,'arr');e.querySelectorAll('.gd-st div').forEach(function(d){d.classList.add('ok')});e.querySelector('.gd-pb i').style.cssText='width:100%;transition:none';
+ H.appendChild(e);H.classList.remove('gm-arr0');
+ var done=false;function open(){if(done)return;done=true;
+  var k=D.querySelectorAll('.page>*');for(var i=0;i<k.length&&i<9;i++)k[i].style.setProperty('--gi',i);
+  H.classList.add('gx');e.classList.add('open');setTimeout(function(){e.remove()},1000);setTimeout(function(){H.classList.remove('gx')},2300)}
+ if(D.readyState==='complete')setTimeout(open,250);else{addEventListener('load',function(){setTimeout(open,250)});setTimeout(open,1800)}}
+window.GeccDoors={depart:depart};
+try{arrive()}catch(x){H.classList.remove('gm-arr0')}
+})();

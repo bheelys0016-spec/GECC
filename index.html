@@ -1225,6 +1225,7 @@ if(window.GeccDB && window.GeccDB.enabled){
 /* ===== Transition ก่อนเข้าระบบ (โลโก้) ===== */
 function geccGo(url){
   if(window.__geccGoing) return; window.__geccGoing = true;
+  try{ if(window.GeccDoors && window.GeccDoors.depart(url, url.indexOf('gecc-station') >= 0 ? 'เจ้าหน้าที่สถานี' : 'คณะกรรมการ / ผู้บริหาร')) return; }catch(e){}
   var d = document.createElement('div'); d.className = 'go-ov'; d.setAttribute('aria-live', 'polite');
   d.innerHTML = '<div class="go-track"></div><div class="go-train"></div><div class="go-logo"><span class="go-ring"></span><span class="go-ring r2"></span><span class="go-ring r3"></span><span class="go-spin"></span><img src="logo.png" alt="โลโก้ GECC"></div><div class="go-t">กำลังเข้าสู่ระบบ</div><div class="go-s">SMART RAIL · GECC</div><div class="go-bar"><i></i></div>';
   document.body.appendChild(d);
