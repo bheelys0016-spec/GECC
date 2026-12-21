@@ -641,3 +641,19 @@ function arrive(){
 window.GeccDoors={depart:depart};
 try{arrive()}catch(x){H.classList.remove('gm-arr0')}
 })();
+
+/* gecc-navfit: เมนูบนไม่ซ้อนทับโลโก้/ชิปด้านขวา ไม่ว่าจอแคบ ฟอนต์กว้าง หรือซูมเบราว์เซอร์ — ไล่ลดขนาดทีละขั้น ขั้นสุดท้ายขึ้นบรรทัดใหม่ */
+(function(){
+var D=document,L=['gm-t1','gm-t2','gm-t3','gm-t4'],raf=0,st=0;
+function inject(){if(D.getElementById('gm-navfit'))return;var s=D.createElement('style');s.id='gm-navfit';s.textContent=".topbar .brand,.topbar .user-chip,.topbar #gecc-db-wrap{flex:none}.topbar .nav-tabs{justify-content:safe center}@media (min-width:1001px){.topbar.gm-t1 .brand-label,.topbar.gm-t1 .user-chip .who{display:none!important}.topbar.gm-t2 .nav-tabs{gap:12px!important}.topbar.gm-t2 .nav-tab,.topbar.gm-t2 .nav-gbtn{font-size:13px!important}.topbar.gm-t3 .nav-tabs{gap:8px!important}.topbar.gm-t3 .nav-tab,.topbar.gm-t3 .nav-gbtn{font-size:12.5px!important}.topbar.gm-t3{padding-left:16px!important;padding-right:16px!important}.topbar.gm-t3 #gecc-db-chip{max-width:34px;overflow:hidden;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}.topbar.gm-t4{flex-wrap:wrap!important;row-gap:10px}.topbar.gm-t4 .nav-tabs{order:3;width:100%;flex:none!important;justify-content:center}}";D.head.appendChild(s)}
+function fit(){raf=0;var t=D.querySelector('.topbar'),n=t&&t.querySelector('.nav-tabs');if(!n)return;
+ L.forEach(function(c){t.classList.remove(c)});
+ if(innerWidth<=1000)return;
+ for(var i=0;i<L.length;i++){if(n.scrollWidth<=n.clientWidth+1)break;t.classList.add(L[i])}}
+function sched(){if(!raf)raf=requestAnimationFrame(fit)}
+function go(){var t=D.querySelector('.topbar');if(!t)return;inject();fit();
+ addEventListener('resize',sched);addEventListener('load',function(){sched();setTimeout(sched,500);setTimeout(sched,1800)});
+ if(D.fonts&&D.fonts.ready)D.fonts.ready.then(sched);
+ if(window.MutationObserver)new MutationObserver(function(){clearTimeout(st);st=setTimeout(sched,80)}).observe(t,{childList:true,subtree:true,characterData:true})}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){try{go()}catch(e){}});else{try{go()}catch(e){}}
+})();
