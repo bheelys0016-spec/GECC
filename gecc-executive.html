@@ -897,7 +897,7 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
       ['งานแก้ไขเลยกำหนด', lateCnt, lateCnt ? '<em class="ex-dn">ต้องติดตาม</em>' : '<em class="ex-up">ไม่มีค้าง</em>']];
     var h = '<section class="ex-sum" aria-live="polite"><small>สรุปอัตโนมัติ</small><p>' + sm + '</p></section><div class="ex-kp">' + K.map(function(k, i){ return '<div class="ex-k' + (i === 3 && lateCnt ? ' al' : '') + '"><span>' + k[0] + '</span><b>' + k[1] + '</b>' + k[2] + '</div>'; }).join('') + '</div>';
     h += '<div class="ex-g2"><div class="ex-card"><h2>แนวโน้มรายรอบ</h2><p class="s">สถานีผ่านมาตรฐาน (แท่ง) และคะแนนเฉลี่ย (เส้น)</p><svg class="ex-ch" id="ex-tr" viewBox="0 0 600 330" role="img" aria-label="กราฟแนวโน้มรายรอบ"></svg><div class="ex-lg"><span><i style="background:#10B981"></i>สถานีผ่านมาตรฐาน</span><span><i style="background:#FFB020"></i>คะแนนเฉลี่ย (เต็ม 300)</span></div></div>';
-    h += '<div class="ex-card"><h2>เปรียบเทียบรายสาย</h2><p class="s">สัดส่วนสถานะของแต่ละสาย</p>' + L.map(function(l){ return '<div class="ex-ln"><div class="t"><b>' + esc(l.n) + '</b><b>' + f1(l.pp) + '%</b></div><div class="ex-bg" role="img" aria-label="ผ่าน ' + l.a[1] + ' ไม่ผ่าน ' + l.a[2] + ' ยังไม่ส่ง ' + l.a[0] + '"><i style="width:' + l.a[1] / l.t * 100 + '%;background:#10B981"></i><i style="width:' + l.a[2] / l.t * 100 + '%;background:#FFB020"></i><i style="width:' + l.a[0] / l.t * 100 + '%;background:#8A8FB0"></i></div><div class="d">' + l.t + ' สถานี · ผ่าน ' + l.a[1] + ' · ไม่ผ่าน ' + l.a[2] + ' · ยังไม่ส่ง ' + l.a[0] + '</div></div>'; }).join('') + '<div class="ex-lg"><span><i style="background:#10B981"></i>ผ่าน</span><span><i style="background:#FFB020"></i>ไม่ผ่านเกณฑ์</span><span><i style="background:#8A8FB0"></i>ยังไม่ส่ง</span></div></div></div>';
+    h += '<div class="ex-card ex-cmp"><h2>เปรียบเทียบรายสาย</h2><p class="s">สัดส่วนสถานะของแต่ละสาย</p>' + L.map(function(l){ return '<div class="ex-ln"><div class="t"><b>' + esc(l.n) + '</b><b>' + f1(l.pp) + '%</b></div><div class="ex-bg" role="img" aria-label="ผ่าน ' + l.a[1] + ' ไม่ผ่าน ' + l.a[2] + ' ยังไม่ส่ง ' + l.a[0] + '"><i style="width:' + l.a[1] / l.t * 100 + '%;background:#10B981"></i><i style="width:' + l.a[2] / l.t * 100 + '%;background:#FFB020"></i><i style="width:' + l.a[0] / l.t * 100 + '%;background:#8A8FB0"></i></div><div class="d">' + l.t + ' สถานี · ผ่าน ' + l.a[1] + ' · ไม่ผ่าน ' + l.a[2] + ' · ยังไม่ส่ง ' + l.a[0] + '</div></div>'; }).join('') + '<div class="ex-lg"><span><i style="background:#10B981"></i>ผ่าน</span><span><i style="background:#FFB020"></i>ไม่ผ่านเกณฑ์</span><span><i style="background:#8A8FB0"></i>ยังไม่ส่ง</span></div></div></div>';
     /* ต้องสนใจ */
     var M = {}; function add(code, sev, cls, txt, key){ var m = M[code] || (M[code] = { code:code, sev:0, key:0, tags:[] }); m.sev = Math.max(m.sev, sev); m.key = Math.max(m.key, key || 0); m.tags.push([cls, txt]); }
     STS.forEach(function(x){ var s = c.by[x[0]];
@@ -907,11 +907,25 @@ if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded'
     var ob = {}; openActs.forEach(function(a){ ob[a.code] = (ob[a.code] || 0) + 1; });
     Object.keys(ob).forEach(function(k){ if(F.stRow(k)) add(k, 2, 't3', 'งานแก้ไขเลยกำหนด ' + ob[k] + ' รายการ', ob[k]); });
     var A = Object.keys(M).map(function(k){ return M[k]; }).sort(function(a, b){ return b.sev - a.sev || b.key - a.key; });
-    h += '<div class="ex-g3"><div class="ex-card"><h2>แผนที่สถานะสถานี</h2><p class="s">แต่ละจุดคือ 1 สถานี</p><div class="ex-map"><svg id="ex-mp" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="แผนที่สถานะสถานี"></svg></div></div>';
+    h += '<div class="ex-g3"><div class="ex-card ex-2d"><h2>แผนที่สถานะสถานี</h2><p class="s">แต่ละจุดคือ 1 สถานี</p><div class="ex-map"><svg id="ex-mp" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="แผนที่สถานะสถานี"></svg></div></div>';
     h += '<div class="ex-card"><h2>ต้องสนใจเป็นพิเศษ</h2><p class="s">เรียงตามความเร่งด่วน (แสดง 8 รายการ)</p>' + (A.length ? '<table class="ex-tb"><tbody>' + A.slice(0, 8).map(function(a){ var row = F.stRow(a.code); return '<tr><td><b>' + esc(F.stName(a.code)) + '</b><br><span style="font-size:12px;color:var(--text-dim)">' + esc(row ? (row[5] || []).map(lineName).join(', ') : '') + '</span></td><td style="text-align:right">' + a.tags.map(function(t){ return '<span class="ex-tag ex-' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</td></tr>'; }).join('') + '<tr><td colspan="2" style="color:var(--text-dim);font-size:12.5px">รวมสถานีที่ต้องติดตามทั้งหมด ' + A.length + ' แห่ง</td></tr></tbody></table>' : '<div class="ex-empty">ไม่มีรายการที่ต้องติดตาม 🎉</div>') + '</div></div>';
     if(pc && !r.closed) h = h.replace('</div><div class="ex-g2">', '</div><p class="s" style="margin:-4px 2px 12px">* ' + esc(r.title) + ' ยังเปิดรับผลอยู่ ตัวเลขเทียบกับรอบก่อนจึงอาจต่ำกว่าจริงชั่วคราวจนกว่าจะปิดรอบ</p><div class="ex-g2">');
     root.innerHTML = h;
-    trend(); map(c);
+    trend(); map(c); map3(c);
+  }
+  /* แผนที่ 3 มิติ (gecc-3dmap.js): แทนการ์ดรายสายกับแผนที่ 2 มิติบนจอ — ถ้าไม่มีไฟล์/เครื่องไม่รองรับ/ตอนพิมพ์ ใช้ของเดิม */
+  var m3 = 0;
+  function map3(c){
+    var root = $('ex-root'), off = function(){ m3 = 3; root.classList.remove('ex3-on'); };
+    if(!COORD || m3 === 3) return;
+    if(m3 === 1){ map3.c = c; return; }
+    if(m3 === 0){ m3 = 1; map3.c = c; var sc = document.createElement('script'); sc.src = 'gecc-3dmap.js'; sc.onerror = off; sc.onload = function(){ m3 = 2; map3(map3.c); }; document.head.appendChild(sc); return; }
+    try{
+      var ok = window.GeccMap3D.mount({ lines:F.LINES, stations:STS.map(function(x){ return { c:x[0], n:x[1], l:x[5] || [], g:COORD[x[0]] || null }; }), fail:off,
+        result:function(code){ var s = c.by[code]; return s ? { s:s.score, ok:!!s.passed } : null; },
+        place:function(el){ var g2 = root.querySelector('.ex-g2'), g3 = root.querySelector('.ex-g3'), w = root.querySelector('.ex-rest'); if(!w){ w = document.createElement('div'); w.className = 'ex-rest'; g2.parentNode.insertBefore(w, g2); w.appendChild(g2); w.appendChild(g3); } w.parentNode.insertBefore(el, w); root.classList.add('ex3-on'); } });
+      if(!ok) off();
+    }catch(e){ off(); }
   }
   function trend(){
     var svg = $('ex-tr'); if(!svg) return;
