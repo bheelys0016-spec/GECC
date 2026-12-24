@@ -657,3 +657,13 @@ function go(){var t=D.querySelector('.topbar');if(!t)return;inject();fit();
  if(window.MutationObserver)new MutationObserver(function(){clearTimeout(st);st=setTimeout(sched,80)}).observe(t,{childList:true,subtree:true,characterData:true})}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){try{go()}catch(e){}});else{try{go()}catch(e){}}
 })();
+/* gecc-3dlink: เพิ่มลิงก์หน้า "โลกรถไฟ 3 มิติ" ในเมนูบน เมนูลอย และช่องค้นหา โดยไม่ต้องแก้ทุกหน้า */
+(function(){
+function add(){
+var H='gecc-3d.html',T='โลกรถไฟ 3 มิติ';
+[['.topbar .nav-tabs','a.nav-tab'],['.quick-nav','a.qn-link']].forEach(function(x){var b=document.querySelector(x[0]);if(!b||b.querySelector('a[href="'+H+'"]'))return;
+var r=b.querySelector(x[1]+'[href^="gecc-certificate.html"]')||b.querySelector(x[1]+'[href^="gecc-guide.html"]');if(!r)return;var a=document.createElement('a');a.className=x[1].slice(2);a.href=H;a.textContent=T;r.parentNode.insertBefore(a,r.nextSibling)});
+try{if(typeof SEARCH_PAGES!=='undefined'&&!SEARCH_PAGES.some(function(p){return p.href===H}))SEARCH_PAGES.push({label:T,sub:'เดินตรวจสถานี ย้อนเวลา หอเกียรติยศ',href:H,icon:'🚆',restricted:false})}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{add()}catch(e){}});else{try{add()}catch(e){}}
+})();

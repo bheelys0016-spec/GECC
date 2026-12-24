@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โลกรถไฟ 3 มิติ · GECC</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%23161A3A%22/%3E%3Cpath d=%22M19 11h26a5 5 0 0 1 5 5v25a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V16a5 5 0 0 1 5-5z%22 fill=%22%23FFB020%22/%3E%3Crect x=%2219%22 y=%2217%22 width=%2226%22 height=%2212%22 rx=%223%22 fill=%22%23161A3A%22/%3E%3Ccircle cx=%2223%22 cy=%2237%22 r=%223%22 fill=%22%23161A3A%22/%3E%3Ccircle cx=%2241%22 cy=%2237%22 r=%223%22 fill=%22%23161A3A%22/%3E%3Cpath d=%22M20 46l-5 8M44 46l5 8%22 stroke=%22%23FFB020%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M26 54h12%22 stroke=%22%23FFB020%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#0a0d28;color:#fff}</style>
+<!--GECC_BACKEND_START-->
+<script>document.write('<script src="gecc-config.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="gecc-criteria.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
+<script>
+/* ===================== GECC central database (Supabase) =====================
+   Inactive until gecc-config.js contains the Supabase URL + anon key.
+   Without it every page keeps working in local (browser-only) mode.            */
+(function(){
+'use strict';
+if(window.GeccDB) return;
+
+var cfg = window.GECC_CONFIG || {};
+var enabled = !!(cfg.supabaseUrl && cfg.supabaseKey && /^https?:\/\//.test(cfg.supabaseUrl) && window.supabase && window.supabase.createClient);
+var BUCKET = 'gecc-files';
+var sb = null;
+if(enabled){
+  try{ sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth:{ persistSession:true, autoRefreshToken:true } }); }
+  catch(e){ enabled = false; sb = null; }
+}
+
+if(cfg.supabaseUrl && cfg.supabaseKey && !enabled){
+  document.addEventListener('DOMContentLoaded', function(){
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b42318;color:#fff;padding:8px 14px;font:13px sans-serif;text-align:center';
+    d.textContent = '⚠ เชื่อมต่อฐานข้อมูลกลางไม่ได้: โหลดไลบรารี Supabase ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต) — ตอนนี้ข้อมูลจะถูกเก็บในเครื่องนี้เท่านั้น';
+    document.body.appendChild(d);
+  });
+}
+
+var GeccDB = { enabled:enabled, me:null, BUCKET:BUCKET, client:sb };
+window.GeccDB = GeccDB;
+
+/* username -> pseudo e-mail used by Supabase Auth (accounts are created by the admin) */
+function emailOf(u){ return String(u || '').trim().toLowerCase().replace(/\s+/g, '') + '@gecc.app'; }
+GeccDB.emailOf = emailOf;
+
+/* ---------- line scope: เจ้าหน้าที่เฉพาะสาย (null = ดูแลทุกสาย) ---------- */
+var GeccScope = (function(){
+  var MAP = {};
+  '1001:02,1004:0,1007:03,1000:0,1011:0,1015:0,1017:0,1021:0,1022:0,1024:0,1026:0,1028:0,1029:0,1031:0,1032:0,1033:0,1035:0,1036:01,1037:0,1039:0,1041:0,1045:0,1047:0,1048:0,1050:0,1051:0,1053:0,1055:0,1056:0,1058:0,1061:0,1063:0,1066:0,1067:0,1069:0,1070:0,1072:0,1074:0,1076:0,1079:0,1082:0,1083:0,1226:0,1084:0,1086:0,1088:0,1091:0,1093:0,1095:0,1097:0,1099:0,1101:0,1103:0,1105:0,1107:0,1109:0,1111:0,1112:0,1114:0,1116:0,1118:0,1119:0,1121:0,1122:0,1125:0,1127:0,1130:0,1131:0,1134:0,1136:0,1137:0,1144:0,1146:0,1148:0,1150:0,1151:0,1154:0,1157:0,1160:0,1164:0,1165:0,1167:0,1172:0,1176:0,1180:0,1182:0,1184:0,1187:0,1189:0,1192:0,1193:0,1196:0,1198:0,1201:0,1204:0,1206:0,1208:0,1212:0,1216:0,1218:0,1220:0,1222:0,1139:0,1143:0,2001:1,2002:1,2004:1,2005:1,2007:1,2009:1,2011:12,2082:1,2083:1,2084:1,2086:1,2088:1,2089:1,2091:1,2093:1,2095:1,2096:1,2097:1,2100:1,2101:1,2102:1,2103:1,2105:1,2107:1,2109:1,2111:1,2113:1,2114:1,2115:1,2211:1,2213:1,2215:1,2217:1,2220:1,2222:1,2224:1,2227:1,2229:1,2231:1,2233:1,2234:1,2236:1,2239:1,2243:1,2244:1,2246:1,2248:1,2250:1,2252:1,2254:1,2256:1,2258:1,2261:1,2264:1,2267:1,2270:1,2273:1,2277:1,2279:1,2281:1,2285:1,2288:1,2290:1,2117:1,2120:1,2121:1,2122:1,2124:1,2126:1,2128:1,2129:1,2131:1,2133:1,2136:1,2139:1,2142:1,2144:1,2149:1,2152:1,2156:1,2160:1,2163:1,2166:1,2170:1,2172:1,2174:1,2177:1,2181:1,2183:1,2186:1,2188:1,2190:1,2194:1,2195:1,2201:1,2207:1,2209:1,2012:1,2017:1,2020:1,2024:1,2026:1,2033:1,2038:1,2042:1,2045:1,2049:1,2052:1,2057:1,2062:1,2066:1,2072:1,2076:1,3001:2,3009:2,3010:2,3012:2,3014:2,3015:2,3017:2,3019:2,3021:2,3023:2,3055:2,3057:2,3059:2,3061:2,3064:2,3066:2,3068:2,3070:2,3072:2,3075:2,3078:2,3083:2,3087:2,3094:2,3100:2,3130:2,3118:2,3120:2,3121:2,3122:2,3026:2,3029:2,3032:2,3034:2,3036:2,3039:2,3041:2,3043:2,3045:2,3047:2,3048:2,3049:2,3110:2,3115:2,3002:2,4005:3,4004:3,4002:3,4008:3,4009:3,4010:3,4012:3,4013:3,4014:3,4015:3,4016:3,4018:3,4019:3,4020:3,4079:3,4081:3,4082:3,4083:3,4085:3,4087:3,4089:3,4090:3,4091:3,4093:3,4095:3,4097:3,4098:3,4099:3,4101:3,4104:3,4105:3,4107:3,4108:3,4111:3,4114:3,4115:3,4118:3,4119:3,4120:3,4121:3,4123:3,4124:3,4126:3,4128:3,4130:3,4133:3,4135:3,4138:3,4140:3,4142:3,4146:3,4149:3,4153:3,4158:3,4161:3,4163:3,4165:3,4167:3,4169:3,4172:3,4175:3,4178:3,4179:3,4181:3,4182:3,4184:3,4186:3,4187:3,4189:3,4191:3,4194:3,4196:3,4199:3,4201:3,4203:3,4205:3,4208:3,4210:3,4212:3,4213:3,4215:3,4218:3,4221:3,4224:3,4226:3,4227:3,4229:3,4239:3,4241:3,4245:3,4247:3,4249:3,4250:3,4253:3,4255:3,4257:3,4258:3,4259:3,4261:3,4262:3,4264:3,4266:3,4268:3,4269:3,4270:3,4295:3,4297:3,4299:3,4300:3,4310:3,4312:3,4315:3,4317:3,4318:3,4319:3,4321:3,4325:3,4328:3,4330:3,4331:3,4334:3,4336:3,4338:3,4340:3,4342:3,4344:3,4345:3,4347:3,4377:3,4381:3,4384:3,4386:3,4388:3,4391:3,4393:3,4395:3,4397:3,4437:3,4399:3,4400:3,4402:3,4405:3,4408:3,4409:3,4411:3,4414:3,4416:3,4419:3,4421:3,4423:3,4424:3,4427:3,4428:3,4432:3,4368:3,4373:3,4374:3,4042:3,4044:3,4045:3,4048:3,4051:3,4057:3,4063:3,4069:3,4073:3,4077:3,4238:3,4272:3,4281:3,4289:3,4294:3,4302:3,4303:3,4308:3,5001:4,5003:4,5008:4,5012:4,5018:4,5019:4,5032:4'.split(',').forEach(function(p){ var a = p.split(':'); MAP[a[0]] = a[1].split('').map(Number); });
+  var NAMES = ['สายเหนือ', 'สายตะวันออกเฉียงเหนือ', 'สายตะวันออก', 'สายใต้', 'สายแม่กลอง'];
+  var LEG = { 'BKK-004':'1001', 'AYA-011':'1031', 'PLK-018':'1118', 'NMA-022':'2114', 'UBN-030':'2290', 'PBI-014':'4101', 'SRT-027':'4239', 'HDY-033':'4347' };
+  function clean(v){
+    if(!Array.isArray(v)) return null;
+    var o = []; v.forEach(function(x){ x = Number(x); if(x >= 0 && x <= 4 && o.indexOf(x) < 0) o.push(x); });
+    o.sort();
+    return (o.length && o.length < 5) ? o : null;
+  }
+  function lines(){
+    var me = window.GeccDB && window.GeccDB.me;
+    if(me && !me.noProfile) return me.role === 'officer' ? clean(me.lines) : null;
+    var role = ''; try{ role = localStorage.getItem('gecc-role') || ''; }catch(e){}
+    if(role !== 'auditor') return null;
+    try{ return clean(JSON.parse(localStorage.getItem('gecc-officer-lines') || 'null')); }catch(e){ return null; }
+  }
+  function custom(code){
+    try{
+      var a = JSON.parse(localStorage.getItem('gecc-custom-stations') || '[]') || [];
+      for(var i = 0; i < a.length; i++){ if(a[i] && a[i].code === code) return a[i].lines || null; }
+    }catch(e){}
+    return null;
+  }
+  function stLines(code){ code = LEG[code] || code; return MAP[code] || custom(code) || null; }
+  function hit(sl, L){ return !!sl && sl.some(function(x){ return L.indexOf(x) > -1; }); }
+  var S = {
+    NAMES: NAMES, MAP: MAP, clean: clean, lines: lines,
+    scoped: function(){ return !!lines(); },
+    stationLines: stLines,
+    allows: function(code){ var L = lines(); return !L || hit(stLines(code), L); },
+    allowsLines: function(sl){ var L = lines(); return !L || hit(sl, L); },
+    filterRows: function(arr, get){
+      var L = lines(); if(!L || !arr) return arr;
+      for(var i = arr.length - 1; i >= 0; i--){ var c = get ? get(arr[i]) : arr[i][0]; if(!hit(stLines(c), L)) arr.splice(i, 1); }
+      return arr;
+    },
+    filterMap: function(obj){
+      var L = lines(); if(!L || !obj) return obj;
+      Object.keys(obj).forEach(function(k){ if(!hit(stLines(k), L)) delete obj[k]; });
+      return obj;
+    },
+    label: function(L){ L = L === undefined ? lines() : L; return L ? L.map(function(i){ return NAMES[i]; }).join(' · ') : 'ทุกสาย'; }
+  };
+  function bar(){
+    var L = lines(); if(!L || document.getElementById('gecc-scope-bar')) return;
+    var d = document.createElement('div'); d.id = 'gecc-scope-bar';
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;white-space:nowrap;max-width:calc(100vw - 180px);overflow:hidden;text-overflow:ellipsis;padding:7px 13px;border-radius:999px;background:#0d2a4a;color:#fff;font:600 12px/1.35 "Sarabun","Noto Sans Thai",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none';
+    d.textContent = '🛤 คุณดูแล: ' + S.label(L) + ' (เห็นเฉพาะสถานีในสายนี้)';
+    document.body.appendChild(d);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
+  S.bar = bar;
+  return S;
+})();
+window.GeccScope = GeccScope;
+
+
+var LEGACY_OF = { '1001':'BKK-004', '1031':'AYA-011', '1118':'PLK-018', '2114':'NMA-022', '2290':'UBN-030', '4101':'PBI-014', '4239':'SRT-027', '4347':'HDY-033' };
+GeccDB.syncLocal = function(m){
+  try{
+    localStorage.setItem('gecc-role', m.role === 'officer' ? 'auditor' : 'staff');
+    if(m.role === 'staff'){ localStorage.setItem('gecc-station-code', LEGACY_OF[m.station] || m.station); }
+    else{ localStorage.removeItem('gecc-station-code'); }
+    if(m.role === 'officer' && m.lines && m.lines.length){ localStorage.setItem('gecc-officer-lines', JSON.stringify(m.lines)); } else { localStorage.removeItem('gecc-officer-lines'); }
+  }catch(e){}
+};
+
+function uuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for(var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.prototype.map.call(b, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+GeccDB.uuid = uuid;
+
+/* ---------- auth ---------- */
+GeccDB.loadMe = async function(){
+  if(!enabled) return null;
+  var r = await sb.auth.getSession();
+  var s = r && r.data && r.data.session;
+  if(!s){ GeccDB.me = null; return null; }
+  var p = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
+  if(p.error || !p.data){ GeccDB.me = { id:s.user.id, noProfile:true }; return GeccDB.me; }
+  GeccDB.me = { id:s.user.id, username:p.data.username, name:p.data.display_name || p.data.username, role:p.data.role, station:p.data.station_code || '', readonly:(p.data.role === 'officer' && !!p.data.readonly), lines:(p.data.role === 'officer' && Array.isArray(p.data.lines) && p.data.lines.length) ? p.data.lines.slice().sort() : null };
+  return GeccDB.me;
+};
+
+GeccDB.signIn = async function(username, password, expectRole){
+  if(!enabled) return { ok:false, error:'disabled' };
+  var r = await sb.auth.signInWithPassword({ email: emailOf(username), password: password });
+  if(r.error) return { ok:false, error:'invalid' };
+  var m = await GeccDB.loadMe();
+  if(!m || m.noProfile){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'noprofile' }; }
+  if(expectRole && m.role !== expectRole){ await sb.auth.signOut(); GeccDB.me = null; return { ok:false, error:'role' }; }
+  GeccDB.syncLocal(m);
+  try{ await sb.rpc('log_login', { p_agent:String(navigator.userAgent || '').slice(0, 300) }); }catch(e){}
+  return { ok:true, me:m };
+};
+
+GeccDB.signOut = async function(){
+  try{ if(enabled) await sb.auth.signOut(); }catch(e){}
+  try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
+  GeccDB.me = null;
+};
+
+/* ready: resolves after the session check; content pages bounce to the login page when not signed in */
+GeccDB.ready = (async function(){
+  if(!enabled) return null;
+  var m = null;
+  try{ m = await GeccDB.loadMe(); }catch(e){ m = null; }
+  if(!m || m.noProfile){
+    try{ localStorage.removeItem('gecc-role'); localStorage.removeItem('gecc-station-code'); localStorage.removeItem('gecc-officer-lines'); }catch(e){}
+    if(!window.__geccNoGuard) location.replace('index.html');
+    return null;
+  }
+  var before = '', after = '';
+  try{ before = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
+  GeccDB.syncLocal(m);
+  try{ after = (localStorage.getItem('gecc-role') || '') + '|' + (localStorage.getItem('gecc-station-code') || '') + '|' + (localStorage.getItem('gecc-officer-lines') || ''); }catch(e){}
+  try{
+    if(before !== after && !sessionStorage.getItem('gecc-rl')){ sessionStorage.setItem('gecc-rl', '1'); location.reload(); }
+    else if(before === after){ sessionStorage.removeItem('gecc-rl'); }
+  }catch(e){}
+  return m;
+})();
+
+document.addEventListener('click', function(ev){
+  if(!enabled) return;
+  var a = ev.target.closest && ev.target.closest('a[href="index.html"]');
+  if(a && /ออกจากระบบ/.test(a.textContent)){
+    ev.preventDefault();
+    GeccDB.signOut().then(function(){ location.href = 'index.html'; });
+  }
+});
+
+/* ---------- images / storage ---------- */
+GeccDB.toBlob = function(file, maxSide, quality){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function(){
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function(b){ if(b) resolve(b); else reject(new Error('toBlob failed')); }, 'image/jpeg', quality || 0.78);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
+GeccDB.uploadImage = async function(blob, folder, name){
+  var safe = String(name || 'photo').replace(/[^\w.\-]+/g, '_').slice(-40);
+  var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + safe;
+  var up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert:false });
+  if(up.error) throw up.error;
+  var pub = sb.storage.from(BUCKET).getPublicUrl(path);
+  return { path:path, url:pub.data.publicUrl };
+};
+GeccDB.removeFiles = async function(paths){
+  if(!paths || !paths.length) return;
+  await sb.storage.from(BUCKET).remove(paths);
+};
+
+/* ---------- station photos ---------- */
+GeccDB.listStationPhotos = async function(code){
+  var r = await sb.from('station_photos').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.addStationPhoto = async function(code, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'stations/' + code, name);
+  var r = await sb.from('station_photos').insert({ station_code:code, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteStationPhoto = async function(row){
+  var r = await sb.from('station_photos').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- audit (self-assessment) ---------- */
+GeccDB.loadAudit = async function(code){
+  var a = await sb.from('audit_items').select('*').eq('station_code', code);
+  var b = await sb.from('audit_images').select('*').eq('station_code', code).order('created_at', { ascending:true });
+  var c = await sb.from('audit_meta').select('*').eq('station_code', code).maybeSingle();
+  if(a.error) throw a.error; if(b.error) throw b.error; if(c.error) throw c.error;
+  return { items:a.data || [], images:b.data || [], meta:c.data || null };
+};
+GeccDB.saveAuditItem = async function(code, crit, no, f){
+  var row = { station_code:code, crit:crit, item_no:no, checked:!!f.checked, auto_checked:!!f.autoChecked,
+    note:f.note || '', drive_link:f.driveLink || '', evidence_time:f.evidenceTime || '', sub_checks:f.subChecks || {}, updated_at:new Date().toISOString() };
+  var r = await sb.from('audit_items').upsert(row, { onConflict:'station_code,crit,item_no' });
+  if(r.error) throw r.error;
+};
+GeccDB.saveAuditMeta = async function(code, agencyIdx){
+  var r = await sb.from('audit_meta').upsert({ station_code:code, agency_idx:agencyIdx, updated_at:new Date().toISOString() }, { onConflict:'station_code' });
+  if(r.error) throw r.error;
+};
+GeccDB.addAuditImage = async function(code, crit, no, blob, name){
+  var up = await GeccDB.uploadImage(blob, 'audit/' + code, crit + '_' + no + '_' + name);
+  var r = await sb.from('audit_images').insert({ station_code:code, crit:crit, item_no:no, name:name, path:up.path, url:up.url }).select().single();
+  if(r.error){ try{ await GeccDB.removeFiles([up.path]); }catch(e){} throw r.error; }
+  return r.data;
+};
+GeccDB.deleteAuditImage = async function(row){
+  var r = await sb.from('audit_images').delete().eq('id', row.id);
+  if(r.error) throw r.error;
+  try{ await GeccDB.removeFiles([row.path]); }catch(e){}
+};
+
+/* ---------- chat ---------- */
+GeccDB.chatLoad = async function(){
+  var m = await sb.from('chat_messages').select('*').order('created_at', { ascending:false }).limit(1000);
+  var r = await sb.from('chat_reads').select('*');
+  if(m.error) throw m.error; if(r.error) throw r.error;
+  return { messages:(m.data || []).slice().reverse(), reads:r.data || [] };
+};
+GeccDB.chatSend = async function(msg){
+  var r = await sb.from('chat_messages').insert({ id:msg.id, station_code:msg.station_code, sender_role:msg.sender_role, text:msg.text });
+  if(r.error) throw r.error;
+};
+GeccDB.chatRead = async function(code, side, iso){
+  var r = await sb.from('chat_reads').upsert({ station_code:code, side:side, read_at:iso }, { onConflict:'station_code,side' });
+  if(r.error) throw r.error;
+};
+GeccDB.chatSubscribe = function(onMsg, onRead){
+  var ch = sb.channel('gecc-chat');
+  ch.on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, function(p){ if(p && p.new) onMsg(p.new); });
+  ch.on('postgres_changes', { event:'*', schema:'public', table:'chat_reads' }, function(p){ if(p && p.new) onRead(p.new); });
+  ch.subscribe();
+  return ch;
+};
+
+
+/* ---------- accounts (officers manage station accounts via SQL functions) ---------- */
+GeccDB.listAccounts = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines,readonly').order('username', { ascending:true }).limit(3000);
+  if(r.error) r = await sb.from('profiles').select('id,username,display_name,role,station_code,lines').order('username', { ascending:true }).limit(3000);   // ยังไม่ได้รัน SQL ส่วน 5.99
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.createAccounts = async function(items){
+  var r = await sb.rpc('admin_create_accounts', { items:items });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.setReadonly = async function(id, ro){
+  var r = await sb.rpc('admin_set_readonly', { p_user:id, p_readonly:!!ro });
+  if(r.error) throw r.error;
+};
+GeccDB.setOfficerLines = async function(id, lines){
+  var r = await sb.rpc('admin_set_officer_lines', { p_user:id, p_lines:(lines && lines.length) ? lines : null });
+  if(r.error) throw r.error;
+};
+/* เจ้าหน้าที่ที่ดูแลสถานีของฉัน (นายสถานีเห็นได้ตามสิทธิ์ใน profiles_select) */
+GeccDB.listMyOfficers = async function(){
+  var r = await sb.from('profiles').select('id,username,display_name,lines').eq('role', 'officer').order('username', { ascending:true }).limit(500);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.resetPassword = async function(id, password){
+  var r = await sb.rpc('admin_reset_password', { p_user:id, p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.deleteAccount = async function(id){
+  var r = await sb.rpc('admin_delete_account', { p_user:id });
+  if(r.error) throw r.error;
+};
+GeccDB.changeMyPassword = async function(password){
+  var r = await sb.rpc('change_my_password', { p_password:password });
+  if(r.error) throw r.error;
+};
+GeccDB.listPasswords = async function(){
+  var r = await sb.from('account_passwords').select('user_id,password,updated_by,updated_at').limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.clearPasswords = async function(){
+  var r = await sb.rpc('admin_clear_passwords');
+  if(r.error) throw r.error;
+};
+/* all audit items of all stations (officers only) — pages through the 1000-row limit of the API */
+/* number of evidence photos per station (officers only) */
+GeccDB.loadAuditImageCounts = async function(){
+  var counts = {}, from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_images').select('station_code').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('created_at', { ascending:true }).order('id', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    d.forEach(function(x){ counts[x.station_code] = (counts[x.station_code] || 0) + 1; });
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return counts;
+};
+/* login history, newest first (officers see everyone, a station user only sees their own) */
+GeccDB.loadLogins = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('login_events').select('*').order('logged_in_at', { ascending:false }).order('id', { ascending:false }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 5000) break;
+    from += size;
+  }
+  return out;
+};
+/* stations with no criteria update for N days (officers: all stations, station users: their own) */
+GeccDB.staleStations = async function(days){
+  var r = await sb.rpc('stale_stations', { p_days:days || 30 });
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+/* all checked/unchecked items with the time they were ticked (for the forecast page); falls back when checked_at does not exist yet */
+GeccDB.loadAllAuditHistory = async function(withCheckedAt){
+  var cols = withCheckedAt ? 'station_code,crit,item_no,checked,sub_checks,checked_at,updated_at' : 'station_code,crit,item_no,checked,sub_checks,updated_at';
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select(cols).gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || out.length >= 200000) break;
+    from += size;
+  }
+  return out;
+};
+/* calendar appointments (officers write, station users only read their own) */
+GeccDB.listAppointments = async function(){
+  var r = await sb.from('appointments').select('*').order('start_date', { ascending:true }).limit(5000);
+  if(r.error) throw r.error;
+  return r.data || [];
+};
+GeccDB.saveAppointment = async function(a){
+  var row = { title:a.title, kind:a.kind, start_date:a.start_date, end_date:a.end_date, start_time:a.start_time || null, end_time:a.end_time || null,
+    location:a.location || null, note:a.note || null, scope:a.scope, station_codes:a.station_codes || [], target_label:a.target_label || null, updated_at:new Date().toISOString() };
+  if(a.remind_days !== undefined){ row.remind_days = a.remind_days; row.remind_time = a.remind_time || null; }   // ใส่เฉพาะเมื่อกำหนดเอง (ต้องรัน supabase-setup.sql ส่วน 5.99 แล้ว)
+  var r;
+  if(a.id){ r = await sb.from('appointments').update(row).eq('id', a.id).select().single(); }
+  else{ row.created_by_name = (GeccDB.me && GeccDB.me.name) || null; r = await sb.from('appointments').insert(row).select().single(); }
+  if(r.error) throw r.error;
+  return r.data;
+};
+GeccDB.deleteAppointment = async function(id){
+  var r = await sb.from('appointments').delete().eq('id', id);
+  if(r.error) throw r.error;
+};
+GeccDB.loadAllAudit = async function(){
+  var out = [], from = 0, size = 1000;
+  for(;;){
+    var r = await sb.from('audit_items').select('station_code,crit,item_no,checked,note,drive_link,sub_checks,updated_at').gte('crit', 11)
+      .order('station_code', { ascending:true }).order('crit', { ascending:true }).order('item_no', { ascending:true }).range(from, from + size - 1);
+    if(r.error) throw r.error;
+    var d = r.data || [];
+    out = out.concat(d);
+    if(d.length < size || from > 200000) break;
+    from += size;
+  }
+  return out;
+};
+
+/* ---------- bell badge on every page: +1 while a "no update for 1 month" alert is unread ---------- */
+if(enabled){
+  GeccDB.ready.then(async function(m){
+    if(!m || m.noProfile || window.__geccOwnsBadge) return;
+    try{
+      var rows = await GeccDB.staleStations(30);
+      GeccDB.stale = rows;
+      if(!rows.length) return;
+      var id = m.role === 'officer' ? 'stale-sum:' + rows.length : 'stale:' + rows[0].station_code + ':' + (rows[0].last_update || rows[0].baseline);
+      var read = []; try{ read = JSON.parse(localStorage.getItem('gecc-notif-read') || '[]'); }catch(e){}
+      if(read.indexOf(id) > -1) return;
+      document.querySelectorAll('.notif-badge').forEach(function(b){ var n = parseInt(b.textContent, 10) || 0; b.textContent = n + 1; b.style.display = 'inline-flex'; });
+    }catch(e){}
+  });
+}
+
+/* ---------- connection chip (bottom-left) + account popover ---------- */
+function mountChip(){
+  if(document.getElementById('gecc-db-chip')) return;
+  var css = document.createElement('style');
+  css.textContent = '#gecc-db-wrap{position:fixed;left:84px;bottom:24px;z-index:440;font-family:"Noto Sans Thai",Sarabun,sans-serif}' +
+    '#gecc-db-chip{display:inline-block;padding:5px 12px;border-radius:16px;font:600 11.5px/1.3 "Noto Sans Thai",Sarabun,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap;color:#fff;max-width:60vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:none}' +
+    '#gecc-db-pop{display:none;position:absolute;left:0;bottom:36px;width:290px;background:#fff;color:#111327;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:12px 14px;font-size:12.5px;line-height:1.55}' +
+    '#gecc-db-pop.open{display:block}#gecc-db-pop .gp-h{font-weight:700;font-size:13px}#gecc-db-pop .gp-u{color:#676B85;margin:2px 0 8px}' +
+    '#gecc-db-pop input{width:100%;font:inherit;padding:7px 10px;border:1px solid #D7D9EA;border-radius:8px;margin:3px 0}' +
+    '#gecc-db-pop button,#gecc-db-pop a.gp-b{display:block;width:100%;text-align:center;font:600 12.5px "Noto Sans Thai",Sarabun,sans-serif;padding:7px 10px;border-radius:16px;border:1px solid #D7D9EA;background:#fff;color:#111327;cursor:pointer;margin-top:6px;text-decoration:none}' +
+    '#gecc-db-pop button.gp-pri{background:#111327;color:#fff;border-color:#111327}#gecc-db-pop .gp-msg{margin-top:5px;font-size:12px}';
+  document.head.appendChild(css);
+  var wrap = document.createElement('div'); wrap.id = 'gecc-db-wrap';
+  var chip = document.createElement('button'); chip.id = 'gecc-db-chip'; chip.type = 'button'; chip.title = 'สถานะการเชื่อมต่อฐานข้อมูลกลาง';
+  var pop = document.createElement('div'); pop.id = 'gecc-db-pop';
+  wrap.appendChild(pop); wrap.appendChild(chip); document.body.appendChild(wrap);
+  function paint(){
+    if(enabled){ var m = GeccDB.me; chip.textContent = '☁ ฐานข้อมูลกลาง'; chip.title = 'เชื่อมต่อฐานข้อมูลกลางแล้ว' + (m && m.name ? ' · ' + m.name : ''); chip.style.background = '#10B981'; }
+    else if(cfg.supabaseUrl){ chip.textContent = '⚠ ฐานข้อมูลมีปัญหา'; chip.title = 'ฐานข้อมูลกลางไม่ทำงาน — คลิกดูสาเหตุ'; chip.style.background = '#b42318'; }
+    else{ chip.textContent = '💾 โหมดเครื่องนี้'; chip.title = 'โหมดเครื่องนี้ — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง (คลิกดูรายละเอียด)'; chip.style.background = '#B45309'; }
+  }
+  function draw(){
+    var m = GeccDB.me, h = '';
+    if(enabled && m){
+      h += '<div class="gp-h">☁ เชื่อมต่อฐานข้อมูลกลางแล้ว</div><div class="gp-u">' + (m.name || m.username || '') + ' · ' + (m.role === 'officer' ? 'เจ้าหน้าที่' : 'นายสถานี ' + (m.station || '')) + '</div>' +
+        '<div style="font-weight:600;margin-top:4px">เปลี่ยนรหัสผ่านของฉัน</div>' +
+        '<div style="font-size:12px;color:#8a5a00;background:#FFF6E5;border-radius:8px;padding:5px 8px;margin:4px 0">หมายเหตุ: เจ้าหน้าที่ผู้ดูแลระบบสามารถดูรหัสผ่านของบัญชีนี้ได้ (เพื่อจัดทำทะเบียนบัญชี) จึงไม่ควรใช้รหัสผ่านเดียวกับบริการอื่น</div>' +
+        '<input id="gp-pw1" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><input id="gp-pw2" type="password" placeholder="พิมพ์ซ้ำอีกครั้ง" autocomplete="new-password">' +
+        '<button class="gp-pri" id="gp-save" type="button">บันทึกรหัสผ่านใหม่</button><div class="gp-msg" id="gp-msg"></div>' +
+        '<a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a><button id="gp-out" type="button">ออกจากระบบ</button>';
+    }else if(cfg.supabaseUrl){
+      h += '<div class="gp-h">⚠ ฐานข้อมูลกลางไม่ทำงาน</div><div class="gp-u">ใส่ค่าใน gecc-config.js แล้ว แต่เชื่อมต่อไม่สำเร็จ</div><a class="gp-b" href="gecc-check.html">เปิดหน้าตรวจสอบการเชื่อมต่อ</a>';
+    }else{
+      h += '<div class="gp-h">💾 โหมดเครื่องนี้</div><div class="gp-u">ยังไม่ได้ใส่ค่าใน gecc-config.js ข้อมูลจึงเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ซิงค์ข้ามเครื่อง</div><a class="gp-b" href="gecc-check.html">ตรวจสอบการเชื่อมต่อ</a>';
+    }
+    pop.innerHTML = h;
+    var save = document.getElementById('gp-save'), out = document.getElementById('gp-out');
+    if(save) save.onclick = async function(){
+      var p1 = document.getElementById('gp-pw1').value, p2 = document.getElementById('gp-pw2').value, msg = document.getElementById('gp-msg');
+      if(p1.length < 6){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร'; return; }
+      if(p1 !== p2){ msg.style.color = '#b42318'; msg.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+      save.disabled = true; msg.style.color = '#676B85'; msg.textContent = 'กำลังบันทึก...';
+      try{ await GeccDB.changeMyPassword(p1); msg.style.color = '#0b6b4a'; msg.textContent = '✓ เปลี่ยนรหัสผ่านแล้ว ใช้รหัสใหม่ในการล็อกอินครั้งถัดไป'; document.getElementById('gp-pw1').value = ''; document.getElementById('gp-pw2').value = ''; }
+      catch(e){ msg.style.color = '#b42318'; msg.textContent = 'เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (e && e.message || e); }
+      save.disabled = false;
+    };
+    if(out) out.onclick = function(){ GeccDB.signOut().then(function(){ location.href = 'index.html'; }); };
+  }
+  chip.onclick = function(ev){ ev.stopPropagation(); if(!pop.classList.contains('open')) draw(); pop.classList.toggle('open'); };
+  document.addEventListener('click', function(ev){ if(!wrap.contains(ev.target)) pop.classList.remove('open'); });
+  paint();
+  GeccDB.ready.then(paint, paint);
+}
+if(document.body) mountChip(); else document.addEventListener('DOMContentLoaded', mountChip);
+
+})();
+
+</script>
+<!--GECC_BACKEND_END-->
+<script src="gecc-flow.js"></script>
+</head>
+<body>
+<script>
+(function(){
+  // โหลดฉากหลังฟอนต์พร้อม (รอไม่เกิน 2.5 วินาที)
+  var done = false;
+  function go(){ if(done) return; done = true; var s = document.createElement('script'); s.src = 'gecc-3dworld.js'; s.onerror = function(){ document.body.innerHTML = '<p style="font:16px/1.7 sans-serif;padding:40px;text-align:center">ไม่พบไฟล์ gecc-3dworld.js กรุณาอัปโหลดไว้โฟลเดอร์เดียวกับหน้านี้<br><a style="color:#FFB020" href="gecc-dashboard.html">กลับหน้าหลัก</a></p>'; }; document.body.appendChild(s); }
+  try{ Promise.all([document.fonts.load('700 30px "Noto Sans Thai"', 'กข'), document.fonts.load('500 30px "Noto Sans Thai"', 'Ab')]).then(go, go); }catch(e){ go(); }
+  setTimeout(go, 2500);
+})();
+</script>
+</body>
+</html>
