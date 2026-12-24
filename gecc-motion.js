@@ -663,7 +663,9 @@ function add(){
 var H='gecc-3d.html',T='โลกรถไฟ 3 มิติ';
 [['.topbar .nav-tabs','a.nav-tab'],['.quick-nav','a.qn-link']].forEach(function(x){var b=document.querySelector(x[0]);if(!b||b.querySelector('a[href="'+H+'"]'))return;
 var r=b.querySelector(x[1]+'[href^="gecc-certificate.html"]')||b.querySelector(x[1]+'[href^="gecc-guide.html"]');if(!r)return;var a=document.createElement('a');a.className=x[1].slice(2);a.href=H;a.textContent=T;r.parentNode.insertBefore(a,r.nextSibling)});
-try{if(typeof SEARCH_PAGES!=='undefined'&&!SEARCH_PAGES.some(function(p){return p.href===H}))SEARCH_PAGES.push({label:T,sub:'เดินตรวจสถานี ย้อนเวลา หอเกียรติยศ',href:H,icon:'🚆',restricted:false})}catch(e){}
+try{if(typeof SEARCH_PAGES!=='undefined'&&!SEARCH_PAGES.some(function(p){return p.href===H}))SEARCH_PAGES.push({label:T,sub:'เดินตรวจสถานี ย้อนเวลา หอเกียรติยศ สมุดป๊อปอัป ป้ายพลิก บัตร',href:H,icon:'🚆',restricted:false})}catch(e){}
+var P={'gecc-dashboard.html':['board','ป้ายพลิก 3 มิติ','.page-head'],'gecc-certificate.html':['card','บัตร 3 มิติ','.page-head'],'gecc-guide.html':['book','เปิดสมุดป๊อปอัป','.gd-hero-t']}[location.pathname.split('/').pop()],h=P&&document.querySelector(P[2]);
+if(h&&!document.getElementById('gecc-3dbtn')){var l=document.createElement('a');l.id='gecc-3dbtn';l.href=H+'#'+P[0];l.textContent=P[1];l.style.cssText='display:inline-block;flex:none;background:#FFB020;color:#161A3A;font-weight:700;font-size:14px;line-height:1.3;padding:10px 16px;border-radius:10px;text-decoration:none;white-space:nowrap'+(P[0]==='book'?';margin-top:12px':'');var u=P[0]==='board'&&h.querySelector('.updated');if(u&&innerWidth<700){u.parentNode.style.flexDirection='column';u.parentNode.style.alignItems='flex-end'}(u?u.parentNode:h).appendChild(l)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{add()}catch(e){}});else{try{add()}catch(e){}}
 })();
